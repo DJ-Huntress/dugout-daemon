@@ -41,6 +41,14 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   6. **README** becomes the M0 stub: title "Dugout Daemon" marked working
      title, disclaimer block (hash-pinned), no third-party product
      comparison — consistent with ADR-0007's trademark posture.
+- **Same-day follow-up review (skills/extensions readiness + path scrub):**
+  skill stack verified complete for M0–M2 (49 dirs, hash-drift green; open
+  items rusqlite-conventions + bolero confirmed as deliberate M4/M5 queue,
+  not gaps — maintainer re-confirmed own-skill-at-M4 over third-party
+  options). Tracked-file path scrub: local repo-directory references removed
+  from this file's topology entries; tool-name narrative (pi-lens, skill
+  pins) and the single-inference-slot rationale ruled KEEP-public — the
+  privacy gate's line is machine mechanics, not tool names.
 - **Session end state:** no M0 / W-ART green-light (maintainer calls the
   next shot). Counters unchanged: task IDs from T-168; ADRs from 0029.
 
@@ -70,8 +78,8 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
      distillation of public ADRs. ROADMAP section rewritten in place.
   4. **Linux box authoritative** for dev (agents edit + run cargo + commit
      here; rustup fetches the pinned 1.97.1; box cargo 1.100.1 advisory).
-     Supersedes the 2026-12-18 “Windows host authoritative / ~/dugout-daemon
-     is a read-only review copy” topology. `.gitattributes` `* text=auto
+     Supersedes the 2026-12-18 “Windows host authoritative / the
+     review-copy checkout is read-only” topology. `.gitattributes` `* text=auto
      eol=lf` lands now (the banked Windows-hygiene flag); cross-platform
      truth remains the CI 5-cell matrix.
 - **Privacy carve-out (the one exception to “docs public”):** local
@@ -185,11 +193,11 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ### Code-repo topology: Windows host authoritative (2026-12-18)
 - Maintainer codes on the Windows host (IDEs; all cargo runs there).
-  Linux env receives rsync'd copies for review only; plan: review copy at
-  `~/dugout-daemon` (maintainer creates — the pi sandbox can't write new
-  top-level paths; reads work). The transient nested code-repo copy inside
+  Linux env receives rsync'd copies for review only; plan: a
+  maintainer-created review checkout (topology since superseded 2026-12-19,
+  era-shift entry above). The transient nested code-repo copy inside
   the prior private spec repo was not a commit target; its outer
-  .gitignore permanently guarded `dugout-daemon/` + `review/` against
+  .gitignore permanently guarded the review-checkout paths against
   embedded-gitlink accidents.
 - **Docs/specs stay OUT of the code repo for now** (maintainer: pure
   reference while solo-coding). Banked consequence: at M4 (repo public,
