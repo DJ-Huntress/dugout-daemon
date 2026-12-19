@@ -1,0 +1,23 @@
+# Build/runtime artifacts
+/target/
+**/target/
+node_modules/
+*.db
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local machine posture & notes — never commit
+private/
+
+# Agent tooling (pinned skill copies + manifests) — local, not product
+.agents/
+.pi/
+
+# Runtime data
+*.save
+*.save-journal
+*.db-wal
+*.db-shm
