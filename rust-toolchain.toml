@@ -1,0 +1,7 @@
+# Pinned per ADR-0020 — banking committed 2026-12-17; becomes active with the
+# P0 workspace (T-001). Bump via dependency-policy ritual (docs/DEPENDENCIES.md),
+# never ad hoc. Bevy 0.20.1 MSRV is 1.97.1.
+[toolchain]
+channel = "1.97.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
