@@ -102,7 +102,7 @@ jobs:
       # Canonical form: disclaimer text between the markers, leading and trailing blank lines
       # stripped, single trailing newline. Cosmetic whitespace is not worth a red check; any
       # actual word is.
-      DISCLAIMER_SHA: 'a9d1f9dab006dd08c878eff349827ee2e579a883042df8511f37a4db3e6a86f1'
+      DISCLAIMER_SHA: 'b0bddda3b8e3a2c69856eb9896c9c042270f72501c11abb542e002cb71e8ae6e'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 — SHA-256 repos need checkout >= 6.0.3 (fixes 64-char object ids)
 
