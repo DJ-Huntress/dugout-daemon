@@ -1,0 +1,135 @@
+# Persistent notes (AGENTS.md)
+
+Read me first. This file is AUTO-LOADED every session — it holds only active
+state, standing policy, and pointers. Full dated narrative lives in
+`docs/HISTORY.md` (never auto-loaded; grep freely). Keep it that way.
+
+## Era: agent-driven development (2026-12-19)
+
+This repo is the single authoritative home for the code AND the design suite.
+Agents write the code; the maintainer reviews.
+
+## Division of labor
+- **Agents write the code** — workspace setup, CI drafts, implementation,
+  docs. **The maintainer reviews and provides design input**: diff review,
+  grill rounds, ADR rulings, milestone gates. Every change to `main` lands
+  by human merge.
+- Flow: work on `agent/*` branches → PR → maintainer reviews/labels → human
+  merge (merge commits, not squash — authorship is load-bearing). **Never
+  push `main`; never rewrite pushed history.**
+- Agent commits carry the project GitHub App's bot identity and the
+  maintainer's `Co-authored-by:` trailer. That split IS the attribution
+  record — do not fake, drop, or "clean up" either identity.
+- Before requesting review, an agent self-reviews its own non-trivial diff
+  (correctness vs spec-compliance axes; Rust security checklist for
+  memory/unsafe/concurrency-shaped changes). Determinism quarantine
+  (ADR-0020: sim-tree allowlist `{sim, content, libm, std}`) is CI-enforced
+  from M1.
+- Decision flow: agents propose, maintainer rules; every decision gets a
+  dated `docs/HISTORY.md` entry (and an ADR when it clears the ADR bar).
+  "Implement X" means implement X — with tests per `docs/TESTING-CI.md`
+  tiers and a diff summary for review.
+
+## Ground rules (guards, not preferences)
+- **Never put infrastructure detail in this repository**: tokens, hostnames/
+  IPs, local absolute paths, credential or sandbox mechanics, personal
+  contact detail. CI scans for it; local hooks mirror the scan. If a note
+  is about the machine rather than the game, it does not go in a tracked
+  file.
+- Machine-local posture (environment notes, security audits, tooling
+  manifests) lives in gitignored local directories. Referencing that such
+  notes exist is fine; quoting their content into public files is not.
+- **Workflow YAML is human-delivered** (the platform refuses agent-app
+  workflow writes by design). Propose workflow changes in chat/PR text; the
+  maintainer lands them. Files defining the checks or the trust record
+  (`.github/workflows/**`, `supply-chain/**`, `Cargo.toml`,
+  `rust-toolchain.toml`, `deny.toml`, `.gitignore`) are maintainer-gated —
+  propose, don't land.
+- **Never edit the README disclaimer block** (between its markers) or any
+  prose that claims what a human did. Propose wording in chat.
+- If `cargo vet` fails on a new/updated dependency: stop and ask. Never add
+  an exemption or audit entry to make CI pass.
+- This repo uses the **SHA-256 git object format**: object ids are 64 hex
+  characters. Never assume the 40-char SHA-1 shape in tooling, regexes, or
+  comparisons; CI actions pins require checkout >= 6.0.3 accordingly.
+- If a permission is denied — push rejected, 403, gate red — that is a
+  guard working. Stop and report it; do not route around it with another
+  tool, account, or transport.
+
+## Active state (2026-12-19)
+- **Design phase complete:** specs 001–007 + ADRs 0001–0028, GLOSSARY,
+  ROADMAP (M0–M7 ladder), IDEAS bank, DEPENDENCIES, TESTING-CI doctrine,
+  prior-art archive — imported as the decision baseline (T-003; the import
+  followed a repo recreation, see HISTORY 2026-12-19). No code yet.
+- **Next work: M0 bootstrap** per `docs/TESTING-CI.md` §9 — AWAITING
+  MAINTAINER GREEN-LIGHT. Then M1 determinism substrate → M2 headless-
+  complete = first playable. Full ladder + grill triggers: `docs/ROADMAP.md`.
+- **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
+  private) already built a vendored xoroshiro128++/splitmix64 RNG and a
+  golden-replay bless harness (T-004-adjacent). Port reviewed, don't
+  blind-copy; its design docs are archived under `docs/prior-art/`.
+- **Working title: Dugout Daemon** (final name + trademark/domain check due
+  before release #1 at M4; naming pool + kill list: HISTORY "Naming rounds
+  2–5").
+- **W-ART (artist convocations / Asset Contract):** external calendar;
+  zero code dependency (ADR-0016 mannequin-first). Contract must carry:
+  face-bone clause, UMPIRE role, palette placeholder, font/glyph coverage
+  (ADR-0028). Start trigger: maintainer green-light.
+- **Counters: task IDs from T-168; ADRs from 0029.**
+- **Idea flow:** new ideas → triage via `docs/IDEAS.md` (litmus: touches a
+  protocol surface AND late would be expensive → grill now; else park with
+  home+trigger). Grill queues live in ROADMAP's trigger table.
+
+## Reversibility ledger — what actually becomes one-way (2026-12-17)
+Standing answer to "do current decisions cut off future ideas?": **nothing
+in the stack is one-way until a ratchet crosses.** Every ADR/stance is
+revisitable via superseding ADR. Exactly FOUR future ratchets: ① public
+release + MIT (ROADMAP M4 = release #1 at observer league — scheduled,
+deliberate, small; NOTE 2026-12-19: the DESIGN DOCS are public now, but the
+MIT ratchet means SHIPPED CODE + named release — ledger unchanged);
+② tapes/saves in users' hands; ③ commissioned art; ④ external platforms.
+Until a ratchet is crossed, any "this forecloses X" must be a NAMED,
+unlockable door, never a silent wall.
+
+## Standing policies
+- **Grilling/interviews = question-tool rounds:** ≤4 questions per call;
+  frontier >4 → stack calls until every frontier question is asked, then
+  STOP, summarize, re-plan; a queued round's contract is ALL questions
+  before anything else; recommended option first with "(Recommended)" +
+  reasoning in descriptions; open-ended questions stay in chat.
+- **Skill/tooling gaps:** notice an uncovered task area → name it, research
+  options, apply the local review bar (provenance, scripts scanned, exact
+  pins — the pinned-copy manifest lives in the gitignored tooling notes),
+  get maintainer approval before installing anything.
+- Persistence: rusqlite, not sqlx (ADR-0008). Dependencies per
+  `docs/DEPENDENCIES.md` — a dependency without a ledger row is a review
+  violation.
+- **Privacy gate:** nothing from the gitignored local-notes directories may
+  enter tracked files — check diffs before commit; a leaked
+  credential-posture detail is a security incident, not a typo.
+
+## Context hygiene (ratified 2026-12-18 — budgets for a 262k local context)
+- **This file ≤ ~16KB / 4k tokens.** Session narratives go to
+  `docs/HISTORY.md` the day they happen; only promote a line into Active
+  state if a cold session NEEDS it.
+- **NEVER full-read `docs/prior-art/OLD_SPEC.md`** (~137k tokens = 52% of
+  window). Grep + slice reads only; its distilled value already lives in
+  IDEAS/ADRs. Same caution for the whole prior-art tree; handling notes:
+  `docs/prior-art/README.md`.
+- On-demand watch-thresholds (split/trim when crossed): IDEAS ~65KB,
+  GLOSSARY ~40KB, any spec ~30KB. Prefer grep-first reads over splitting
+  healthy files.
+- Working docs map: `docs/ROADMAP.md` (order+triggers) → `docs/specs/NNN-*`
+  (what) → `docs/adr/` (why) → `GLOSSARY.md` (words) → `docs/IDEAS.md`
+  (parked+triggers) → `docs/HISTORY.md` (narrative) → `docs/DEPENDENCIES.md`
+  (+ deny.toml / supply-chain/, ADR-0020) → `docs/TESTING-CI.md` (test
+  tiers, CI matrix, flake/fuzz policy, M4 release gate, M0 checklist §9).
+
+## Conventions for future sessions
+- Durable NEW facts: promote to this file only if they change Active state
+  or standing policy; otherwise they belong in HISTORY.md (dated), ADRs,
+  IDEAS, or spec amendments.
+- Commit in small coherent steps; message = one-line summary + dated
+  rationale when a decision rides along. Append-only history is the
+  archaeology tool — never amend/rebase anything pushed (and prefer not to
+  even before push).
