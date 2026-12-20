@@ -4,6 +4,97 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-20
+
+### Final pre-merge CI review: two real breakers caught in landed YAML
+- Maintainer landed `rust.yml` + normalized `deny.toml` on the bootstrap
+  branch (first use of the review-file convention, now banked in AGENTS.md:
+  gated proposals ship as copies under `private/ci-proposals/`).
+- Review found, with sources: **`macos-13` was retired Dec 2025** (jobs would
+  never get a runner) → **`macos-15-intel`** — which is the LAST x86_64
+  GitHub image, sunsetting **Aug 2027**: §2's Intel cell needs a story
+  before then. **`get.nexte.st/latest/linux` is pinned to x86_64** — the
+  ARM cell would `exec format error` → arch-detecting `install.sh`.
+  Hygiene: cargo-deny pinned `=0.22.3` (matches the locally-verified tool);
+  landed deny.toml header still said "proposal copy" → fixed wording.
+- Corrected files live in `private/ci-proposals/` (YAML-validated +
+  assertion-checked + cargo-deny-run against them). `check.sh`: **fully
+  green locally** — prerequisites, fmt, clippy, nextest (real run), vet,
+  deny with live advisory db. No degradation anywhere; M0 awaits only the
+  merge + the workflow firing on GitHub.
+
+### Cargo home relocated to gitignored `private/` (maintainer middle-ground)
+- Finding: the agent sandbox denies ALL writes to the home-dir cargo root
+  (probe files, mkdirs, and a real uncached fetch all fail; `test -w` lies
+  via access()). Builds had worked ONLY because the instance carries a
+  maintainer-seeded warm cache (~851 crates); the first uncached version
+  would hard-fail. Answered empirically, not assumed.
+- **Ruling:** `CARGO_HOME` → repo-internal gitignored `private/cargo-home`
+  — self-contained, never visible to git, survives scratch wipes, content
+  fully re-derivable from network (zero backup obligation). Seeded from
+  the instance's warm cache (one cp gotcha fixed: fallback copied INTO
+  the half-made dir, nesting registry/registry; cleaned).
+- **Verified:** `--offline` build resolves purely from the snapshot
+  (integrity proof) and an uncached-version fetch downloads+builds into
+  the new home (exit 0). The cargo-deny advisory-db denial resolves under
+  the same root (db now lives under the new home).
+- Absolute path shared in chat only, per the no-infra-detail rule.
+
+### No-degradation rule (maintainer standing ruling)
+- **Rule:** agents must never degrade or skip verification gates because the
+  sandbox can't run them; limitations are surfaced to the maintainer, who
+  rules on how to proceed. Degraded testing is useless testing. Promoted to
+  AGENTS.md standing policy (it governs every future session).
+- **Applied same-day:** `scripts/check.sh` rebuilt from honest-degrade
+  (the behavior the rule bans) to strict — all prerequisites required, hard
+  fail with the fix, no substitutions, and a `cargo deny` gate added. The
+  sandbox's current environment inventory (missing tools + blocked linker
+  exec) was reported in chat for the maintainer's fix round; per policy the
+  list itself stays out of tracked files.
+- Scratch convention: the session's writable scratch directory is used for
+  probe/backup files (repo `target/` for check.sh probes, gitignored).
+
+### M0 bootstrap: workspace spine, local gate mirror, vet store normalized
+- Maintainer green-light after PR #9. Old-repo assets (the private
+  second-attempt archive) reviewed for carry-forward.
+- **Workspace (spec 001 §3 names):** `crates/{sim,content,persist,app,
+  harness}` — empty spine, zero dependencies. `app` documented as the only
+  Bevy-permitted crate; `persist` as the only `unsafe` site.
+- **Gate lives in Cargo.toml (ported + extended from the archive):**
+  workspace lints = `unsafe_code` forbid + `unused_crate_dependencies` deny
+  (§5 quarantine tripwire) + the archive's clippy deny set (unwrap/expect/
+  dbg/todo/unimplemented/print_stdout). Pedantic-deny on sim/content/
+  harness via additive `#![deny(clippy::pedantic)]` crate attributes —
+  **cargo forbids mixing `[lints] workspace = true` with local overrides**
+  (compiler-caught, not doc-guessed); `persist` spells the full table out,
+  diffing only `unsafe_code = deny`. Enforcement proven by live probe
+  (`must_use_candidate` fired under the deny; restored).
+- **Dependency-arrival reading (banked):** DEPENDENCIES' "P0 … +
+  bevy/rusqlite/serde" = *arrival-authorized*, not pre-pull — under
+  untrusted-by-default vet with zero audits, pre-pulling guarantees
+  stop-and-ask. Deps enter when first imported, each through the ritual.
+- **`Cargo.lock` committed from first code commit** (--locked doctrine).
+  `scripts/check.sh` = honest local mirror: fmt, clippy, test, vet —
+  degrades to compile-only where the sandbox denies gcc subcomponent exec
+  (posix_spawn guard; not routed around) and falls back to `cargo test`
+  when nextest is absent.
+- **supply-chain/:** imported 0.4-era comment-stubs normalized to
+  cargo-vet 0.10.5 format (`cargo vet init`; stub comment pre-authorized).
+  Zero audits/peers by design; `vet check` green by vacuity. Peer streams
+  via `cargo vet suggest` at first dependency.
+- **Archive reuse:** lint doctrine + check.sh philosophy + vet/version-pin
+  discipline ported; NOT ported: single-cell `cargo test` CI (superseded
+  by §2's 5-cell matrix + nextest), old crate names (spec wins),
+  channel=stable toolchain (superseded by exact pin 2026-12-20).
+  **M1 queue (reviewed, port-with-tests, no blind copy):** vendored
+  xoroshiro128++/splitmix64 rng with cross-check, replay encoder, the
+  independent-oracle contract test, golden-corpus harness.
+- **CI `rust.yml`:** proposed complete in the workspace PR body (workflow
+  YAML is maintainer-landed); includes the artipacked fix, vet 0.10.5 pin,
+  5-cell matrix, nextest. Sandbox tool gaps logged for the maintainer
+  install round: `cargo-nextest`, `cargo-deny`, `rust-analyzer`, linker
+  exec for local test runs.
+
 ### Persistence re-validated: rusqlite stands; compile-time query checking solved in-house (2026-12-20)
 - Maintainer pre-M0 question: evaluate `sqlitex` (github.com/Nareshix/
   sqlitex) against rusqlite (ADR-0008) and sqlx, plus whether `lemon-rs`

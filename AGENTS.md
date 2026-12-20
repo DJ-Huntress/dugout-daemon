@@ -39,9 +39,16 @@ Agents write the code; the maintainer reviews.
 - Machine-local posture (environment notes, security audits, tooling
   manifests) lives in gitignored local directories. Referencing that such
   notes exist is fine; quoting their content into public files is not.
+- **Sandbox cargo home:** the agent sandbox cannot write to the home-dir
+  cargo root; the project cargo home lives at `private/cargo-home`
+  (gitignored; fully network-re-derivable, so never a backup obligation).
+  `CARGO_HOME` is set there sandbox-wide — it also gives cargo-deny a
+  writable advisory-db. Rationale + verification: HISTORY 2026-12-20.
 - **Workflow YAML is human-delivered** (the platform refuses agent-app
   workflow writes by design). Propose workflow changes in chat/PR text; the
-  maintainer lands them. Files defining the checks or the trust record
+  maintainer lands them. **Gated-content proposals ship as reviewable file
+  copies under `private/ci-proposals/`** (gitignored) — the maintainer looks
+  for the file before the PR body (convention 2026-12-20). Files defining the checks or the trust record
   (`.github/workflows/**`, `supply-chain/**`, `Cargo.toml`,
   `rust-toolchain.toml`, `deny.toml`, `.gitignore`) are maintainer-gated —
   propose, don't land.
@@ -92,6 +99,12 @@ Until a ratchet is crossed, any "this forecloses X" must be a NAMED,
 unlockable door, never a silent wall.
 
 ## Standing policies
+- **No-degradation rule (2026-12-20, maintainer ruling):** an agent must
+  NEVER degrade or skip a verification gate because the sandbox can't run it
+  — missing tool, blocked exec/linker, unreachable service. Surface the
+  limitation to the maintainer, who rules on how to proceed. Local mirrors
+  of CI gates must hard-fail on missing prerequisites, never substitute a
+  weaker check. Degraded testing is useless testing.
 - **Grilling/interviews = question-tool rounds:** ≤4 questions per call;
   frontier >4 → stack calls until every frontier question is asked, then
   STOP, summarize, re-plan; a queued round's contract is ALL questions

@@ -1,0 +1,12 @@
+[package]
+name = "app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Bevy presentation + UI + Manager Seat UX — the ONLY crate that may depend on Bevy (ledger: app/presentation ONLY), and it owns zero gameplay truth (ADR-0001)."
+
+[dependencies]
+
+[lints]
+workspace = true

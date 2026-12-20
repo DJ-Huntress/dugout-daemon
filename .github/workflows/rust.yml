@@ -1,0 +1,89 @@
+name: rust
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_VET_VERSION: 0.10.5
+  CARGO_DENY_VERSION: 0.22.3
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 — SHA-256 repos need checkout >= 6.0.3
+        with:
+          persist-credentials: false
+
+      # Versions PRINTED every run: the determinism spine records builder
+      # versions alongside golden replays. No -C target-cpu=native, no -Z
+      # flags, no fast-math — ever, on anything that feeds a replay.
+      - name: Toolchain (from rust-toolchain.toml)
+        run: |
+          rustup show active-toolchain
+          rustc -vV
+          cargo --version
+
+      - name: fmt
+        run: cargo fmt --all --check
+
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: cargo-vet
+        run: |
+          set -euo pipefail
+          test -f supply-chain/config.toml
+          cargo install cargo-vet --version "=${CARGO_VET_VERSION}" --locked
+          cargo vet check --locked
+
+      - name: cargo-deny
+        run: |
+          cargo install cargo-deny --version "=${CARGO_DENY_VERSION}" --locked
+          cargo deny check
+
+  build-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # 5 cells per TESTING-CI §2 (OS x arch). Intel macOS cell is
+        # macos-15-intel: macos-13 was RETIRED Dec 2025, and macos-15-intel
+        # is the LAST x86_64 image — gone Aug 2027, plan the §2 Intel story
+        # before then (self-hosted or drop).
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: rustup show active-toolchain && rustc -vV && cargo --version
+
+      - name: Install cargo-nextest (unix)
+        if: runner.os != 'Windows'
+        # install.sh auto-detects arch (the /latest/linux alias is pinned to
+        # x86_64 — would exec-format-error on ubuntu-24.04-arm). Installs to
+        # $CARGO_HOME/bin, which is on PATH on GitHub runners.
+        run: curl -LsSf https://get.nexte.st/install.sh | sh -s --
+
+      - name: Install cargo-nextest (windows)
+        if: runner.os == 'Windows'
+        # install.ps1 auto-detects arch and installs to $env:CARGO_HOME\bin
+        # (= ~/.cargo/bin, on PATH via preinstalled rustup). The old
+        # GITHUB_WORKSPACE\.cargo\bin recipe landed the binary on a Windows
+        # runner where PATH does NOT include it — CI run 50606275799 died
+        # with "no such command: nextest".
+        shell: pwsh
+        run: iwr https://get.nexte.st/install.ps1 -UseBasicParsing | iex
+
+      # --no-tests pass ONLY for the M0 empty spine — REMOVE the flag when
+      # M1/T-004 lands first tests, so zero-tests fails loudly forever after.
+      - name: test (nextest; zero retries is the default — keep it)
+        run: cargo nextest run --workspace --locked --no-tests pass

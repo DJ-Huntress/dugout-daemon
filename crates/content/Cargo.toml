@@ -1,0 +1,12 @@
+[package]
+name = "content"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Rosters, generator, rules profiles, calibration presets — content as data (ADR-0006/0017)."
+
+[dependencies]
+
+[lints]
+workspace = true

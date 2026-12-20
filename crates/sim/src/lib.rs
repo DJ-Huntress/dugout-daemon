@@ -1,0 +1,6 @@
+//! Headless deterministic simulation core (spec 001 §3).
+//! Zero Bevy. Zero float math outside the libm module (P1/T-005).
+//! Emits the Event Stream; owns all game state (ADR-0001).
+// TESTING-CI §5: clippy pedantic is deny on sim/content/harness; an allow
+// here needs a justification comment. Additive — no workspace lint conflicts.
+#![deny(clippy::pedantic)]

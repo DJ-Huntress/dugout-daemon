@@ -1,3 +1,4 @@
-# Own audit entries land here as reviews happen (Tier-1 quarantine bumps get a
-# full audit each time — the tree is tiny by construction, ADR-0020).
-# Seed file; cargo vet normalizes formatting at T-001.
+
+# cargo-vet audits file
+
+[audits]
