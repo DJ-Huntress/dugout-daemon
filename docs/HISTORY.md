@@ -6,6 +6,23 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-20
 
+### Final pre-merge CI review: two real breakers caught in landed YAML
+- Maintainer landed `rust.yml` + normalized `deny.toml` on the bootstrap
+  branch (first use of the review-file convention, now banked in AGENTS.md:
+  gated proposals ship as copies under `private/ci-proposals/`).
+- Review found, with sources: **`macos-13` was retired Dec 2025** (jobs would
+  never get a runner) → **`macos-15-intel`** — which is the LAST x86_64
+  GitHub image, sunsetting **Aug 2027**: §2's Intel cell needs a story
+  before then. **`get.nexte.st/latest/linux` is pinned to x86_64** — the
+  ARM cell would `exec format error` → arch-detecting `install.sh`.
+  Hygiene: cargo-deny pinned `=0.22.3` (matches the locally-verified tool);
+  landed deny.toml header still said "proposal copy" → fixed wording.
+- Corrected files live in `private/ci-proposals/` (YAML-validated +
+  assertion-checked + cargo-deny-run against them). `check.sh`: **fully
+  green locally** — prerequisites, fmt, clippy, nextest (real run), vet,
+  deny with live advisory db. No degradation anywhere; M0 awaits only the
+  merge + the workflow firing on GitHub.
+
 ### Cargo home relocated to gitignored `private/` (maintainer middle-ground)
 - Finding: the agent sandbox denies ALL writes to the home-dir cargo root
   (probe files, mkdirs, and a real uncached fetch all fail; `test -w` lies

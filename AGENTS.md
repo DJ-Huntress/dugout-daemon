@@ -46,7 +46,9 @@ Agents write the code; the maintainer reviews.
   writable advisory-db. Rationale + verification: HISTORY 2026-12-20.
 - **Workflow YAML is human-delivered** (the platform refuses agent-app
   workflow writes by design). Propose workflow changes in chat/PR text; the
-  maintainer lands them. Files defining the checks or the trust record
+  maintainer lands them. **Gated-content proposals ship as reviewable file
+  copies under `private/ci-proposals/`** (gitignored) — the maintainer looks
+  for the file before the PR body (convention 2026-12-20). Files defining the checks or the trust record
   (`.github/workflows/**`, `supply-chain/**`, `Cargo.toml`,
   `rust-toolchain.toml`, `deny.toml`, `.gitignore`) are maintainer-gated —
   propose, don't land.
