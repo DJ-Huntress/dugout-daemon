@@ -1,0 +1,12 @@
+[package]
+name = "harness"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Headless batch calibration + golden/replay tooling (bin). Manifest verifier and bless discipline land with M1 goldens."
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,4 +1,0 @@
-# Peer audit imports (Mozilla-class audit streams) absorb the Bevy tree so the
-# ritual is deltas-not-trees. Concrete list chosen at T-001 via
-# `cargo vet suggest`; re-vet the streams themselves before trusting them
-# (same bar as the pi-web-access audit, applied once, upstream).

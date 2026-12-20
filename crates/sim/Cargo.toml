@@ -1,0 +1,12 @@
+[package]
+name = "sim"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Headless deterministic simulation core. Pure logic; zero Bevy; float math only via the libm module (P1)."
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/sim",
+    "crates/content",
+    "crates/persist",
+    "crates/app",
+    "crates/harness",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# Declared floor = Bevy 0.20.1's MSRV (DEPENDENCIES ledger); the pinned
+# channel (rust-toolchain.toml) is what builders actually run.
+rust-version = "1.97.1"
+license = "MIT"
+
+# Dependencies land WHEN IMPORTED, never before (scaffold doctrine ported from
+# the second-attempt archive, 2026-12-13), and every arrival runs the ADR-0020
+# ritual: cargo-vet anchor (untrusted-by-default), deny.toml advisories, ledger
+# row in docs/DEPENDENCIES.md. An empty table here means vet is green by
+# vacuity — that is the M0 empty-spine exit, not an oversight.
+[workspace.dependencies]
+
+# The gate lives here, not in prose (ported + extended per docs/TESTING-CI.md §5).
+# `-D warnings` is applied by CI and scripts/check.sh; this block carries the
+# standing bans: no unwrap/expect outside tests, no dbg!/todo!/unimplemented!,
+# no stray stdout from library code. A crate that genuinely needs an exemption
+# marks it locally with a comment, so suppression stays visible.
+[workspace.lints.rust]
+# Testing-CI §5: forbid everywhere; persist overrides to deny (rusqlite's FFI
+# is the one place unsafe legitimately lives).
+unsafe_code = "forbid"
+# Quarantine tripwire (§5): a dependency in Cargo.toml that no code imports
+# fails the build — silent drift out of the {sim, content, libm, std} allowlist
+# cannot hide.
+unused_crate_dependencies = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+print_stdout = "deny"

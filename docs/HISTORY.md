@@ -4,6 +4,49 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-20
+
+### M0 bootstrap: workspace spine, local gate mirror, vet store normalized
+- Maintainer green-light after PR #9. Old-repo assets (the private
+  second-attempt archive) reviewed for carry-forward.
+- **Workspace (spec 001 §3 names):** `crates/{sim,content,persist,app,
+  harness}` — empty spine, zero dependencies. `app` documented as the only
+  Bevy-permitted crate; `persist` as the only `unsafe` site.
+- **Gate lives in Cargo.toml (ported + extended from the archive):**
+  workspace lints = `unsafe_code` forbid + `unused_crate_dependencies` deny
+  (§5 quarantine tripwire) + the archive's clippy deny set (unwrap/expect/
+  dbg/todo/unimplemented/print_stdout). Pedantic-deny on sim/content/
+  harness via additive `#![deny(clippy::pedantic)]` crate attributes —
+  **cargo forbids mixing `[lints] workspace = true` with local overrides**
+  (compiler-caught, not doc-guessed); `persist` spells the full table out,
+  diffing only `unsafe_code = deny`. Enforcement proven by live probe
+  (`must_use_candidate` fired under the deny; restored).
+- **Dependency-arrival reading (banked):** DEPENDENCIES' "P0 … +
+  bevy/rusqlite/serde" = *arrival-authorized*, not pre-pull — under
+  untrusted-by-default vet with zero audits, pre-pulling guarantees
+  stop-and-ask. Deps enter when first imported, each through the ritual.
+- **`Cargo.lock` committed from first code commit** (--locked doctrine).
+  `scripts/check.sh` = honest local mirror: fmt, clippy, test, vet —
+  degrades to compile-only where the sandbox denies gcc subcomponent exec
+  (posix_spawn guard; not routed around) and falls back to `cargo test`
+  when nextest is absent.
+- **supply-chain/:** imported 0.4-era comment-stubs normalized to
+  cargo-vet 0.10.5 format (`cargo vet init`; stub comment pre-authorized).
+  Zero audits/peers by design; `vet check` green by vacuity. Peer streams
+  via `cargo vet suggest` at first dependency.
+- **Archive reuse:** lint doctrine + check.sh philosophy + vet/version-pin
+  discipline ported; NOT ported: single-cell `cargo test` CI (superseded
+  by §2's 5-cell matrix + nextest), old crate names (spec wins),
+  channel=stable toolchain (superseded by exact pin 2026-12-20).
+  **M1 queue (reviewed, port-with-tests, no blind copy):** vendored
+  xoroshiro128++/splitmix64 rng with cross-check, replay encoder, the
+  independent-oracle contract test, golden-corpus harness.
+- **CI `rust.yml`:** proposed complete in the workspace PR body (workflow
+  YAML is maintainer-landed); includes the artipacked fix, vet 0.10.5 pin,
+  5-cell matrix, nextest. Sandbox tool gaps logged for the maintainer
+  install round: `cargo-nextest`, `cargo-deny`, `rust-analyzer`, linker
+  exec for local test runs.
+
 ### Persistence re-validated: rusqlite stands; compile-time query checking solved in-house (2026-12-20)
 - Maintainer pre-M0 question: evaluate `sqlitex` (github.com/Nareshix/
   sqlitex) against rusqlite (ADR-0008) and sqlx, plus whether `lemon-rs`
