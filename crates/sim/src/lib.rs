@@ -4,3 +4,5 @@
 // TESTING-CI §5: clippy pedantic is deny on sim/content/harness; an allow
 // here needs a justification comment. Additive — no workspace lint conflicts.
 #![deny(clippy::pedantic)]
+
+pub mod rng;

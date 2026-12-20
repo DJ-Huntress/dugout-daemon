@@ -40,10 +40,9 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 echo "clippy: ok"
 
 echo "== test (nextest; zero retries is the default — keep it) =="
-# --no-tests pass: ONLY sanctioned while the spine is empty (M0). M1/T-004
-# lands the first real tests — REMOVE THIS FLAG THEN so "zero tests ran"
-# fails loudly again forever.
-cargo nextest run --workspace --locked --no-tests pass
+# --no-tests pass flag retired 2026-12-20 by T-004 (first real tests).
+# The strict default now stands forever: zero tests ran = red.
+cargo nextest run --workspace --locked
 echo "test: ok"
 
 echo "== vet (supply-chain anchor: supply-chain/, ADR-0020 untrusted-by-default) =="
