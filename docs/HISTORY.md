@@ -6,6 +6,18 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### Session hygiene: long-context artifacts → handoff protocol
+- This session exhibited long-run artifacts: a fabricated research detour
+  (question nobody asked) and a phantom inbound claiming merges that had
+  not happened. Both were caught the same way: verify against origin/API
+  before recording or acting. Durable rule for every session, new
+  included: claimed events are not facts until the remote agrees; idle
+  turns are stop-signs, not task generators.
+- Handoff written to gitignored `private/handoff/2026-12-21-t005.md`;
+  AGENTS.md Active state (on PR #13) already reflects M1 position.
+
+## 2026-12-21
+
 ### libm `arch` follow-up (maintainer check before locking in)
 - Maintainer caught that MODERN libm defaults `arch` on ("architecture-
   specific features such as SIMD or assembly routines"). Verified against
