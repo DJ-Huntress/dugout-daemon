@@ -4,7 +4,43 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
-### Repo-wide typo sweep + allowlist ownership (2026-12-20)
+### Persistence re-validated: rusqlite stands; compile-time query checking solved in-house (2026-12-20)
+- Maintainer pre-M0 question: evaluate `sqlitex` (github.com/Nareshix/
+  sqlitex) against rusqlite (ADR-0008) and sqlx, plus whether `lemon-rs`
+  (gwenn) could give rusqlite compile-time query checking — a nice-to-have
+  that removes a failure point.
+- **Evaluation (repo cloned + crates.io/GitHub API facts):**
+  - **sqlitex** — sole contributor; crates.io birth 2026-04-30; ~10
+    releases; **569 total downloads**; breaking redesign live on main with
+    README docs describing the old API; direct `libsqlite3-sys` FFI wrapper
+    (~85 unsafe-adjacent sites) with a **hand-rolled custom SQL parser +
+    type-inference engine** as the source of its compile-time guarantees
+    (author concedes complex-query false positives, escape-hatch provided);
+    auto-applied PRAGMAs + hidden statement caching = silent state
+    decisions this project's doctrine keeps explicit. Zero audit history.
+    **Rejected** — the exact profile ADR-0020 exists to stop, adopted
+    whole-stack to buy one feature.
+  - **sqlx** — already ruled out by ADR-0008 (2026-12-17); its `query!`
+    verification would need a superseding ADR plus async/pool integration
+    and offline-metadata reproducibility handling. Not worth overturning
+    for a nice-to-have this cheap to replicate.
+  - **lemon-rs / `sqlite3-parser`** — trustworthy provenance (tokio-
+    postgres maintainer; SQLite's own lexer+grammar ported, synced 2026-
+    04), but **syntax-only**: valid-per-SQLite-grammar, no schema or type
+    awareness. Component, not verifier. Parked in IDEAS for future
+    AST-level tooling.
+- **Ruling (question tool, recommendation accepted):** **rusqlite stands**
+  (no ADR change; this entry is the evaluation record). Query checking via
+  a **build-time prepare-check**: `build.rs`/check-binary opens the
+  bundled SQLite (the same lockfile-pinned engine as runtime), applies the
+  checked-in schema, and runs PREPARE on every stored query — syntax,
+  names, and parameter arity become compile failures. Honest boundary: SQLite dynamic
+  typing means result-column Rust types aren't prepare-inferable; that
+  residual stays with rusqlite typed `Row::get` under T1/T2, with the
+  league DB single-crate-owned and schema checked in. **Skills queue**:
+  rusqlite-conventions gains prepare-check pattern + PRAGMA governance
+  checklist sections.
+- Counters unchanged: task IDs from T-168; ADRs from 0029.
 - Full-tree sweep via the pi-lens typos runner (71 tracked files, batched
   probes; LICENSE/.gitignore/.gitattributes have no language server and were
   eyeballed). Maintainer directive: exception-by-default is dead — ask

@@ -679,6 +679,19 @@ ascending cost:
 - **Why parked:** scope cut at grill time, all mechanics already downstream-built.
 - **Promote when:** first real stream proves which of the four chat actually wants.
 
+### AST-level SQL tooling via `sqlite3-parser` (lemon-rs)
+- **Route:** none yet — dev-tooling substrate, likely under 006 pack
+  validation once pack SQL becomes a format surface (019 grammar).
+- **Joints:** pack/schema lint pass; ADR-0013 tunnels docs auditing; the
+  persist crate's build-time prepare-check stays rusqlite-native (2026-12-20
+  ruling) — this is the AST sibling, not the validator.
+- **Why parked:** `lemon-rs` is SQLite's real lexer+grammar ported to Rust
+  (synced 2026-04, tokio-postgres maintainer — trustworthy provenance) but
+  syntax-only: no schema/type awareness. Evaluated 2026-12-20 and judged
+  component-not-verifier; no current task needs raw SQL ASTs.
+- **Promote when:** first pack-lint or SQL-audit tool is specced (006 era);
+  ledger row + cargo-vet ritual apply at adoption.
+
 ## C. Deliberately never (unless the trunk re-decides)
 
 - **Emergent/physics staging** — killed by ADR-0015 (tape-contradiction sin). Re-raise only via superseding ADR.
