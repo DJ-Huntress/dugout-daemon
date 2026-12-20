@@ -45,6 +45,13 @@ must never leak into sim source; review rule, not link rule).
 
 ## Rituals
 
+- **Registry snapshot refresh (added 2026-12-20):** the agent sandbox's cargo
+  home is seeded from the host's cache and treated as a build accelerator,
+  never as the security boundary — that stays `cargo vet` + `deny` + lockfile
+  + human merge. When a dependency-approval PR lands: the maintainer runs
+  `cargo fetch --locked` once on the merged lockfile (one command, batched,
+  never per-build), and the agent re-seeds the sandbox home from the snapshot
+  (hardlink copy). Vetting stays at the ritual; downloads stay cheap.
 - **`--locked` CI from the first commit**; toolchain pinned via
   `rust-toolchain.toml` (root).
 - **cargo vet, untrusted-by-default from T-001** (user decision 2026-12-17):
