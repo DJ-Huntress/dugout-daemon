@@ -65,7 +65,7 @@ reality, so its mechanism is a protocol decision, not tuning.
   state, config, seed) + pinned human decisions; one golden covers it.
 - Valuation calibration inherits Fog calibration (007 T-152): if low-Q orgs'
   signings don't underperform high-Q orgs' over long markets, the whole
-  valuation stack is mis-tuned — the market is the Fog's exam.
+  valuation stack is mistuned — the market is the Fog's exam.
 - The **auction mode** (visible tick bidding wars, old D56) stays parked as
   an opt-in mode OF this market, not an alternative mechanism — one engine,
   variants as data, house pattern.

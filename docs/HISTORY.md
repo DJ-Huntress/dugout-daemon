@@ -4,6 +4,40 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+### Repo-wide typo sweep + allowlist ownership (2026-12-20)
+- Full-tree sweep via the pi-lens typos runner (71 tracked files, batched
+  probes; LICENSE/.gitignore/.gitattributes have no language server and were
+  eyeballed). Maintainer directive: exception-by-default is dead — ask
+  unless objectively-not-typo; `deletable` is the preferred spelling.
+- **Fixed (6):** four occurrences of the "-e-able" misspelling of
+  `deletable` (GLOSSARY, HISTORY, ADR-0017, spec-006 — all the example-league
+  phrase) and ADR-0026's prefix-hyphenated spelling of `mistuned` reworded
+  to the closed form (maintainer-ruled wording).
+- **Objectively-not-typo (ruled no-fix):** `ALS` (HISTORY naming entry = the
+  disease-foundation charity walk), `LOD` ×3 = Level of Detail (ADR-0016,
+  spec-005 ×2), and four hits in OLD_SPEC that are the case-split artifact
+  of **UPnP**.
+- **New: repo-owned `_typos.toml`** allowlisting exactly those three
+  identifier families with provenance comments — pi-lens injects its
+  bundled default only when no project config exists (any project config
+  wins outright), so the repo now owns the exception policy. Caveat at
+  commit time: the long-lived in-session checker still serves its
+  startup-time config (verified: flags persisted post-addition); effect
+  lands at checker restart. Maintainer ruled **no typos-cli install** —
+  verification by design: next session's fresh checker loads the project
+  config, and any surviving flag re-surfaces as an advisory to act on.
+  **VERIFIED (2026-12-20, post-restart):** the first restart confirmed
+  config loading (ALS/LOD died) and exposed the one wrong key granularity —
+  extend-identifiers matches WHOLE identifiers, so the key is `UPnP`, not
+  the two-letter fragment split out of it; corrected, and the second restart came back
+  **0 findings across all 11 previously-flagged files**. Design worked as
+  intended: surviving flags surfaced and got fixed.
+- Also from the sweep: zizmor `artipacked` ×3 on guardrails.yml checkouts
+  (not a typo; security hygiene) — YAML hardening proposed in chat,
+  maintainer-landed file. Prior-art archive stays verbatim: allowlist
+  instead of edit.
+- Counters unchanged: task IDs from T-168; ADRs from 0029.
+
 ### Standing policy: no clashing PR stacks — merge-open-first (2026-12-20)
 - Friction post-mortem: #5 and #6 both edited the HISTORY top and clashed
   (trivial but avoidable rebase + a header/body mispair during resolution
@@ -760,7 +794,7 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 - Tiny **immutable core**: name denylist, schema keys, built-in calibration presets
   (copyable, originals = CI yardstick). **Pin-by-value + adopt** (ADR-0009 promoted
   to league scale → network joins need no content negotiation; missing art → mannequins).
-- First boot = league wizard + deleteable deterministic **example league** (CI smoke
+- First boot = league wizard + deletable deterministic **example league** (CI smoke
   test). Mid-season edits route as **league-ops commands** (tape-logged; editor doubles
   as pre-franchise manual trades tool). Editor v1 = full four groups incl. advanced
   curves tier + **calibration probe** (warn-only harness-lite).

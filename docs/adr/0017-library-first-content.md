@@ -21,7 +21,7 @@ league is an explicit "adopt current version" action.
   merge semantics is a second product.
 
 ## Consequences
-- Zero-content cold boot is a UX obligation: league wizard + a deleteable,
+- Zero-content cold boot is a UX obligation: league wizard + a deletable,
   deterministic example league (also our CI boot smoke test).
 - Network joins need no content negotiation — snapshots travel with games;
   missing art degrades to mannequins.

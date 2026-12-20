@@ -1,0 +1,19 @@
+# Repo-owned typos allowlist (pi-lens injects its bundled default only when
+# no project config exists — this file owns the policy from here).
+# Rule (mirrors pi-lens #967 convention): evidenced false positives only,
+# exact-identifier matches via extend-identifiers (never extend-words), every
+# entry carries a provenance comment. Sweep of record: 2026-12-20, full tree.
+
+[default.extend-identifiers]
+# docs/HISTORY.md naming-round entry "Intentional Walk (ALS charity walks)" —
+# ALS = amyotrophic lateral sclerosis (the charity-walk org), not "ALSO".
+ALS = "ALS"
+# docs/adr/0016 + docs/specs/005 (x2): Level of Detail — standard graphics
+# term in material/perf-budget context ("LOD tiers, 60 fps gate"). Not "LOAD".
+LOD = "LOD"
+# docs/prior-art/OLD_SPEC.md (x4) + HISTORY sweep entry: UPnP (Universal
+# Plug and Play) in the tunnel/networking prose; the checker's case-splitter
+# extracts "Pn" from inside the identifier — extend-identifiers matches the
+# WHOLE identifier, so the key is UPnP itself, verified post-restart 2026-12-20.
+# Archive file is verbatim — allowlist, never edit.
+UPnP = "UPnP"
