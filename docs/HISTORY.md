@@ -6,6 +6,17 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-20
 
+### M0 merged; pronunciation tagline recovered and landed
+- PR #10 merged (`4e357b2`): 9/9 checks, green 5-cell spine = TESTING-CI §9
+  step 8 satisfied. **M0 complete.** Branch protection: all nine contexts
+  required (maintainer-set; workflow/job renames must update protection —
+  names are the coupling).
+- Session archaeology (~/.pi/agent/sessions) recovered the 2026-12-18
+  two-reading pronunciation joke verbatim; agent wording chosen over the
+  maintainer's paraphrase (DEE-mun/DAY-mohn dodges the moon/demon traps;
+  "both readings are load-bearing" carries the ADR-0027 daimonion half).
+  Landed under the README title.
+
 ### Final pre-merge CI review: two real breakers caught in landed YAML
 - Maintainer landed `rust.yml` + normalized `deny.toml` on the bootstrap
   branch (first use of the review-file convention, now banked in AGENTS.md:
