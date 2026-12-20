@@ -9,7 +9,7 @@ entering the workspace without a row here is a review violation.
 | Crate | Pin | Role | Notes |
 |---|---|---|---|
 | (none yet — workspace lands at T-001) | | | Allowlist is CI-enforced: `cargo tree -p sim` ⊆ {sim, content, libm, std} |
-| `libm` | `=<TBD at P1>` | transcendentals (ADR-0002) | bump ritual: calibration CI + golden replays + intentional Tuning-Hash bump |
+| `libm` | `=0.2.6` | transcendentals (ADR-0002) | Pinned to the network-audited version (mozilla/firefox import: safe-to-deploy, Makoto Kato) — zero local audit work. Bump ritual: audit via `cargo vet diff 0.2.6 <new>` (~10k lines to 0.2.16) + calibration CI + golden replays + intentional Tuning-Hash bump |
 | vendored PRNG | in-repo module | all sim randomness | not a dependency; the point |
 
 The sim crate does not link rusqlite, Bevy, serde_json (beyond tape DTOs at
