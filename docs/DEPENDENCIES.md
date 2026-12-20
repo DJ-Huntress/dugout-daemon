@@ -9,7 +9,7 @@ entering the workspace without a row here is a review violation.
 | Crate | Pin | Role | Notes |
 |---|---|---|---|
 | (none yet — workspace lands at T-001) | | | Allowlist is CI-enforced: `cargo tree -p sim` ⊆ {sim, content, libm, std} |
-| `libm` | `=0.2.6` | transcendentals (ADR-0002) | Pinned to the network-audited version (mozilla/firefox import: safe-to-deploy, Makoto Kato) — zero local audit work. Chosen partly because 0.2.6 predates the `arch` feature (`default = []`); from 0.2.12 up it ships `default = ["arch"]` (SIMD/asm) — a bump MUST set `default-features = false` + re-bless the math bit-wall. Bump ritual: audit via `cargo vet diff 0.2.6 <new>` (~10k lines to 0.2.16) + calibration CI + golden replays + intentional Tuning-Hash bump |
+| `libm` | `=0.2.6` | transcendentals (ADR-0002) | Pinned to the network-audited version (mozilla/firefox import: safe-to-deploy, Makoto Kato) — zero local audit work. Chosen partly because 0.2.6 predates the `arch` feature (`default = []`); from 0.2.12 up it ships `default = ["arch"]` (SIMD/asm) — a bump MUST set `default-features = false` + re-bless the math bit-wall. Bump ritual: audit via `cargo vet diff 0.2.6 <new>` (~10k lines to 0.2.16) + calibration CI + golden replays + intentional Tuning-Hash bump. Never bump for `powi` — no libm has it and none ever will (MUSL ports C; `powi` is an LLVM intrinsic); door-local helper is the path if the semantics are ever needed (HISTORY 2026-12-21) |
 | vendored PRNG | in-repo module | all sim randomness | not a dependency; the point |
 
 The sim crate does not link rusqlite, Bevy, serde_json (beyond tape DTOs at

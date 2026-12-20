@@ -6,6 +6,33 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### powi forensics: no libm version has it, and a bump never delivers it
+- Maintainer question: do later libm versions provide `powi`; is a
+  bump/audit worth it? Answer, source-verified: **no version has it**.
+  0.2.16 (newest, released 2025-12-07) exposes only `pow`/`powf` in the
+  pow family (crate source grepped); the merged
+  rust-lang/compiler-builtins tree — where libm development continues —
+  likewise has only `pow.rs`/`powf.rs` under `libm/src/math/`. Doctrine
+  reason: libm is a MUSL port and C has no `powi`; std's `powi` is the
+  `llvm.powif64` INTRINSIC, whose binary-exponentiation implementation in
+  compiler-builtins (`src/float/pow.rs`) is a compiler-rt runtime export,
+  not libm API. Related: rust-lang/rust#73920 — std `powi` itself is
+  toolchain-inconsistent (LLVM codegen), so std would never have been a
+  determinism door anyway.
+- Empirical probe of the current shim (`pow(x, n as f64)`, offline
+  against pinned `=0.2.6`): 152 cases, x ∈ {0.9, 0.99, 1.07, 1.1, 1.5,
+  2.5, 3.7, 7.0} × n ∈ 2..20 — 56 differ from repeated multiplication,
+  max 2 ulp; integral anchors exact (`pow(7,13)` = 96889010407). The
+  shim is NOT bit-identical to std powi and never claimed to be; it is
+  bit-STABLE across targets, which is the requirement — and its output
+  is frozen in the bit wall (`powi_7_13`).
+- Ruled: **no bump for `powi`, ever** — the named trigger is semantics,
+  not versions: if a feature needs exact exponentiation-by-squaring, we
+  add a ~8-line door-local binary-exponentiation helper (plain f64
+  mults; vendored-PRNG doctrine: "not a dependency; the point").
+  `math.rs` comment corrected: "reintroduce natively if a bump provides
+  it" was a door that can never open upstream.
+
 ### Session hygiene: long-context artifacts → handoff protocol
 - This session exhibited long-run artifacts: a fabricated research detour
   (question nobody asked) and a phantom inbound claiming merges that had

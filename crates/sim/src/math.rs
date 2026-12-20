@@ -139,8 +139,13 @@ pub fn pow(x: f64, y: f64) -> f64 {
 }
 
 /// `x` raised to the integer power `n`.
-/// (libm 0.2.6 has no `powi`; `pow(x, n as f64)` via this door covers
-/// integral exponents. Reintroduce natively if a bump provides it.)
+/// (libm has no `powi` and never will: it ports MUSL, and C has no
+/// `powi` — verified across every release 0.2.6→0.2.16 and the merged
+/// compiler-builtins tree; HISTORY 2026-12-21. This shim is bit-stable
+/// across targets but ≤2 ulp from repeated multiplication. If a feature
+/// ever needs exponentiation-by-squaring exactly, the door grows a
+/// binary-exponentiation helper (plain f64 mults, vendored-PRNG
+/// doctrine) — never a dependency change.)
 #[must_use]
 pub fn powi(x: f64, n: i32) -> f64 {
     libm::pow(x, f64::from(n))
