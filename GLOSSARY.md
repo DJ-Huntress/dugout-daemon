@@ -393,7 +393,7 @@ creation; a league changes only through an explicit "adopt current
 version" action.
 
 **Example League**:
-The deterministic, deleteable league offered at first boot — library
+The deterministic, deletable league offered at first boot — library
 content like any other, doubling as the CI boot smoke test.
 
 **Content Pack**:

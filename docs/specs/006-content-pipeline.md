@@ -42,7 +42,7 @@ named later phase that the data model must already support.
   action opts in. Networked games are content-agnostic automatically:
   joiners receive the host's snapshot regardless of their own library.
 - **Cold boot:** league wizard (name/size/vibe → generated content) plus a
-  deterministic, checked-in **example league** — deleteable library content
+  deterministic, checked-in **example league** — deletable library content
   that doubles as the CI boot smoke test. The wizard gains a **roster priming
   step**: Generate (default) | **Fantasy Draft** (playable; engine in 002 S-C,
   tasks T-141/T-142).
