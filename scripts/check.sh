@@ -19,8 +19,12 @@ command -v cargo >/dev/null 2>&1 || { echo "FAIL: cargo missing — rustup pinne
 command -v cargo-vet >/dev/null 2>&1 || { echo "FAIL: cargo-vet missing — install pinned version (see rust.yml CARGO_VET_VERSION)"; exit 1; }
 command -v cargo-deny >/dev/null 2>&1 || { echo "FAIL: cargo-deny missing — install pinned version (see rust.yml)"; exit 1; }
 cargo nextest --version >/dev/null 2>&1 || { echo "FAIL: cargo-nextest missing — cargo install cargo-nextest --locked (test policy: nextest, zero retries)"; exit 1; }
-if ! echo 'int main(){return 0;}' > "$PROBE_DIR/link.c" 2>/dev/null || ! cc "$PROBE_DIR/link.c" -o "$PROBE_DIR/link.bin" 2>/dev/null; then
-  echo "FAIL: linker unusable (sandbox exec policy denying gcc subcomponents?)."
+# Capability probe = RUST LINKING (what cargo test/run actually need): rustc
+# compiles and cc runs as linker driver. Note: compiling a .c file here would
+# instead probe C headers (/usr/include) — a DIFFERENT capability, deferred
+# JIT by maintainer ruling 2026-12-20 (needed at libsqlite3-sys, P8).
+if ! printf 'fn main(){}' > "$PROBE_DIR/probe.rs" || ! rustc "$PROBE_DIR/probe.rs" -o "$PROBE_DIR/probe" 2>/dev/null || ! "$PROBE_DIR/probe"; then
+  echo "FAIL: Rust link/run unusable (linker driver or exec policy?)."
   echo "      Do NOT substitute 'cargo check' — fix the sandbox or run this on a"
   echo "      link-capable host. Degraded testing is useless testing."
   exit 1
@@ -36,7 +40,10 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 echo "clippy: ok"
 
 echo "== test (nextest; zero retries is the default — keep it) =="
-cargo nextest run --workspace --locked
+# --no-tests pass: ONLY sanctioned while the spine is empty (M0). M1/T-004
+# lands the first real tests — REMOVE THIS FLAG THEN so "zero tests ran"
+# fails loudly again forever.
+cargo nextest run --workspace --locked --no-tests pass
 echo "test: ok"
 
 echo "== vet (supply-chain anchor: supply-chain/, ADR-0020 untrusted-by-default) =="
