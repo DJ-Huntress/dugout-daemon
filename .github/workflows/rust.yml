@@ -11,7 +11,7 @@ permissions:
 
 env:
   CARGO_VET_VERSION: 0.10.5
-  # cargo-deny: pin an exact --version at landing (verify latest first).
+  CARGO_DENY_VERSION: 0.22.3
 
 jobs:
   gates:
@@ -45,7 +45,7 @@ jobs:
 
       - name: cargo-deny
         run: |
-          cargo install cargo-deny --locked  # add --version =<exact> at landing
+          cargo install cargo-deny --version "=${CARGO_DENY_VERSION}" --locked
           cargo deny check
 
   build-test:
@@ -53,9 +53,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 5 cells per TESTING-CI §2 (OS x arch). macos-13 = Intel cell;
-        # confirm current runner labels at landing.
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-13]
+        # 5 cells per TESTING-CI §2 (OS x arch). Intel macOS cell is
+        # macos-15-intel: macos-13 was RETIRED Dec 2025, and macos-15-intel
+        # is the LAST x86_64 image — gone Aug 2027, plan the §2 Intel story
+        # before then (self-hosted or drop).
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,7 +68,10 @@ jobs:
 
       - name: Install cargo-nextest (unix)
         if: runner.os != 'Windows'
-        run: curl -fLsS https://get.nexte.st/latest/${{ runner.os == 'macOS' && 'mac' || 'linux' }} | tar zxf - -C "$GITHUB_WORKSPACE/.cargo/bin"
+        # install.sh auto-detects arch (the /latest/linux alias is pinned to
+        # x86_64 — would exec-format-error on ubuntu-24.04-arm). Installs to
+        # $CARGO_HOME/bin, which is on PATH on GitHub runners.
+        run: curl -LsSf https://get.nexte.st/install.sh | sh -s --
 
       - name: Install cargo-nextest (windows)
         if: runner.os == 'Windows'

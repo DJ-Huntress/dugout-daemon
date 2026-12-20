@@ -1,7 +1,6 @@
-# cargo-deny config — ADR-0020 (dependency policy). Candidate normalized for
-# cargo-deny 0.22.3 (stub banked 2026-12-17 in pre-0.15 key shapes).
-# MAINTAINER TO LAND — gated trust-record file; this copy lives only as a
-# proposal (HISTORY 2026-12-20 normalization note).
+# cargo-deny config — ADR-0020 (dependency policy). Normalized to cargo-deny
+# 0.22.3 key shapes at M0 bootstrap (original stub banked 2026-12-17;
+# migration HISTORY 2026-12-20). Adjust only via policy review.
 
 [licenses]
 # Policy = the allow-list: anything not enumerated fails. copyleft/GPL/LGPL
