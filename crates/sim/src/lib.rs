@@ -4,5 +4,9 @@
 // TESTING-CI §5: clippy pedantic is deny on sim/content/harness; an allow
 // here needs a justification comment. Additive — no workspace lint conflicts.
 #![deny(clippy::pedantic)]
+// Float gate (T-005): lists live in repo clippy.toml; levels are per-crate
+// so app/persist stay off it (ADR-0002 scope = sim tree).
+#![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
+pub mod math;
 pub mod rng;

@@ -1,0 +1,76 @@
+# Float gate (ADR-0002 / T-005) — PRIMARY enforcement.
+#
+# The lint LEVELS are enabled per-crate (`deny` in sim/content/harness crate
+# attributes); app/persist leave the lints OFF — this file's lists are
+# global, only the levels are scoped. Rationale for each ban: std float math
+# delegates to the platform libm, which differs across targets → tape
+# divergence. The sanctioned door is `sim::math` (software libm, bit-stable).
+# The CI grep net catches #[allow]-abuse of these lints (TESTING-CI §5).
+#
+# `sqrt`/`floor`/`ceil`/`round`/`trunc`/`abs`/`clamp` are NOT listed:
+# IEEE-exact operations, deterministic on every hardware target.
+disallowed-methods = [
+  # transcendentals & special functions — f64
+  { path = "f64::sin", reason = "ADR-0002: use sim::math::sin (libm)" },
+  { path = "f64::cos", reason = "ADR-0002: use sim::math::cos (libm)" },
+  { path = "f64::tan", reason = "ADR-0002: use sim::math::tan (libm)" },
+  { path = "f64::asin", reason = "ADR-0002: use sim::math::asin (libm)" },
+  { path = "f64::acos", reason = "ADR-0002: use sim::math::acos (libm)" },
+  { path = "f64::atan", reason = "ADR-0002: use sim::math::atan (libm)" },
+  { path = "f64::atan2", reason = "ADR-0002: use sim::math::atan2 (libm)" },
+  { path = "f64::sinh", reason = "ADR-0002: use sim::math::sinh (libm)" },
+  { path = "f64::cosh", reason = "ADR-0002: use sim::math::cosh (libm)" },
+  { path = "f64::tanh", reason = "ADR-0002: use sim::math::tanh (libm)" },
+  { path = "f64::asinh", reason = "ADR-0002: use sim::math::asinh (libm)" },
+  { path = "f64::acosh", reason = "ADR-0002: use sim::math::acosh (libm)" },
+  { path = "f64::atanh", reason = "ADR-0002: use sim::math::atanh (libm)" },
+  { path = "f64::exp", reason = "ADR-0002: use sim::math::exp (libm)" },
+  { path = "f64::exp2", reason = "ADR-0002: use sim::math::exp2 (libm)" },
+  { path = "f64::ln", reason = "ADR-0002: use sim::math::ln (libm)" },
+  { path = "f64::ln_1p", reason = "ADR-0002: use sim::math::log1p (libm)" },
+  { path = "f64::log", reason = "ADR-0002: use sim::math::log (libm)" },
+  { path = "f64::log2", reason = "ADR-0002: use sim::math::log2 (libm)" },
+  { path = "f64::log10", reason = "ADR-0002: use sim::math::log10 (libm)" },
+  { path = "f64::powf", reason = "ADR-0002: use sim::math::pow (libm)" },
+  { path = "f64::powi", reason = "ADR-0002: use sim::math::powi (libm)" },
+  { path = "f64::cbrt", reason = "ADR-0002: use sim::math::cbrt (libm)" },
+  { path = "f64::hypot", reason = "ADR-0002: use sim::math::hypot (libm)" },
+  # platform-divergence sharp edges named by spec 001 §"Std float leaks"
+  { path = "f64::rem_euclid", reason = "spec 001 leak list: integer-domain remainder or sim::math::fmod via review" },
+  { path = "f64::mul_add", reason = "FMA is banned outright (no fused contraction anywhere in the sim tree)" },
+  # f32 twins
+  { path = "f32::sin", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::cos", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::tan", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::asin", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::acos", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::atan", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::atan2", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::sinh", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::cosh", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::tanh", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::exp", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::ln", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::log10", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::log2", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::powf", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::powi", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::cbrt", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::hypot", reason = "ADR-0002: f32 in the sim tree needs a reviewed exception; else f64 + sim::math" },
+  { path = "f32::rem_euclid", reason = "spec 001 leak list (f32 twin)" },
+  { path = "f32::mul_add", reason = "FMA is banned outright (no fused contraction anywhere in the sim tree)" },
+  # determinism clock leak: the sim's sense of time arrives via inputs
+  # (spec 001 §2), never the host wall clock.
+  { path = "std::time::Instant::now", reason = "ADR-0002: host clock reads are nondeterminism; game time is an input" },
+  { path = "std::time::SystemTime::now", reason = "ADR-0002: host clock reads are nondeterminism; game time is an input" },
+]
+
+# HashMap-order guard (spec 001 P1 CI item): iteration order of std's
+# randomized-hash maps leaking into sim logic is a tape divergent waiting
+# to happen. Deterministic map types arrive by review, not by sneak.
+disallowed-types = [
+  { path = "std::collections::HashMap", reason = "ADR-0002/0020: iteration order is nondeterministic in the sim tree" },
+  { path = "std::collections::HashSet", reason = "ADR-0002/0020: iteration order is nondeterministic in the sim tree" },
+  { path = "std::time::Instant", reason = "ADR-0002: host clock in the sim tree" },
+  { path = "std::time::SystemTime", reason = "ADR-0002: host clock in the sim tree" },
+]

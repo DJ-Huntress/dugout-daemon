@@ -66,10 +66,11 @@ Agents write the code; the maintainer reviews.
 ## Active state (2026-12-20)
 - **M0 COMPLETE** (2026-12-20): workspace spine merged (`4e357b2`), green
   5-cell spine on `main`, branch protection = all nine contexts required.
-- **Now working: M1 determinism substrate** (spec 001 P1: T-004 PRNG —
-  landed first; T-005 libm float discipline; T-006 Tuning Hash; replay
-  encoding BEFORE any decision module; quarantine allowlist gate; golden
-  bless harness). Exit: byte-identical double-run in CI. Reuse queue
+- **Now working: M1 determinism substrate** (spec 001 P1: T-004 PRNG ✓;
+  T-005 float discipline ✓ (libm `=0.2.6` network-audited pin; sole-door
+  `sim::math`; clippy + grep-net gates; quarantine CI live); remaining:
+  replay encoding BEFORE any decision module, golden bless harness,
+  T-006 Tuning Hash. Exit: byte-identical double-run in CI. Reuse queue
   (HISTORY 2026-12-19) being ported review-first.
 - **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
   private) already built a vendored xoroshiro128++/splitmix64 RNG and a

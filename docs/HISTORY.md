@@ -6,6 +6,125 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### libm bump-value analysis (0.2.6 → 0.2.16): no benefit; pin kept
+- Maintainer question: does upgrading libm buy us ANYTHING? Survey,
+  source-verified from both cached tarballs:
+  - **f64 API delta is five functions**: `fminimum`/`fminimum_num`/
+    `fmaximum`/`fmaximum_num` (C23 NaN-ordered min/max, added 0.2.12) +
+    `roundeven`. Everything else added is f16/f128 variants; nothing
+    removed. Everything else we could plausibly want — `sincos`, `fma`,
+    `exp10`, `expm1`, `fmin`/`fmax` — is ALREADY in 0.2.6 (those become
+    new door entries, zero version change; note FMA is sim-tree banned
+    regardless).
+  - Perf work (asm paths, x86 runtime fma CPU-detection, fmod
+    worst-case) lives behind `arch` — default-ON from 0.2.12, and we
+    would disable it. Determinism note: releases ≤0.2.11 default to
+    pure software; ≥0.2.12 default to arch. Newer versions make our
+    doctrine HARDER, never easier — 0.2.6 sits squarely in the
+    software-default era AND is the network-audited version.
+  - Accuracy work (musl sync, CORE-MATH `cbrt` port 0.2.12) is a COST
+    under bit-freeze doctrine, not a benefit — we freeze bits, we don't
+    chase ulp.
+- Re-bless risk MEASURED (offline probe, 0.2.16 `default-features =
+  false`): all 24 wall vectors AND 20 adversarial edge vectors at the
+  changelog's rewrite zones (cbrt(2), denormal cbrt, expm1(±tiny),
+  fmod extremes, sin(1e4+), tan(1e15), denormal hypot, sub-ulp log)
+  are bit-identical: 44/44 unchanged. Low re-bless risk within probe
+  coverage — not a proof of global bit-equality.
+- Ruled: **no bump; no consumer trigger exists.** The audit bill still
+  dominates any bump: Mozilla coverage is the single-version 0.2.6
+  entry — no network delta chain to newer — so a bump remains the
+  ~10k-line local `cargo vet diff` ritual. First genuine trigger on
+  record: a real need for C23 NaN-ordered min/max or `roundeven` —
+  this probe then lightens the re-bless half of the ritual.
+
+### powi forensics: no libm version has it, and a bump never delivers it
+- Maintainer question: do later libm versions provide `powi`; is a
+  bump/audit worth it? Answer, source-verified: **no version has it**.
+  0.2.16 (newest, released 2025-12-07) exposes only `pow`/`powf` in the
+  pow family (crate source grepped); the merged
+  rust-lang/compiler-builtins tree — where libm development continues —
+  likewise has only `pow.rs`/`powf.rs` under `libm/src/math/`. Doctrine
+  reason: libm is a MUSL port and C has no `powi`; std's `powi` is the
+  `llvm.powif64` INTRINSIC, whose binary-exponentiation implementation in
+  compiler-builtins (`src/float/pow.rs`) is a compiler-rt runtime export,
+  not libm API. Related: rust-lang/rust#73920 — std `powi` itself is
+  toolchain-inconsistent (LLVM codegen), so std would never have been a
+  determinism door anyway.
+- Empirical probe of the current shim (`pow(x, n as f64)`, offline
+  against pinned `=0.2.6`): 152 cases, x ∈ {0.9, 0.99, 1.07, 1.1, 1.5,
+  2.5, 3.7, 7.0} × n ∈ 2..20 — 56 differ from repeated multiplication,
+  max 2 ulp; integral anchors exact (`pow(7,13)` = 96889010407). The
+  shim is NOT bit-identical to std powi and never claimed to be; it is
+  bit-STABLE across targets, which is the requirement — and its output
+  is frozen in the bit wall (`powi_7_13`).
+- Ruled: **no bump for `powi`, ever** — the named trigger is semantics,
+  not versions: if a feature needs exact exponentiation-by-squaring, we
+  add a ~8-line door-local binary-exponentiation helper (plain f64
+  mults; vendored-PRNG doctrine: "not a dependency; the point").
+  `math.rs` comment corrected: "reintroduce natively if a bump provides
+  it" was a door that can never open upstream.
+
+### Session hygiene: long-context artifacts → handoff protocol
+- This session exhibited long-run artifacts: a fabricated research detour
+  (question nobody asked) and a phantom inbound claiming merges that had
+  not happened. Both were caught the same way: verify against origin/API
+  before recording or acting. Durable rule for every session, new
+  included: claimed events are not facts until the remote agrees; idle
+  turns are stop-signs, not task generators.
+- Handoff written to gitignored `private/handoff/2026-12-21-t005.md`;
+  AGENTS.md Active state (on PR #13) already reflects M1 position.
+
+### libm `arch` follow-up (maintainer check before locking in)
+- Maintainer caught that MODERN libm defaults `arch` on ("architecture-
+  specific features such as SIMD or assembly routines"). Verified against
+  the registry index: `arch` is in default features from **0.2.12** up;
+  our `=0.2.6` pin predates the feature entirely (`default = []`). The
+  arch-conditional code that does exist in 0.2.6 is confined to
+  IEEE-exact ops — `sqrt` (wasm-intrinsic + SSE2 hardware paths,
+  correctly rounded), `ceil`/`trunc`/`roundf` (wasm-intrinsic + an x87
+  excess-precision workaround), and a test-only powerpc64 exclusion —
+  so all paths are bit-identical by contract; and none of these
+  functions is exposed through `sim::math`, hence unreachable from the
+  sim tree. (Corrected during pre-merge self-review: an earlier draft
+  of this entry said "only sqrt" — ceil/trunc/roundf also branch.)
+  Ledger now records the bump MUST:
+  `default-features = false` + re-bless for any ≥0.2.12 target.
+- `softfloat-pure` (HarryR) evaluated: Berkeley SoftFloat 3e in pure Rust
+  — BASIC operations only (add/sub/mul/div/sqrt/fma, rounding modes,
+  flags), NO transcendentals, so it cannot supply the math door; git-first
+  distribution, no network audits. **Declined**, named trigger: if a
+  feature ever needs bit-reproducible BASIC arithmetic on a non-conforming
+  host (emulation/ZKP-class), revisit this crate family / rustc_apfloat.
+- Correction to this morning's claim: `libsqlite3-sys` on the network is
+  a DELTA-audit chain (0.25.2→0.35.0), not full coverage — "pre-cleared"
+  overstated it. P8 still owes a base-version audit; deltas reduce the
+  chain's upper-range work only.
+
+### T-005 float discipline; first dependency inducted via network audit
+- Maintainer imported the mozilla cargo-vet network (branch `libm-audit`).
+  First dependency inducted with ZERO local audit work: `libm =0.2.6` is
+  covered by the network (safe-to-deploy, Makoto Kato, firefox→mozilla
+  aggregation). Bonus: `libsqlite3-sys` is network-audited too — P8's
+  scariest item pre-cleared.
+- Ruled: pin 0.2.6 over 0.2.16 — doctrine-maximal (never unaudited), zero
+  ritual debt; bump ritual written into the ledger (~10k-line diff audit +
+  calibration + goldens + intentional Tuning-Hash bump).
+- Two self-corrections, banked: (1) "no network audits libm" was WRONG —
+  my grep used `name = "libm"` against the `[[audits.libm]]` entry format;
+  verify the query, not just the result. (2) `check` vs `suggest`
+  contradiction was a stale imports.lock in --locked mode, not vet lying.
+- Landed: sole-door `crates/sim/src/math.rs` (grep-net-enforced: `libm::`
+  forbidden elsewhere); repo `clippy.toml` float/clock/map ban lists with
+  per-crate deny levels (sim/content/harness on; app/persist off); value-
+  stability wall = 24 frozen bit patterns incl. exact anchors (ln(e),
+  hypot(3,4)); 0.2.6 API gaps handled honestly (no `powi`/base-`log` —
+  absence documented, not faked).
+- Gates 6→8: determinism quarantine (`cargo tree` ⊆ allowlist) + float-gate
+  grep net (suppression-abuse + sole-door probes). All three new probes
+  negative-tested: they can fail, which is the only property that makes a
+  gate a gate.
+
 ### RNG sizing ruling: xoroshiro128++ kept (named revisit trigger)
 - Maintainer question: would 256-bit be better? (Naming note: there is no
   xoroshiro256++ — 256-bit variants are **xoshiro**256+/++; xoroshiro is the

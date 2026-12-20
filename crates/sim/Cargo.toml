@@ -7,6 +7,9 @@ license.workspace = true
 description = "Headless deterministic simulation core. Pure logic; zero Bevy; float math only via the libm module (P1)."
 
 [dependencies]
+# Exact pin per DEPENDENCIES ledger (P1 ritual; ADR-0020). Bump ritual:
+# calibration CI + golden replays + intentional Tuning-Hash bump.
+libm = "=0.2.6"
 
 [lints]
 workspace = true

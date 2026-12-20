@@ -48,6 +48,32 @@ jobs:
           cargo install cargo-deny --version "=${CARGO_DENY_VERSION}" --locked
           cargo deny check
 
+      # Determinism quarantine + float-gate grep net (T-005, ADR-0020/
+      # ADR-0002; mirrors scripts/check.sh). The clippy step above is the
+      # PRIMARY float gate (clippy.toml disallowed-methods/types, deny via
+      # crate attributes); these catch what lint suppression would hide.
+      - name: determinism quarantine (sim-tree allowlist)
+        run: |
+          set -euo pipefail
+          for pkg in sim content; do
+            stray=$(cargo tree -p "$pkg" --locked -e normal --prefix none \
+                    | awk '{print $1}' | sort -u | grep -vE '^(sim|content|libm)$' || true)
+            if [ -n "$stray" ]; then
+              echo "FAIL: $pkg outside allowlist {sim, content, libm, std}:"; echo "$stray"; exit 1
+            fi
+          done
+
+      - name: float-gate grep net
+        run: |
+          set -euo pipefail
+          if grep -rnE '#!?\[(allow|expect)\(([^]]*clippy::(disallowed_(methods|types)|float_arith))' \
+               crates/sim crates/content crates/harness; then
+            echo "FAIL: float-gate lint suppression — zero tolerance (TESTING-CI §5)"; exit 1
+          fi
+          if grep -rn 'libm::' crates/sim crates/content crates/harness | grep -v 'crates/sim/src/math.rs'; then
+            echo "FAIL: libm outside the sole door crates/sim/src/math.rs (ADR-0002)"; exit 1
+          fi
+
   build-test:
     runs-on: ${{ matrix.os }}
     strategy:
