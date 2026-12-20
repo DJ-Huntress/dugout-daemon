@@ -6,6 +6,28 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### libm `arch` follow-up (maintainer check before locking in)
+- Maintainer caught that MODERN libm defaults `arch` on ("architecture-
+  specific features such as SIMD or assembly routines"). Verified against
+  the registry index: `arch` is in default features from **0.2.12** up;
+  our `=0.2.6` pin predates the feature entirely (`default = []`). The
+  only arch-conditional code in 0.2.6 is `sqrt` (SSE/wasm branches) —
+  IEEE-correctly-rounded, hence bit-identical by contract, and empirically
+  covered by the 5-cell bit wall in CI. Ledger now records the bump MUST:
+  `default-features = false` + re-bless for any ≥0.2.12 target.
+- `softfloat-pure` (HarryR) evaluated: Berkeley SoftFloat 3e in pure Rust
+  — BASIC operations only (add/sub/mul/div/sqrt/fma, rounding modes,
+  flags), NO transcendentals, so it cannot supply the math door; git-first
+  distribution, no network audits. **Declined**, named trigger: if a
+  feature ever needs bit-reproducible BASIC arithmetic on a non-conforming
+  host (emulation/ZKP-class), revisit this crate family / rustc_apfloat.
+- Correction to this morning's claim: `libsqlite3-sys` on the network is
+  a DELTA-audit chain (0.25.2→0.35.0), not full coverage — "pre-cleared"
+  overstated it. P8 still owes a base-version audit; deltas reduce the
+  chain's upper-range work only.
+
+## 2026-12-21
+
 ### T-005 float discipline; first dependency inducted via network audit
 - Maintainer imported the mozilla cargo-vet network (branch `libm-audit`).
   First dependency inducted with ZERO local audit work: `libm =0.2.6` is
