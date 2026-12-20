@@ -4,6 +4,51 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-21
+
+### RNG sizing ruling: xoroshiro128++ kept (named revisit trigger)
+- Maintainer question: would 256-bit be better? (Naming note: there is no
+  xoroshiro256++ — 256-bit variants are **xoshiro**256+/++; xoroshiro is the
+  two-word family, max 128 bits.)
+- Ruling: **keep 128++**. Authors' "mild parallelism" caveat targets
+  state-space splitting via jump polynomials; our stream independence comes
+  from the derive_seed tree (splitmix64 per parent^stream_id) with
+  deliberately short streams (≤ ~10⁶ draws vs period 2¹²⁸−1). Seed-space
+  birthday risk ≈ N²/2⁶⁴ — ~5×10⁻⁸ even at a million parallel calibration
+  games. Quality is a tie (both pass full BigCrush/PractRand); `next_f64`
+  takes upper bits, so ++ low-bit trivia reaches nothing. wasm32 favors
+  128 (2 vs 4 state words); x86 favors 256 by ~0.1 ns nobody will see.
+  Decisive: 128++ arrives corpus-validated (published C vectors,
+  rand_xoshiro cross-check, independent Python repro, golden freeze);
+  switching would rebuild that chain for ~26 orders of surplus headroom.
+- **Revisit trigger (named):** a feature needing billions of concurrently
+  live streams forked from one run (beyond fan-out) → xoshiro256++ as a
+  format-version bump under T-006 model versioning, golden corpus
+  regenerated in the same commit.
+
+### M1 opened: T-004 PRNG ported (review-first, byte-identical)
+- Tagline merged (`37f6da3`); branch protection: all nine contexts required
+  (renaming workflow jobs must update protection — names are the coupling).
+- `crates/sim/src/rng.rs` ported from the second-attempt archive per the
+  M1 reuse queue: xoroshiro128++ + splitmix64 seeder, translated from
+  Blackman & Vigna reference C; reference-vector tests (published
+  constants), cross-check history (rand_xoshiro 0.8.2 + independent
+  Python impl), and golden-stream byte freeze all carried over. Arithmetic
+  frozen BY OBLIGATION — any stream change is a format break.
+- Flag retirement day: T-004's tests let `--no-tests pass` die from
+  `check.sh` (CI proposal file updated in `private/ci-proposals/`); the
+  strict zero-tests-red default now stands forever.
+- Tooling root-cause (matches rust-lang/rust-analyzer#22514): rust-analyzer
+  fabricates E0608 on valid array indexing when the `rust-src` component is
+  absent — core `Index` impls unresolvable, so the "error" is deterministic,
+  not stale-state. rustc stayed correct throughout (it is ground truth).
+  Fix: `rustup component add rust-src` host-side (sandbox cannot write the
+  rustup home) + proposal to declare rust-src (and drift-correct
+  rust-analyzer) in rust-toolchain.toml. Interim FP dispositions stand as
+  record; fresh analysis after the component should be clean unaided.
+- Lesson banked (mine, from M0): crate inner attributes (`#![...]`) must
+  precede items — a `pub mod` inserted above them is a syntax error.
+
 ## 2026-12-20
 
 ### M0 merged; pronunciation tagline recovered and landed

@@ -83,7 +83,7 @@ jobs:
         shell: pwsh
         run: iwr https://get.nexte.st/install.ps1 -UseBasicParsing | iex
 
-      # --no-tests pass ONLY for the M0 empty spine — REMOVE the flag when
-      # M1/T-004 lands first tests, so zero-tests fails loudly forever after.
+      # --no-tests pass retired 2026-12-20 by T-004 (first real tests).
+      # The strict default now stands forever: zero tests ran = red.
       - name: test (nextest; zero retries is the default — keep it)
-        run: cargo nextest run --workspace --locked --no-tests pass
+        run: cargo nextest run --workspace --locked

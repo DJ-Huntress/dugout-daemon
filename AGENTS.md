@@ -63,14 +63,14 @@ Agents write the code; the maintainer reviews.
   guard working. Stop and report it; do not route around it with another
   tool, account, or transport.
 
-## Active state (2026-12-19)
-- **Design phase complete:** specs 001–007 + ADRs 0001–0028, GLOSSARY,
-  ROADMAP (M0–M7 ladder), IDEAS bank, DEPENDENCIES, TESTING-CI doctrine,
-  prior-art archive — imported as the decision baseline (T-003; the import
-  followed a repo recreation, see HISTORY 2026-12-19). No code yet.
-- **Next work: M0 bootstrap** per `docs/TESTING-CI.md` §9 — AWAITING
-  MAINTAINER GREEN-LIGHT. Then M1 determinism substrate → M2 headless-
-  complete = first playable. Full ladder + grill triggers: `docs/ROADMAP.md`.
+## Active state (2026-12-20)
+- **M0 COMPLETE** (2026-12-20): workspace spine merged (`4e357b2`), green
+  5-cell spine on `main`, branch protection = all nine contexts required.
+- **Now working: M1 determinism substrate** (spec 001 P1: T-004 PRNG —
+  landed first; T-005 libm float discipline; T-006 Tuning Hash; replay
+  encoding BEFORE any decision module; quarantine allowlist gate; golden
+  bless harness). Exit: byte-identical double-run in CI. Reuse queue
+  (HISTORY 2026-12-19) being ported review-first.
 - **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
   private) already built a vendored xoroshiro128++/splitmix64 RNG and a
   golden-replay bless harness (T-004-adjacent). Port reviewed, don't
