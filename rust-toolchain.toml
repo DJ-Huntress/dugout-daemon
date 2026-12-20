@@ -4,5 +4,9 @@
 # the documented floor (DEPENDENCIES ledger).
 [toolchain]
 channel = "1.100.1"
-components = ["rustfmt", "clippy"]
+# rust-src: required by rust-analyzer for core type inference — without it
+# RA fabricates E0608 on valid array indexing (rust-lang/rust-analyzer#22514).
+# rust-analyzer: already installed on agents; declared so pin and machine
+# stop drifting (HISTORY 2026-12-21).
+components = ["rustfmt", "clippy", "rust-src", "rust-analyzer"]
 profile = "minimal"
