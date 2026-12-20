@@ -1,7 +1,8 @@
-# Pinned per ADR-0020 — banking committed 2026-12-17; becomes active with the
-# P0 workspace (T-001). Bump via dependency-policy ritual (docs/DEPENDENCIES.md),
-# never ad hoc. Bevy 0.20.1 MSRV is 1.97.1.
+# Pinned per ADR-0020 — the PIN + ritual is the doctrine; the channel tracks
+# current stable (bump ruled 2026-12-19, HISTORY). Bump via dependency-policy
+# ritual (docs/DEPENDENCIES.md), never ad hoc. Bevy 0.20.1 MSRV 1.97.1 stays
+# the documented floor (DEPENDENCIES ledger).
 [toolchain]
-channel = "1.97.1"
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]
 profile = "minimal"
