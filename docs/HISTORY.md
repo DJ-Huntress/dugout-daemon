@@ -6,6 +6,38 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### libm bump-value analysis (0.2.6 → 0.2.16): no benefit; pin kept
+- Maintainer question: does upgrading libm buy us ANYTHING? Survey,
+  source-verified from both cached tarballs:
+  - **f64 API delta is five functions**: `fminimum`/`fminimum_num`/
+    `fmaximum`/`fmaximum_num` (C23 NaN-ordered min/max, added 0.2.12) +
+    `roundeven`. Everything else added is f16/f128 variants; nothing
+    removed. Everything else we could plausibly want — `sincos`, `fma`,
+    `exp10`, `expm1`, `fmin`/`fmax` — is ALREADY in 0.2.6 (those become
+    new door entries, zero version change; note FMA is sim-tree banned
+    regardless).
+  - Perf work (asm paths, x86 runtime fma CPU-detection, fmod
+    worst-case) lives behind `arch` — default-ON from 0.2.12, and we
+    would disable it. Determinism note: releases ≤0.2.11 default to
+    pure software; ≥0.2.12 default to arch. Newer versions make our
+    doctrine HARDER, never easier — 0.2.6 sits squarely in the
+    software-default era AND is the network-audited version.
+  - Accuracy work (musl sync, CORE-MATH `cbrt` port 0.2.12) is a COST
+    under bit-freeze doctrine, not a benefit — we freeze bits, we don't
+    chase ulp.
+- Re-bless risk MEASURED (offline probe, 0.2.16 `default-features =
+  false`): all 24 wall vectors AND 20 adversarial edge vectors at the
+  changelog's rewrite zones (cbrt(2), denormal cbrt, expm1(±tiny),
+  fmod extremes, sin(1e4+), tan(1e15), denormal hypot, sub-ulp log)
+  are bit-identical: 44/44 unchanged. Low re-bless risk within probe
+  coverage — not a proof of global bit-equality.
+- Ruled: **no bump; no consumer trigger exists.** The audit bill still
+  dominates any bump: Mozilla coverage is the single-version 0.2.6
+  entry — no network delta chain to newer — so a bump remains the
+  ~10k-line local `cargo vet diff` ritual. First genuine trigger on
+  record: a real need for C23 NaN-ordered min/max or `roundeven` —
+  this probe then lightens the re-bless half of the ritual.
+
 ### powi forensics: no libm version has it, and a bump never delivers it
 - Maintainer question: do later libm versions provide `powi`; is a
   bump/audit worth it? Answer, source-verified: **no version has it**.
