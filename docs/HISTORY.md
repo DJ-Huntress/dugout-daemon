@@ -18,10 +18,14 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 - Flag retirement day: T-004's tests let `--no-tests pass` die from
   `check.sh` (CI proposal file updated in `private/ci-proposals/`); the
   strict zero-tests-red default now stands forever.
-- Tooling lesson: rust-analyzer kept E0608 on `state[0]` over `[u64; 2]`
-  after a broken-module-tree episode — provably stale analysis (rustc
-  clean, tests green); marked false-positive with reason. Trust rustc as
-  ground truth; RA cascades follow lib.rs breakage.
+- Tooling root-cause (matches rust-lang/rust-analyzer#22514): rust-analyzer
+  fabricates E0608 on valid array indexing when the `rust-src` component is
+  absent — core `Index` impls unresolvable, so the "error" is deterministic,
+  not stale-state. rustc stayed correct throughout (it is ground truth).
+  Fix: `rustup component add rust-src` host-side (sandbox cannot write the
+  rustup home) + proposal to declare rust-src (and drift-correct
+  rust-analyzer) in rust-toolchain.toml. Interim FP dispositions stand as
+  record; fresh analysis after the component should be clean unaided.
 - Lesson banked (mine, from M0): crate inner attributes (`#![...]`) must
   precede items — a `pub mod` inserted above them is a syntax error.
 
