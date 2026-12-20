@@ -1,0 +1,140 @@
+# Content guardrails for a public repository. Deliberately needs no Rust toolchain so it
+# works before there is any code. Required-check names for the ruleset are the job names:
+#   no-infra-detail
+#   sensitive-paths
+#   disclaimer
+name: guardrails
+
+on:
+  pull_request:
+    # opened/synchronize/reopened are the implicit defaults; the label types make the
+    # sensitive-paths gate re-run the moment a label is added OR removed -- no manual
+    # re-run dance, and removing a label cannot leave a stale green behind.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: this workflow reads the tree, nothing else. It deliberately makes NO API
+# calls: PR labels come from the event payload, so no issues/pull-requests token scopes are
+# needed at all (the labels endpoint demands an undocumented additional-permission combo from
+# installation tokens on private repos and 403s on issues:read alone -- verified 2026-12).
+permissions:
+  contents: read
+
+jobs:
+  # Keeps machine-local infrastructure detail out of a public repo: LAN addresses, credential
+  # helper entry names, token shapes, absolute home paths. Private repos tolerate this; public
+  # ones publish it.
+  no-infra-detail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 — SHA-256 repos need checkout >= 6.0.3 (fixes 64-char object ids)
+
+      - name: Scan tracked files for infrastructure detail
+        env:
+          # One regex, alternation. Keep additions boring and specific.
+          PATTERN: '192\.168\.[0-9]{1,3}\.[0-9]{1,3}|10\.0\.[0-9]{1,3}\.[0-9]{1,3}|ghp_[A-Za-z0-9]{6,}|github_pat_[A-Za-z0-9]{6,}|gh[ogshur]_[A-Za-z0-9]{6,}|x-access-token:|-----BEGIN [A-Z ]*PRIVATE KEY-----|/home/huntress|\.config/nono|pass show|services/github|STRATA_API_KEY|NONO_PROXY_TOKEN|GITHUB_APP_MINT_CONFIG|GITHUB_PUSH_TOKEN|GITHUB_API_TOKEN'
+        run: |
+          set -euo pipefail
+          # This file is excluded because it necessarily contains the patterns it looks for.
+          # That is not a hole: every change under .github/workflows/ is gated by the
+          # sensitive-paths job, which the agent cannot satisfy on its own.
+          hits=$(git grep -nIE "$PATTERN" -- . ':(exclude).github/workflows/guardrails.yml' || true)
+          # A line may be exempted explicitly: append "# guardrails:allow" and it is reported
+          # as a warning instead of a failure. The point is to make suppression visible, not
+          # to make it impossible.
+          hard=$(printf '%s\n' "$hits" | grep -v 'guardrails:allow' | grep -c . || true)
+          soft=$(printf '%s\n' "$hits" | grep -c 'guardrails:allow' || true)
+          if [ "${soft:-0}" -gt 0 ]; then
+            printf '%s\n' "$hits" | grep 'guardrails:allow' | while IFS= read -r l; do
+              echo "::warning file=${l%%:*}::exempted infrastructure-detail match: ${l}"; done
+          fi
+          if [ "${hard:-0}" -gt 0 ]; then
+            printf '%s\n' "$hits" | grep -v 'guardrails:allow' | while IFS= read -r l; do
+              echo "::error file=${l%%:*}::infrastructure detail in a public repo: ${l}"; done
+            echo "::error::${hard} match(es). Move host, path, credential-helper and token detail out of tracked files."
+            exit 1
+          fi
+          echo "no-infra-detail: clean"
+
+  # Changes to the files that define the checks themselves, or the supply-chain trust record,
+  # are human-acknowledged via the `infra-approved` label. This is a real control rather than a
+  # speed bump because the sandbox credential has no pull-requests write on labels: the agent
+  # cannot satisfy this gate on its own.
+  sensitive-paths:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 — SHA-256 repos need checkout >= 6.0.3 (fixes 64-char object ids)
+        with:
+          fetch-depth: 0
+
+      - name: Flag changes to workflow, supply-chain and toolchain definitions
+        env:
+          SENSITIVE: '^(\.github/workflows/|supply-chain/|rust-toolchain\.toml$|Cargo\.toml$|deny\.toml$|\.gitignore$)'
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+        run: |
+          set -euo pipefail
+          base="${{ github.event.pull_request.base.sha }}"
+          changed=$(git diff --name-only "$base" HEAD | grep -E "$SENSITIVE" || true)
+          if [ -z "$changed" ]; then echo "sensitive-paths: none touched"; exit 0; fi
+          echo "Changed sensitive files:"; printf '  %s\n' $changed
+          # Report what we can see before deciding; a checker that hides its evidence is
+          # undebuggable (learned the hard way twice).
+          echo "labels seen on this PR: ${LABELS:-none}"
+          case " ${LABELS:-} " in
+            *" infra-approved "*)
+              echo "::notice::sensitive changes carry infra-approved; reviewed by the maintainer"
+              exit 0 ;;
+          esac
+          echo "::error::These files define the checks and the trust record themselves. Add the"
+          echo "::error::'infra-approved' label only after reading the diff, or split it out."
+          exit 1
+
+  # The disclaimer is the maintainer's own statement about human involvement, so it does not get
+  # to drift or vanish in a commit that was really about something else. The block sits between
+  # HTML comment markers and its hash is pinned here, inside the workflow on purpose: an intended
+  # change to the disclaimer therefore has to cross the same label gate as the checks themselves.
+  disclaimer:
+    runs-on: ubuntu-latest
+    env:
+      # Canonical form: disclaimer text between the markers, leading and trailing blank lines
+      # stripped, single trailing newline. Cosmetic whitespace is not worth a red check; any
+      # actual word is.
+      DISCLAIMER_SHA: 'b0bddda3b8e3a2c69856eb9896c9c042270f72501c11abb542e002cb71e8ae6e'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 — SHA-256 repos need checkout >= 6.0.3 (fixes 64-char object ids)
+
+      - name: Verify the README disclaimer block is intact
+        run: |
+          set -euo pipefail
+          for m in start end; do
+            if ! grep -q "agent-disclaimer:$m" README.md; then
+              echo "::error::README lost its agent-disclaimer:$m marker. Restore it; do not delete the guard."
+              exit 1
+            fi
+          done
+          block=$(awk '/agent-disclaimer:start/{f=1;next} /agent-disclaimer:end/{f=0} f' README.md)
+          if [ -z "$block" ]; then
+            echo "::error::disclaimer markers are present but the block between them is empty."
+            exit 1
+          fi
+          canon=$(printf '%s\n' "$block" | awk '
+            { lines[NR] = $0 }
+            END {
+              s = 1; e = NR
+              while (s <= e && lines[s] ~ /^[[:space:]]*$/) s++
+              while (e >= s && lines[e] ~ /^[[:space:]]*$/) e--
+              for (i = s; i <= e; i++) print lines[i]
+            }')
+          actual=$(printf '%s\n' "$canon" | sha256sum | cut -d' ' -f1)
+          if [ "$actual" != "$DISCLAIMER_SHA" ]; then
+            echo "::error::README disclaimer block changed."
+            echo "::error::  expected  $DISCLAIMER_SHA"
+            echo "::error::  actual    $actual"
+            echo "::error::If you rewrote it deliberately, paste the actual value into DISCLAIMER_SHA"
+            echo "::error::in this workflow (that edit needs the infra-approved label). Otherwise revert."
+            exit 1
+          fi
+          echo "disclaimer: intact"

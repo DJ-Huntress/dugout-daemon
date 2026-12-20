@@ -1,0 +1,17 @@
+# Normalize line endings: LF in the worktree everywhere (rustfmt + CI
+# --check vs CRLF is a known Windows footgun; banked 2026-12-18, retained
+# by the 2026-12-19 era shift for any Windows contributor).
+* text=auto eol=lf
+
+# Binar(y-ish) formats — never touch
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gltf text eol=lf
+*.glb binary
+*.ktx2 binary
+*.wav binary
+*.ogg binary
+*.zip binary
+*.sqlite binary
+*.sqlite3 binary

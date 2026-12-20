@@ -1,0 +1,26 @@
+# cargo-deny config — ADR-0020 (dependency policy). STUB banked 2026-12-17;
+# wires into CI at T-001 (workspace bootstrap). Adjust only via policy review.
+
+[licenses]
+unlicensed = "deny"
+copyleft = "deny"
+allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause",
+         "BSD-3-Clause", "ISC", "Zlib", "MPL-2.0", "Unicode-DFS-2016"]
+private = { ignore = true }
+# Notes:
+# - MPL-2.0 tolerated (weak copyleft, file-level); revisit if a shipped dep
+#   requires disclosure plumbing.
+# - LGPL/GPL never link; external-process template only (ffmpeg stance).
+# - rav1e carries the AOM patent grant; record in its audit entry when it arrives.
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+
+[advisories]
+yanked = "deny"
+unmaintained = "workspace"
+# y/unsound block at CI wiring; ignore-list stays EMPTY by policy — exceptions
+# need a dated justification line here, reviewed quarterly with vet exemptions.
+ignore = []

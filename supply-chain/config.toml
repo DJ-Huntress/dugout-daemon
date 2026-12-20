@@ -1,0 +1,9 @@
+# cargo-vet policy — ADR-0020, user decision 2026-12-17: UNTRUSTED-BY-DEFAULT
+# FROM T-001 (stricter than the recommended 'vet at 003'). These seeds are
+# normalized by `cargo vet init/regenerate` when the workspace lands; the
+# POLICY is what's banked here, not the byte format.
+
+[policy]
+# every first-party crate is trusted; every third-party crate/version needs an
+# audit (own or imported peer via imports.toml) or a dated exemption.
+"forbidden" = "untrusted"

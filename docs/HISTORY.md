@@ -1,0 +1,879 @@
+# Decision log (rotated from AGENTS.md)
+
+Full dated narrative of every decision & finding — the session record.
+AGENTS.md keeps only active state and standing policy (context-hygiene split,
+2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
+
+### Public import + full review of prior directories (2026-12-19)
+- **In-depth review of every predecessor directory** (the prior private
+  spec repo, the first-attempt spec, the second-attempt repo incl. its CI +
+  ~430 lines of early code, and the private machine-notes repo) followed by
+  a three-round maintainer grill. The design suite imports into this repo
+  via branch → PR (re-satisfying spec-001 T-003 — see correction below).
+- **Repo-state correction (observed fact):** the public repo was recreated
+  by the maintainer AFTER the "First push landed" entry below — origin
+  carries only a fresh README+LICENSE seed; commit `3981c1e` (old baseline)
+  is not in the remote's history. That entry is rewritten; the import PR is
+  the baseline commit of record now.
+- **Rulings (question tool, all recorded):**
+  1. **Sanitize-then-publish** for AGENTS.md and this file: game decisions
+     stay public verbatim; machine/credential/wiring detail was stripped
+     from the public copies and lives in out-of-band local tooling notes
+     (gitignored). The 2026-12-19 wiring entries below are replaced by
+     pointers; nothing was deleted from the local record.
+  2. **prior-art ships public**, with two decision-log lines in
+     `OLD_SPEC.md` redacted of maintainer name/email/GPG id (banner-logged
+     in `docs/prior-art/README.md` — the only edit ever made to that file).
+  3. **Hardening stack adopted from the second-attempt repo:**
+     `agent/*` branch → PR → human-merge flow; CI content gates (an
+     infra-detail scanner, a sensitive-paths label gate, and a hash-pinned
+     README disclaimer); a local pre-commit mirror hook. Workflow YAML is
+     landed by the maintainer (GitHub itself refuses App-pushed workflow
+     files; the gates themselves require it).
+  4. **Identity standardized:** LICENSE carries the maintainer's full name;
+     every agent commit keeps the `Co-authored-by:` trailer.
+  5. **Second-attempt repo** stays private as an archive; its vendored
+     xoroshiro128++/splitmix64 RNG + golden-replay bless discipline are
+     REUSE targets for M1 (reviewed port, not blind copy). **Brainstorm
+     repo** stays private, history NOT grafted. **Agent tooling**
+     (`.agents/skills/` + local notes) stays local/gitignored — verified
+     current and re-copied for continuity, not published.
+  6. **README** becomes the M0 stub: title "Dugout Daemon" marked working
+     title, disclaimer block (hash-pinned), no third-party product
+     comparison — consistent with ADR-0007's trademark posture.
+- **Same-day follow-up review (skills/extensions readiness + path scrub):**
+  skill stack verified complete for M0–M2 (49 dirs, hash-drift green; open
+  items rusqlite-conventions + bolero confirmed as deliberate M4/M5 queue,
+  not gaps — maintainer re-confirmed own-skill-at-M4 over third-party
+  options). Tracked-file path scrub: local repo-directory references removed
+  from this file's topology entries; tool-name narrative (pi-lens, skill
+  pins) and the single-inference-slot rationale ruled KEEP-public — the
+  privacy gate's line is machine mechanics, not tool names.
+- **Session end state:** no M0 / W-ART green-light (maintainer calls the
+  next shot). Counters unchanged: task IDs from T-168; ADRs from 0029.
+
+### Era shift: agent-driven development, repo relocated, design suite public (2026-12-19)
+- **Maintainer ruling (question round, 4 decisions, all recommendations
+  accepted) — supersedes three 2026-12-18 rulings:**
+  1. **Division of labor reversed.** Agents now write the code (workspace,
+     CI files, implementation, docs); the maintainer reviews diffs and
+     supplies design input (grill rounds, ADR rulings, milestone gates).
+     The 2026-12-18 “maintainer writes all code himself” ruling is retired.
+     CI gates stay the referee; agent diffs face the same review bar
+     (code-review skill + ToB rust-review checklist mode) before asking
+     for maintainer review.
+  2. **Repo relocated.** This repo (origin
+     github.com/DJ-Huntress/dugout-daemon) is the single authoritative
+     home for code AND this design suite. The prior private spec repo
+     stays archived off-repo, untouched, as archaeology; its 12-commit
+     brainstorm history is NOT grafted (fresh-import decision of this
+     ruling, re-ratified 2026-12-19) — a baseline import commit satisfies
+     spec-001 T-003 (decision baseline in repo).
+  3. **Docs public.** The “brainstorm docs never ship / public docs are
+     hand-written crystallization” policy (ROADMAP, 2026-12-18) is
+     superseded: the suite lives beside the code and goes public with it.
+     T-166 shrinks to the M4 release-bundle polish (real README,
+     SECURITY.md, CONTRIBUTING + condensed compatibility laws); T-167
+     (ARCHITECTURE/INVARIANTS for variant authors) stands, now an in-repo
+     distillation of public ADRs. ROADMAP section rewritten in place.
+  4. **Linux box authoritative** for dev (agents edit + run cargo + commit
+     here; rustup fetches the pinned 1.97.1; box cargo 1.100.1 advisory).
+     Supersedes the 2026-12-18 “Windows host authoritative / the
+     review-copy checkout is read-only” topology. `.gitattributes` `* text=auto
+     eol=lf` lands now (the banked Windows-hygiene flag); cross-platform
+     truth remains the CI 5-cell matrix.
+- **Privacy carve-out (the one exception to “docs public”):** local
+  security/environment/tooling posture moves to `private/` (gitignored):
+  the pi-web-access audit (this file’s copy replaced by a pointer stub —
+  it names credential stores and egress posture), the pi-extension
+  catalog (was `research/extensions-and-skills.md`), and a fresh
+  `private/environment.md` machine-posture note. `.agents/` (pinned
+  third-party skills + INSTALLED manifest) is likewise gitignored local
+  tooling, copied into the new repo so skill work continues unchanged.
+  Standing rule: new security/env notes go to `private/`, leave a pointer
+  here; never quote private/ material in public files, commits, or PRs.
+- **Scope ruling:** setup-only this session — doc import + policy rewrite
+  + LICENSE (early T-001 half) + baseline commit; M0 bootstrap awaits an
+  explicit maintainer green-light. TESTING-CI preamble + M4 blocker 8 and
+  the ROADMAP public-docs section amended accordingly (dated, reviewed —
+  the doc’s own amendment discipline).
+- **Counters unchanged: task IDs from T-168; ADRs from 0029** (policy
+  reversal is recorded here + ROADMAP, same bar as the 2026-12-18
+  public-docs ruling it replaces).
+
+### First push landed — repo public at `DJ-Huntress/dugout-daemon` (2026-12-19)
+- The design-suite baseline was pushed to `main` through the App
+  (`huntiebot[bot]` author+committer; maintainer co-author trailer
+  verified). **Rewritten 2026-12-19:** the maintainer subsequently
+  recreated the public repo (origin reset to a fresh README+LICENSE seed),
+  so that push is not in the current history; append-only discipline is
+  live on the recreated repo from its initial commit, and the suite
+  re-lands via the import PR (see the review entry above).
+- PR workflow is live: agent branches (`agent/*`) → PR → maintainer merge;
+  `main` protected by repo ruleset. Delivery/credential mechanics and
+  failure signatures live in out-of-band local tooling notes — never in
+  tracked files (standing policy).
+
+### Agent-coding toolchain alignment: skills trim, pi-lens, ponytail (2026-12-19)
+- **Skill-set re-review under the reversed division of labor** (agents now
+  WRITE code): nothing becomes obsolete — the review-heavy stack (ToB
+  rust-review, leonardomso rust-skills, lang-rust workflow suite, code-review)
+  was built FOR code review and serves the pre-review self-review duty.
+  Trim: removed 6 niche Bevy skills (voxel ×3, fluent, capture, porting) —
+  genre-irrelevant, ~600–800 session tokens; re-copyable from pin #1.
+  46 → 41 skill dirs; INSTALLED.md + hashes updated, drift check green.
+- **Adopted (maintainer-approved):** **pi-lens 4.6.2** — pinned exact,
+  never float (same discipline as pi-web-access). Review bar: tarball
+  inspected (hash + notes in the gitignored local tooling notes); no
+  install hooks, zero eval/`new Function` in dist, URL surface =
+  per-language tool installers we don't trigger (rust-analyzer already
+  present via rustup, no download path). Gains: LSP+clippy+rustfmt
+  feedback on every agent edit. **ponytail ladder** (anti-overengineering
+  "lazy senior dev") copied as a local skill from pinned commit
+  `4b36f09c` (v5.4.0, MIT, markdown only) — its former skip rationale
+  ("user writes the code") was voided by the era shift; description merged
+  with upstream trigger words (INSTALLED.md row 6).
+- **Declined — durable rationale:** **pi-subagents** stays skipped even
+  though code-review/ToB fan-out designs assume it: the local model has
+  ONE inference slot, so parallel subagents would clog the pipeline in
+  unpredictable ways; sequential fallback is *known* behavior. Do not
+  re-propose while the local single-slot model is primary. @plannotator
+  trigger refined: first real maintainer diff-review session.
+  @narumitw/pi-plan-mode dropped (we want agents write-enabled).
+- **Prior-directory review** (second-attempt repo with early CI + the
+  private machine-notes repo): requested 2026-12-19, completed same day —
+  verdicts in the review entry at the top of this file.
+
+- **Skill-gap pass 2 (same day, maintainer-prompted):** first pass had
+  mostly re-confirmed old verdicts; re-reading the FULL catalog + ToB pin
+  found real misses. Installed 8: `tdd` (was in pin #3's source all along —
+  our 4-subset had skipped it; seam discipline fits sim-crate-as-seam /
+  byte-replay-as-oracle), `systematic-debugging` (obra/superpowers
+  `522986d`, new pin row 7 — iron-law root-cause before fixes, M1
+  determinism-hunt habit), and six from the ToB pin's
+  `testing-handbook-skills` plugin the original catalog never enumerated:
+  `cargo-fuzz`, `harness-writing`, `fuzzing-obstacles`, `coverage-analysis`,
+  `property-based-testing`, `spec-to-code-compliance`. Keyword gaps the
+  Dec-17 survey had never searched: fuzz/bolero/cargo-vet — fuzz now
+  covered cargo-fuzz-side; **bolero is still a verified gap** (custom-skill
+  queue updated); cargo-vet ecosystem has nothing credible (ToB
+  supply-chain-risk-auditor rejected: npm/PyPI/Go only). Rejected fan-out
+  designs (second-opinion, parallel-debugging) — same single-slot rationale
+  as pi-subagents. Hashes regenerated, 49 dirs, drift green.
+
+### GitHub App commit identity (2026-12-19, maintainer ruling)
+- **Commit identity:** agent commits are authored AND committed by the
+  project's GitHub App bot identity (repo-local git identity); every commit
+  carries the maintainer's `Co-authored-by:` trailer as the deliberate
+  human-attribution record (2026-12-19 review round: attribution
+  standardized — LICENSE names the maintainer's full name, the trailer
+  stays on every commit).
+- **No tokens in the sandbox, ever.** Delivery runs through host-side
+  brokered credentials. Mechanics, endpoint wiring, and failure signatures
+  live in out-of-band local tooling notes — never in tracked files, commit
+  messages, or PR text (standing privacy gate; the guardrails CI gate
+  enforces it).
+
+### Public-docs policy: brainstorm stays private (2026-12-18, same-day refinement)
+- Maintainer ruling, replacing the topology entry's M4 gate item (“publish
+  the decisions”): this repo’s docs are LLM-assisted design brainstorm —
+  **never published, never copy-pasted into the code repo**. Public docu-
+  mentation is hand-written by the maintainer at relevance moments.
+- Banked as ROADMAP “Public-docs policy”: **T-166** (M4 release bundle:
+  hand-written README/SECURITY/CONTRIBUTING + condensed compatibility-laws
+  section; satisfies TESTING-CI blocker 8, which gained the hand-written
+  note) and **T-167** (ARCHITECTURE/INVARIANTS doc at rules-arc kickoff or
+  first variant PR; distilled from whichever ADRs the maintainer vouches
+  for). Player-facing docs already live as normal tasks (T-128 etc.).
+- Side benefit banked: re-deriving laws in own prose at M4 = final design
+  audit. Side effect accepted: the public repo will not carry the design
+  minutes; archaeology lives in this private history.
+- Counters moved: T-166/T-167 assigned; **next task ID T-168**. ADRs un-
+  changed (0029).
+
+### Code-repo topology: Windows host authoritative (2026-12-18)
+- Maintainer codes on the Windows host (IDEs; all cargo runs there).
+  Linux env receives rsync'd copies for review only; plan: a
+  maintainer-created review checkout (topology since superseded 2026-12-19,
+  era-shift entry above). The transient nested code-repo copy inside
+  the prior private spec repo was not a commit target; its outer
+  .gitignore permanently guarded the review-checkout paths against
+  embedded-gitlink accidents.
+- **Docs/specs stay OUT of the code repo for now** (maintainer: pure
+  reference while solo-coding). Banked consequence: at M4 (repo public,
+  contributor story live) the decisions must become public somewhere —
+  graft docs in, publish the spec repo, or a Pages site. M4 blocker 8
+  (CONTRIBUTING fork-and-PR story) assumes readable ADRs. T-003 “decision
+  baseline in repo” is satisfied by THIS repo's history.
+- Windows-host hygiene flags for the code repo: add `.gitattributes`
+  (`* text=auto eol=lf`) BEFORE the first cargo run (rustfmt/CI vs CRLF);
+  enable long paths (`git config core.longpaths true` + Win32 long paths
+  — Bevy target trees); cargo exists in the Linux env but stays advisory
+  — CI + maintainer's cargo are the feedback loop.
+
+### Naming rounds 2–5 — baseball × tech direction (2026-12-18)
+- Maintainer pivoted the open question toward **baseball × technology** names
+  (pennant demoted — backed by history: Diamond Mind Baseball, the genre
+  boss since 1987, was originally “Pursue the Pennant”). Working title stays
+  **The Numbers Game** for M0 README; final pick + trademark/domain check at
+  M4. Maintainer kept tracks: retro-electric + full-cyber; dropped: math-
+  is-the-point + diamond-adjacent.
+- **Current front-runner: FIRMWARE NINE — checked clean 2026-12-18** (no
+  game/band/brand hits). Architecturally true: sim = hardware (deterministic
+  laws), human seats = application layer, Manager AI = the firmware. Ruling:
+  Rust puns rejected as a class — generic-word marks (Rust Belt league,
+  Lifetime Baseball facilities, Left/Right Field Line blogs all collide).
+- Machine-axis additions (UNCHECKED): Base Address, Base State, State
+  Machine, Clockwork Nine, Interrupt Nine. Retro-electric keeps: Slide Rule
+  (generic-mark caveat), Analytical Nine, Firmware Nine. Full-cyber keeps:
+  Neon Nine, Static Nine, Dead Spin.
+- **Killed by collision check (don’t revive):** Diamond Matrix (live 2025
+  USPTO filing + Diamond Mind/Diamond Dynasty crowding + WB Matrix), Neural
+  Nine (GitHub game-AI project + dev-YouTube creator NeuralNine + engine
+  isn’t neural — fails honesty doctrine), Hashmark (fantasy platform w/
+  baseball + itch sim), Nine Volt (Nintendo’s WarioWare 9-Volt), Tape League
+  (tape-ball cricket subculture), Rust Belt, Lifetime Average, Right Field
+  Line, Night Shift (1990 Lucasfilm game + active VN), Intentional Walk
+  (ALS charity walks), Robot Umpire/RoboUmp (generic ABS term), **Ghost
+  Runner (Ghostrunner — registered 2022, ACTIVE game franchise; the
+  heartbreak kill)**, Handshake (Handshake.com + Handshake Bets + game
+  studios).
+- Round 4 (machine-inside-the-diamond deepened): **Electric Nine checked
+  ~clean** (adjacent name: band Evil Nine). Unchecked pool: Dugout Daemon
+  (Unix daemon + Socratic daimonion), Clockwork Nine, Base Address, Base
+  State, Interrupt Nine, Hot Seat. **Structural finding:** real baseball
+  idioms die on collision (too beloved to survive unbranded); coined
+  machine-word + “Nine” compounds keep surviving — “Nine” carries baseball
+  so the machine half can be weirder.
+- Cargo Cleats: maintainer ruled **unbanked** (canary bot stays unnamed).
+- Round 5 convergence (maintainer ruling): **[x] Nine derivatives rejected**
+  (nothing hit like Firmware Nine). **Firmware Nine = front-runner**; **Dugout
+  Daemon = maintainer-loved runner-up** (concern “overemphasises management”
+  answered: management IS the game’s verb; dugout is the seat both human and
+  AI occupy; daemon = the process + the Socratic daimonion of ADR-0027’s
+  named voices). Checked 2026-12-18: exact phrase unclaimed (only a Steam
+  forum username — add handles to the M4 acquisition list); neighbor risk:
+  DAEMON X MACHINA (Marvelous, reg. 9/41, active, Nintendo-published) —
+  distinguishable compound, needs counsel at M4. Electric Nine → pool.
+  Naming lane parked; final call at the M4 trademark/domain ritual.
+- **Same-day reversal (maintainer ruling):** Dugout Daemon promoted to
+  **front-runner**, Firmware Nine to runner-up — preference stated, caveats
+  accepted (Daemon X Machina screen stays on the M4 counsel list, worth
+  starting early; pre-M4 rename cost is trivial — GitHub redirects old repo
+  names, while early use quietly builds common-law priority). Handles
+  (GitHub/itch/socials) go on the M4 acquisition list. **Dugout Daemon
+  also promoted to M0 working title** — README stub + TESTING-CI checklist
+  step 1 updated; The Numbers Game retired to the pool.
+- Counters unchanged: T-166 / ADR-0029.
+
+### Tests & CI doctrine grilled → docs/TESTING-CI.md (2026-12-18) — first grill of the code era
+- P0-kickoff grill, 2 rounds / 11 decisions via question tool. Settled:
+  - **Matrix:** full 5-cell (ubuntu x86_64 + arm64, windows x86_64, macOS
+    arm64, macos-15-intel) on EVERY PR and merge — maintainer ruling:
+    thoroughness over runner cost (public-repo minutes unmetered; 6 h job cap
+    managed via nextest partitioning). Windows-arm64 joins only when a
+    product artifact ships there. Facts banked: arm64 GH runners GA/free for
+    public repos (2025-08); macos-13 retired 2025-12; Intel macOS =
+    macos-15/26-intel **sunset Aug 2027** → x86_64-macOS determinism becomes
+    release-time local attestation after that (M4 item 9 pre-drafted).
+  - **Byte identity:** committed sha256 MANIFEST (checkpoint + event-stream
+    digest + boxscore); CI verifies, humans bless (justification line +
+    intentional Tuning-Hash bump; patch-notes idea hooks here); in-cell
+    double-run = permanent M1 exit.
+  - **Tiers:** unit / property (proptest test-crate-only, fixed CI seeds,
+    committed .proptest-regressions) / golden (**T3a byte wall = manifest
+    verifier, NOT insta**; T3b human-readable = insta, INSTA_UPDATE=always
+    banned) / integration.
+  - **Strictness:** workspace lints deny-warnings; clippy pedantic deny on
+    sim/content/harness (allow needs justification); #![forbid(unsafe_code)]
+    everywhere but persist; unused_crate_dependencies deny = quarantine
+    tripwire; rustfmt default; fuzz/ subworkspace gets its own nightly pin.
+  - **Flakes:** zero retries workspace-wide (a flake on a deterministic
+    engine is a bug); #[ignore] quarantines carry issue + expiry; expired
+    quarantine = CI red; 003-era retry overrides need dated justification.
+  - **Fuzz:** bolero stable lane (corpus replay + bounded random as ordinary
+    nextest tests, every cell, corpora in-repo) + nightly cargo-fuzz
+    libFuzzer/ASan scoped to fuzz/ subworkspace (Linux legs only — cargo-fuzz
+    has no Windows), 2 h/target start; crash → seed → Lane-1 fixture.
+    **Hard parser limits (size/depth/count) from each parser's day one**, caps
+    are compatibility-visible.
+  - **Nightly:** full calibration table + 1000-game soak + fuzz + canary
+    (arms day S-A lands); PR gets path-filtered small-N calibration smoke;
+    nightly red auto-issues, non-blocking — but canary/calibration red blocks
+    release; triage ≤ 3 working days. Float gate = clippy disallowed-methods
+    primary + grep net for allow-abuse.
+  - **M4 release gate ratified as drafted:** 9 blockers + advisories.
+- **Working title: The Numbers Game** (custom answer; final naming +
+  trademark/domain check before release #1). M0 README stub uses it.
+- No new ADR (doctrine doc is the record); counters unchanged T-166/ADR-0029.
+  AGENTS Active state + ROADMAP trigger row updated.
+
+### Rules corpus Vol 3 + shootout + extension story + vanilla wall (2026-12-18)
+- Ratified (ROADMAP grill row + IDEAS): **counts** (strikes-per-K,
+  balls-per-WW, foul-state family incl. third-foul-is-out, zone-position
+  era), **geometry** (mound-distance — 'the' run-environment era knob;
+  base-distance), **endurance** (Iron Man, three-batter minimum, auto-IBB,
+  mercy, **21 aces** = the 1845 win condition), **roster** (Rover 10-man,
+  FXL/DH variants, steal-legality), **adjudication** (appeal plays,
+  plugging, balk-penalty ladder + balkless era, discretion trio). Era-shaped
+  knobs cross-linked into the era-preset entry with calibration duty.
+- **HR shootout** (maintainer's): 3 batters × 1 BP pitch, HRs score, sudden
+  death — **prior art confirmed**: second-attempt rulebook model already
+  parameterized it (hook 8b, params identical). Corpus poster child.
+- **Extension story (open source)** banked in ROADMAP: variants are engine
+  code; the extension path is fork-and-PR under **CI contribution gates**
+  (golden walls, additivity/tombstones, tape discipline, deny/vet,
+  determinism quarantine), shipped as GitHub Actions **as soon as M0–M2
+  base lands**. Data-only pack wall for user content untouched; framework
+  over exhaustive options stated.
+- **Progressive rules disclosure (vanilla wall)** — IDEAS: knob presentation
+  metadata `essential | advanced | chaos`, UI-only (never serialized/sim),
+  defaults essential. Chaos wing unlocked on demand; both tiers replay
+  identically.
+- Also parked (IDEAS): streamer program feed (Director channel, not
+  screenshot mode), league share codes (tape doctrine pointed at sharing),
+  watch-party sync (tape + start-time), season yearbook, the presser
+  (quotes from ADR-0026 audit records — honest flavor), real scoreboard
+  output (JSON-lines/UDP for garage modders).
+- **Counters unchanged: T-166 / ADR-0029 next.**
+
+### "Roll with it" batch ratified (2026-12-18): ADR-0028 + T-165 + 18 parked entries
+- All 22 assistant/maintainer ideas accepted by maintainer. Banked now:
+  **ADR-0028** (text is content: system strings locale-keyed, CONTENT
+  strings are literals ALWAYS — user fiction never translated; Unicode
+  end-to-end; font-atlas glyph policy = Asset Contract line; announcer
+  templates take slots not names) and **T-165** (competition tag at game
+  birth: spring|regular|postseason|exhibition; 001 P8 + 002 T-032 +
+  GLOSSARY 'Competition Tag').
+- Parked (IDEAS §A batch): protests/suspended games (**the tape can
+  rewind** — checkpoint re-resolution, truth-arc era), forward-sim
+  probability panel (parallel runner's first consumer), **Pressure Index**
+  (maintainer's: leverage from tape state = the honest heart-rate), HR
+  Derby weekend, spring-training preset, tie last-resort ladder, walk-up
+  music/theme nights (user-supplied audio only), Time Machine mode (era ×
+  era, governing-profile demo — mini-grill when two era presets exist),
+  Legends mode (fictional IP-safe by doctrine), positional anarchy knobs,
+  pitch arsenal spectrum, broadcast skin packs (Retro Radio = accessibility
+  cross-link; fireworks), announcer personalities (0027 pattern → booth),
+  **Umpire Seat** (seventh seat; human/chat IS the calls; seat-Table
+  protocol touch → 004 kickoff design), chat-as-crowd, explain channel,
+  challenge leagues, franchise encyclopedia. Fantasy-rule corpus (no foul
+  territory, 3-2 league, quarter-innings, no-gloves, sudden death, anarchy
+  minimums, count zone, underhand) appended to the ROADMAP rules-arc grill
+  row as Test Corpus Vol 2.
+- Honesty law re-affirmed: broadcast shows only tape-derived values — the
+  fake-data veto stands; derived-from-state (Pressure Index) is the pattern
+  for 'emotional telemetry' forever.
+- **Counters: task IDs from T-166; ADRs from 0029.**
+
+### Maintainer idea batch triaged (2026-12-18): 18 items, zero grills earned
+- Already incorporated: series-length-by-stage (grammar field, ADR-0019);
+  player/ruleset/league editors (006 + wizard; added surface clarifications:
+  0–100 editable, 20-80 read-only derived, outcome-stat inputs refused,
+  declared-knob reject-paths as "not in this build" UI); full MLB reviews +
+  challenge counts + ejections (rules-arc entries, challenge count named as
+  a Rules Profile field); player ABS challenges (**already reserved
+  end-to-end: `challenge_play` × `umpire_mode: abs` — parameterization of
+  ADR-0021's seam**); traits (formalized from second-attempt salvage: ≤3,
+  condition-gated bounded deltas, closed condition set, no-orphans).
+- New IDEAS entries: **Strike zone model** (stance-matched height = truth-
+  function personalization, 001 truth arc; count-shaped zone = variant-menu
+  test case #1 for the rules-arc kickoff grill); **Format author UI** (006
+  editor sibling over §6A grammar); **Character creator** (W-ART lane —
+  levers are whatever Asset Contract v1 defines; face bones = pre-built
+  Freeze-lift door).
+- Additions to existing entries: mid-game weather drift (same rules-side
+  promotion as rainouts — engine state + seeded transitions); umpire editor
+  = editor family when pool promotes; ball parameters (hybrid: era curve
+  presets; physical ball@ver = physics-ladder Door 2/3 asset, build only
+  when a door needs it).
+- No spec/ADR changes; **counters unchanged (T-165 / ADR-0028 next).**
+
+### Integration roadmap grilled → docs/ROADMAP.md (2026-12-18)
+- Four forks, all recommendations: **first playable = headless-complete**
+  (seed→9 innings→text feed→golden replay→pause-to-manage→tape round-trip,
+  no window; window = M3 internal); **library-seed slice into P2** — T-164
+  minimal 006 subset (library storage + league loader + example-league
+  format), demo teams ship AS example-league content (T-012 amended; P2's
+  stale "hardcoded rosters" title fixed — ADR-0017 from game one); **Watch
+  first, manage later** ladder: M0 bootstrap → M1 determinism → M2 headless
+  → M3 MVP-internal → **M4 observer league = PUBLIC RELEASE #1 (MIT ratchet
+  crossed, deliberately small)** → M5 manage+content (006∥007∥S-B/S-C) → M6
+  network (003 + sealed-from-humans invariants) → M7 Twitch+broadcast depth;
+  **W-ART starts NOW in parallel** (Asset Contract drafting needs no code;
+  skeleton+face-bones/UMPIRE/palette-placeholder clauses carried).
+- ROADMAP owns cross-spec order; specs own intra-spec order + task IDs. Grill
+  trigger queue inside ROADMAP (weather@M4 kickoff; variant-menu rulebook@
+  rules-arc kickoff; economy@pre-S-C; accessibility@005b; expansion@ask;
+  ghost@post-P4; 004@first-stream).
+- **Counters: T-164 consumed (library-seed slice); next T-165; ADRs from
+  0028** (roadmap judged below ADR bar — it's an index of decisions, each
+  already in an ADR or this entry; ROADMAP.md is the standing correction
+  target if a ladder change is ever ratified).
+
+### GLOSSARY loss + recovery; archives; second-attempt mining (2026-12-18)
+- **Incident:** user copied old/'s glossary over root GLOSSARY.md and moved
+  the tainted file (our copy destroyed; the old 57-line glossary now rests at
+  old/GLOSSARY.md). **Fully reconstructed** by replaying every successful
+  write/edit op against GLOSSARY.md from the local pi session logs
+  (gitignored, out-of-band): 1 write + 15 edits, zero
+  misses, 636 lines, no contamination; verified vs known session state.
+  Recovery recipe kept out-of-band (parse toolCall blocks {name,arguments}, skip
+  ops whose toolResult isError, apply in order). Added a standalone
+  **Selection** glossary entry (was avoid-list-only). No git existed →
+  **recommend `git init` + commit the suite NOW, and at P0 make committing
+  reflexive.** Lost-work insurance is protocol now.
+- **Archives:** prior art consolidated under `docs/prior-art/` (2026-12-18): `OLD_SPEC.md` (first attempt) + `second-attempt/` (second
+  attempt: 9 ADRs, 6 design docs, their glossary) — referenced-only, not
+  live. All live docs' OLD_SPEC.md paths updated to docs/prior-art/. Second attempt
+  is NOT discard: mined into `docs/IDEAS.md` §"SECOND-ATTEMPT MINING" —
+  headline finds: executed dual-integrator spike evidence (T-029 prior art),
+  variant-menu/hook rulebook architecture (rules-arc grill candidate),
+  no-orphans/no-silent-constants calibration checks, outcome-stat-attribute
+  tautology rule (006 editor), draft0 coefficient discipline, single-file
+  saves. Verdict map: `docs/prior-art/second-attempt/README.md`. Root kept clean per maintainer policy (2026-12-18); nothing irrelevant found to delete.
+- **Counters unchanged: T-164 / ADR-0028 next.**
+
+### Manager personalities + difficulty grilled → ADR-0027 (2026-12-17)
+- Four questions, all recommendations accepted: personality = **bounded
+  bias-vector over the named Manager-Layer channels**, archetypes are preset
+  vectors (data); managers are **generated individuals with career ledgers**
+  (from season one, S-A; hiring/firing/ejections = named doors); difficulty =
+  **competence scalar, declared** (1.0 realistic the only live tier, non-1.0
+  rejects per ADR-0025 doctrine; orthogonal to personality); **Instructions
+  override** (seat holder IS the manager; DecisionRecord names the decider;
+  personality governs AI seats/Assistant/fallbacks). Three dials, three
+  homes: personality (HOW) / competence (HOW WELL) / front-office Q (WAR
+  ROOM) — glossary enforce. Guardrail: channel ranges + harness SAMPLES the
+  personality space, bands green across vectors.
+- Patched: 001 Manager Layer bullet + **T-161** (P5, next to T-018); 002 S-A
+  **T-162/T-163** (individuals+ledger, rollout test); ADR-0027; GLOSSARY
+  'Dugout' section; IDEAS entry CLOSED.
+- **Counters: task IDs from T-164; ADRs from 0028.**
+
+### FA market deep-grill → ADR-0026 (2026-12-17)
+- Four questions, all recommendations accepted: **sealed simultaneous best
+  offers**, one deterministic marquee-first pass (no-first-mover property is
+  TEST-ENFORCED: permuted filing order → identical outcomes); **competitive
+  premium** = valuation × (1 + k·suitor-count); **players choose** via
+  per-player preference utility (money/winning/term/loyalty + seeded taste —
+  mercenary vs cup-chaser; highest bid can lose); **penalty-soft budgets**
+  (above-comfort legal: steep AI utility penalty, loud human warnings — no
+  hard blocks; premium must be able to fire near the cap); **loyalty uplift
+  only** (incumbent re-signs through the SAME market, utility-side nudge
+  sized in League Config; matching rights REJECTED — second-protocol cost).
+- Recording: every signing = League Tape event + audit record w/ winner's
+  utility breakdown; offers read 007 card_view (the market is the Fog's
+  exam); human GM offers pinned, Assistant proposes AI default; fantasy
+  day-0 market = the cold-start fix mechanism; pipeline order rollover →
+  expiries → MARKET → draft. Auction (D56) stays parked as a mode OF this
+  market; sign-and-trade stays a rules-composition (IDEAS/S-D).
+- Patched: 002 §4 (Transactions wording + new FA Market bullet), T-048 line
+  re-pointed, new S-C block **T-158…T-160**; ADR-0026; GLOSSARY 'Free agency'
+  section (Penalty-Soft Budget avoid: not a "salary cap"); IDEAS sealed-
+  market entry CLOSED, auction entry re-homed to ADR-0026.
+- **Counters: task IDs from T-161; ADRs from 0027.**
+
+### Rules knobs + pitch clock grilled → ADR-0025 (2026-12-17)
+- Four questions, all recommendations accepted: **profile schema v1 = honest
+  superset** — full harvested knob list adopted in one schema step with
+  **implemented-vs-declared status**; declared knobs validate + reject
+  non-default ("not in this build", the challenge_play trick); serialization
+  frozen from first commit (profile format IS tape format). **Two clocks, two
+  homes:** pitch clock declared (MVP on-screen clock = 005 pacing display,
+  penalties ship with the rules arc); shot clock stays 003's seat pacing —
+  words never interchangeable. **Ties + auto_runner land with S-A formats**
+  (T-157): T records, W/(W+L+T), chain consumes head-to-head ties, elimination
+  stages reject tie-enabled profiles at setup, `seven_inning` preset rides.
+  **Home governs**: effective profile = home team's, RESOLVED snapshot in tape
+  (never re-derived), league-wide shared `regulation_innings` (mixed game
+  lengths = statistics lie). Doctrine generalized: *declare early, reject
+  loudly, implement when calibrated*.
+- Patched: 001 §6 (2 bullets) + **T-156**; 002 §6A (chain ≠ tie game) +
+  **T-157** (S-A additions block); ADR-0025; GLOSSARY 'Rules Profile' section
+  (Declared Knob, Effective Profile, Auto Runner — avoid 'ghost mode'!, Tie
+  Game, Pitch Clock — avoid shot-clock conflation); IDEAS harvest entry CLOSED
+  (named schedule profiles stay data presets for S-A generator).
+- **Counters: task IDs from T-158; ADRs from 0026.**
+
+### Two-tier rosters grilled → ADR-0024 (2026-12-17)
+- Four questions, all recommendations accepted: sizes as **Rules Profile
+  fields** (`active_roster_size`/`gameday_roster_size`, era profiles inherit —
+  1870s = 10-man for free; 002's League-Config 'roster caps' wording corrected);
+  game-day roster **in the tape from MVP, degenerate** (= full active roster —
+  format ships now so no tape/save format ever changes at S-C); composition =
+  **AI engine step (seeded, decision-logged, IL-aware) + LockLineup's optional
+  game-day payload** (lineup ⊆ game-day ⊆ active; no new command vocabulary;
+  live-mode phase rides the shot-clock regime); **strict containment** — in-game
+  subs draw only from the game-day set (position-player-catcher edge is a
+  feature the 27th-man drama earns).
+- Patched: 001 §6 + **T-153**; 002 §2 wording + **T-154/T-155** (composer +
+  test matrix); ADR-0024 (game-day roster = locked bytes, D26/ADR-0005 line);
+  GLOSSARY (Active Roster, Game-Day Roster — avoid 'lineup'/'starting roster');
+  IDEAS mining entry CLOSED. Deferred: per-game size variation (27th-man knob).
+- **Counters: task IDs from T-156; ADRs from 0025.**
+
+### Scouting Fog grilled → SPEC 007 + ADRs 0022/0023 (2026-12-17)
+- Six-question grill, ALL recommendations accepted: **visibility axis** (full_info |
+  range) at league creation with **RANGE DEFAULT** (full_info = opt-out + byte-
+  identical regression guard); **20-80 subskill layer uplinked** as part of Fog —
+  9 subskills + Composite C derived pure over 0–100 sim attributes (bands/display/
+  valuation all speak subskills; '55 hit tool' vocabulary law); seam = ALL
+  front-office valuation reads `card_view(org, player)`, broadcast may read PUBLIC
+  perception (soundbites follow the fiction — ADR-0015 honesty), **sim/Player-Agents
+  immune** (same lineup card → identical baseball); posterior v1 = clamped recency
+  blend (inverse-expectation machinery deferred with eternal); human GM seat
+  FOGGED + true-card toggle (user-only, default off, never recorded); **Q ships
+  v1**, seeded per org, user-org settable, reputation-visible to audiences only,
+  improvement behind the economy door.
+- Asymmetry law: **GM-vs-reality, never GM-vs-GM-data** (bands/public perception
+  identical for all; orgs differ only in interpretation). Audience classes:
+  true card=technical; public=all; posterior=own seats+technical (003 regime).
+- New: `docs/specs/007-scouting-fog.md` (T-144…T-152, ◇ tasks pre-sequence S-C),
+  ADR-0022 (fog seam; twin of 0021), ADR-0023 (derived subskills; N(50,10)
+  invariant; WAR-anchor = calibration data). 002 §4 gained the integration
+  note (T-048/T-049/T-054/T-143 consume the seam). IDEAS: Fog + 20-80 entries
+  CLOSED; eternal updated (rides 007 §9's named slot). GLOSSARY 'Scouting Fog'
+  section (True Card avoid-list: no 'OVR').
+- **Counters: task IDs from T-153; ADRs from 0024.** Spec suite = 001–007.
+
+### OLD_SPEC.md (now docs/prior-art/OLD_SPEC.md) mined — 17 features distilled to IDEAS.md (2026-12-17)
+- Read all 2,142 lines of the user's prior-attempt spec (decision log D1–D60).
+  Same toolchain/Bevy pin, same determinism religion, MIT/fictional content —
+  the two specs are cousins with different spines: theirs PHYSICS-FIRST (analytic
+  ballflight, 240 Hz substeps, card fields feed physics), ours hybrid-curves
+  (ADR-0003). Spine, openh264 default, and no-network posture NOT imported.
+- Confirmed already-in-our-stack (no action): fantasy draft (= T-141/142, arrived
+  the same DAY as their D36 creation draft), rookie draft (D46/D52 ≈ T-049),
+  expansion draft (D38 = the reallocation engine we banked yesterday — their D49
+  'expansion-then-rookie' ordering is a good seed detail), trades D54 (S-D),
+  FA market D53 (S-C), minors D44 (S-E), formats D21/OQ-16 (S-F grammar supersets
+  theirs), manager seats/web console (001/003), ballpark editor + custom rosters
+  (005/006), review OQ-13 (IDEAS), umpire cards (ADR-0021 seam + parked pool),
+  content store/snapshots (ADR-0009), god mode (002 S-B), MP4 (stance v2 supersedes).
+- NEW distilled into IDEAS §A: two-tier rosters (D39, PROTOCOL — grill pre-S-C),
+  Rules-Profile knob harvest (auto_runner/ties/pitch clock/shift/per-conference/
+  schedule profiles/7-inning — incl. rules we never had), 20-80 scouting grades
+  (D60 display layer), Scouting Fog + front-office quality Q (D58/D59/D40 — the
+  BIG one: banded cards, public perception, bust/bargain engine; grill BEFORE
+  S-C's valuation work), FA sealed market + preference utility (design material
+  for T-048), FA auction mode (D56), sign-and-trade-as-eligibility (D57),
+  condensed-game pacing (005), highlight flags+marks+two-pass manifest (maps 1:1
+  onto clip-export stance v2), parallel season runner (D45), backup/restore +
+  tagged zstd envelope (D30/D32 — ratchet-aligned), weather gameplay seeds (D19).
+- NEW distilled into IDEAS §B: GHOST MODE (counterfactual tape forks — nearly
+  free on our checkpoint+command-log substrate; first candidate post-P4) and
+  Eternal league mode (D58 — rides on Fog machinery, strict sequencing).
+- Consult-as-prior-art notes: §9.8 calibration band table (001 harness), D53–D59
+  market machinery (S-C grilling), D18 umpire params (human mode), per-name RNG
+  stream conventions. OLD_SPEC.md (archived; now at docs/prior-art/OLD_SPEC.md as of 2026-12-18) stays in-repo as prior art (delete decision
+  deferred; it is append-only history otherwise).
+- **Counters unchanged: T-144 / ADR-0022 were next AT mining time; see the
+  Fog entry above for current counters.** No spec amended by the mining itself —
+  IDEAS entries + cross-links only.
+
+### Drafts triaged: rookie draft already specced; fantasy draft promoted (2026-12-17)
+- ANNUAL ROOKIE DRAFT: **already in the trunk** — 002 S-C (Draft Class generation,
+  10-round config, reverse standings) + T-049/T-050/T-051. No action.
+- FANTASY DRAFT = promoted & amended into 002 §4 + tasks **T-141…T-143**: it is
+  parameterization #1 of a general **Reallocation Procedure engine** (snake/coin-flip/
+  reverse order, eligibility/protection, position-cap legality w/ deterministic
+  re-pick, pace regime, leftovers→FA Pool = S-C cold-start fix). USER decisions:
+  **fresh one-year contracts** (no inherited dead money); **playable + auto fallback**
+  (first interactive front-office surface; AI drafts via T-048's ranked-value engine
+  + value table). 006 wizard gains roster-priming step (generate | fantasy draft).
+  One-wall-three-doors note: expansion draft (IDEAS updated) and Rule 5 (rulebook
+  entry updated) share the engine — house pattern per ADR-0019 (one engine, variants
+  as data). No ADR (borderline; recorded in amendment + here). Glossary 'Roster
+  acquisition' terms; IDEAS cross-links done.
+- **Counters: task IDs from T-144; ADRs still from 0022.**
+
+### Umpire SEAM grilled — calls vs truth (2026-12-17) — ADR 0021
+- USER decisions (all 4 seam questions, recommendations accepted): events ALWAYS carry
+  **(truth, call, call_kind)** (no schema fork ever; canonical mode emits them equal);
+  split GENERALIZED to all adjudications (BALL_STRIKE, SAFE_OUT, CATCH_NO_CATCH,
+  FAIR_FOUL, HR_BOUNDARY, INTERFERENCE) — MLB's real review set, not a pitch special
+  case; **tiered truth** (seats NEVER live-truth — challenge integrity; spectators
+  Reveal Policy default after-next-pitch; technical/tape always; lives in 003's
+  audience regime); **`challenge_play` reserved** in command registry (reject-path
+  test 'not in this mode').
+- **The game advances on the CALL, never truth.** Umpire Mode = Rules Profile field
+  (canonical|human|abs|hybrid; default canonical = zero calibration impact). Era
+  presets inherit 'the 1970s zone' as a data knob by construction.
+- **TERMINOLOGY LAW:** 001 resolution step 1 renamed Call → **Selection**; 'Call'
+  now exclusively means adjudication (glossary avoid-list updated). Patched: 001
+  (+§4 step 6 Adjudication, +T-140 appended), 003 (truth policy bullet), 002
+  deferred (umpire pool, design parked in IDEAS), ADR-0021, GLOSSARY
+  'Adjudication' section, IDEAS.md (5 parked umpire features with homes: pool 002,
+  review 001-arc, ejections, chat challenge-poll 004, presentation 005 + Asset
+  Contract 'UMPIRE role' one-liner).
+- **Counters: task IDs from T-141; ADRs from 0022.**
+
+### Dependency policy adopted + banked (2026-12-17) — ADR 0020
+- USER DECISIONS: full policy banked today; **cargo vet untrusted-by-default from
+  T-001** (stricter than my 'vet at 003' rec — supply-chain posture matches the
+  pi-web-access audit culture of this dir).
+- Four clocks: (0) engine/toolchain already pinned (bevy 0.20.1, rusqlite, libm,
+  vendored PRNG); (1) committed Cargo.lock + --locked CI + rust-toolchain.toml from
+  first commit; (2) P1 **determinism quarantine**: sim crate deps = CI-enforced
+  allowlist {sim, content, libm, std}, libm EXACT-pinned, bump ritual = calibration CI
+  + golden replays + intentional Tuning-Hash bump; (3) **growth mirrors the spec
+  roadmap** — tokio/WS at 003, rav1e/matroska at clip-export promotion, Opus at clip
+  audio, xlsx crates never before the spreadsheet phase. Parked ideas = zero deps.
+- Licenses: runtime = permissive allow-list (deny.toml); GPL/AGPL/LGPL refused;
+  external-process template (the ffmpeg stance) is the only exception path;
+  build-time tools exempt. MPL-2.0 tolerated, flagged for revisit.
+- Files banked: `docs/adr/0020-dependency-policy.md`, `docs/DEPENDENCIES.md` (the
+  ledger — a dep without a row is a review violation), `rust-toolchain.toml`
+  (channel 1.97.1), `deny.toml`, `supply-chain/{config,audits,imports}.toml` stubs
+  (all marked: wire into CI at T-001; cargo-vet seeds normalize on `cargo vet init`).
+- **ADRs consumed through 0020.**
+
+### Formats & tournaments grilled + grafted onto spec 002 (2026-12-17)
+- **Spec 002 amended**: new **§6A / phase S-F 'Formats & Tournaments'** + tasks **T-129…T-139**
+  (grammar tasks T-130/T-131/T-133 sequence INTO S-A). ADR **0019**.
+- USER decisions: staged-pipeline grammar (RoundRobin|SingleElim|DoubleElim + Cut +
+  best-of-N + reseed|fixed) committed **conditional on extensibility** — made structural:
+  stage types are seeded-table→seeded-table plugins, `format_version` on configs, formats
+  stored by value ⇒ Swiss/DAG later is additive; old saves/tapes replay by value.
+  **Postseason = tournament preset #1** (WC3→LDS5→LCS5→WS7, reseed, 2-2-1-1-1) — bespoke
+  October logic explicitly forbidden (rewrite trap named in ADR).
+- Tiebreaks = data-driven **criteria chain** (h2h %, run differential, records, PRNG coin
+  flip, one-game playoff; default = legacy behavior). MLB real tiebreakers deferred AS
+  CHAIN CUSTOMIZATION. Standalone scope taken: exhibition series (also the playoff-sim
+  toy) + cups (transactions frozen). Named deferred: Swiss, mid-season invitationals,
+  composite-team cups, stage DAGs, bracket reset.
+- Consequences banked: League Tape gains series_clinched/bracket_advance/
+  tiebreak_game_scheduled; champion-determinism-from-tape = tested property; 006
+  schedule-spec designer + wizard gain Format authoring (editor-first). Sections of 002
+  renumbered (Determinism now §8); 'custom league creation' deferred item now points
+  at spec 006.
+- **Counters: future task IDs from T-140; ADRs from 0020.**
+
+### Clip/video export — STANCE v2 (2026-12-17; supersedes same-day v1)
+- User research surfaced: Cisco OpenH264 is **Constrained Baseline only** (README:
+  CBP up to L5.2 — verified 2026-12-17; no CABAC/B-frames ⇒ ~20–40% worse than
+  x264-High, itself ~30–45% behind AV1; worst on synthetic/game content). v1's
+  Cisco-binary H.264 path deleted (patent-clean but a CBP quality dead-end).
+- **v2 (user-adopted):** ① primary = two-step **batch** export: offscreen render →
+  **rav1e AV1** (pure Rust, BSD-2 + AOM patent grant; batch absorbs encode time —
+  rav1e wins constant-quality bitrate) → **WebM** via `rust-av/matroska` (recheck
+  `webm-muxer` as it matures); YouTube accepts/prepares AV1+WebM uploads; ② floor =
+  instant frame-sequence + sidecar JSON; ③ H.264 escape hatch = **auto-detected system
+  ffmpeg, never bundled** (their binary, their codecs — zero GPL/media-parser shipped);
+  ④ audio = **Opus** (WebM-native) — whole shipped chain royalty-free end-to-end.
+  Details in docs/IDEAS.md clip entry.
+
+### Content pipeline spec grilled + written (2026-12-17) — spec 006
+- **`docs/specs/006-content-pipeline.md`**: USER DECISIONS overrode two of my
+  recommendations: (1) **in-game editor FIRST** (external/spreadsheet workflow
+  deferred, but exportable-by-construction enforced — pure-data objects, opaque IDs,
+  zero editor-only state, permanent round-trip property test); (2) **NO BASE CONTENT
+  AT ALL** — Content Library is the whole content universe, unlimited objects,
+  nothing overwrites anything, packs are mere import/export formats (ADR-0017).
+- Tiny **immutable core**: name denylist, schema keys, built-in calibration presets
+  (copyable, originals = CI yardstick). **Pin-by-value + adopt** (ADR-0009 promoted
+  to league scale → network joins need no content negotiation; missing art → mannequins).
+- First boot = league wizard + deleteable deterministic **example league** (CI smoke
+  test). Mid-season edits route as **league-ops commands** (tape-logged; editor doubles
+  as pre-franchise manual trades tool). Editor v1 = full four groups incl. advanced
+  curves tier + **calibration probe** (warn-only harness-lite).
+- Packs: manifest-required (license/provenance), schema-validated, data-only FOREVER
+  (no executable logic — determinism/safety line), keep-both collisions, pack hash joins
+  Tuning Hash. V1 ships pack import + plain export; spreadsheet WORKFLOW deferred.
+- ADRs **0017** (library-first; base/overlay rejected — 'base/overlay is where save
+  corruption breeds'), **0018** (editor-first w/ exportable-by-construction; external-
+  first rejected despite being cheaper). Amendments recorded: 001/T-012 demo teams →
+  fixtures/example seed; 002 custom-league → owned here; art packs → 005 Asset Contract.
+- Worklist T-109…T-128. IDEAS.md: editor+modding entries closed out; clip-export stance
+  recorded earlier this session (frames-first + H.264-via-Cisco-binary; audio lane
+  Opus→ALAC, AAC forbidden — see IDEAS.md).
+
+### Idea parking lot created (2026-12-17)
+- **`docs/IDEAS.md`**: triage file for feature ideas pre-grill. Class A = promotions with
+  a home spec (rulebook ends, rainouts→weather-unban, deep injuries, awards, service time
+  [fields reserved], economy, morale [schema reserved], expansion, AI personalities, eras,
+  park factors, real-data importer [ADR-0007 direction], text chat, persistent host, clip
+  export [upstream-blocked], Face Freeze lift — with a NOW-note: ask artists to keep face
+  bones in the Asset Contract skeleton). Class B = new-spec candidates (editor, modding,
+  deep analytics, **accessibility pass — flagged to promote at the 005b HUD gate**, gamepad,
+  achievements, Discord/YouTube adapters, the four 004 cuttings). Class C = deliberately
+  never-unless-trunk-re-decides (emergent staging, replication netcode, weather-before-rule,
+  MLB marks). Routing rules + the protocol-surface litmus at bottom; IDs: specs 006+, ADRs
+  0017+, T-counter continues globally. New user ideas get triaged into A/B/C, then grilled
+  only if they pass the litmus.
+
+### Broadcast presentation spec grilled + written (2026-12-17)
+- **`docs/specs/005-broadcast-presentation.md`**: USER DECISION = **realism pursuit**
+  (stylized alternative explicitly rejected). Governing idea (ADR-0015): staging is
+  **interpretation of the tape** — event-driven Broadcast Director (deterministic in
+  events+seed+presentation settings), no emergent physics staging (it contradicts tape),
+  no canned sequences (combinatorics); Bevy 0.20 animation patterns pinned from
+  bevy-animation skill (AnimationGraph/Transitions/Masks + AnimationEvent cues; verified).
+- Two tracks: systems now vs art via commissions. Artist convocations → **Asset
+  Contract** FIRST (skeleton, Clip List mapped to director state machine, material/LOD
+  budgets, **redistribution rights non-negotiable**, provenance, drop-in acceptance);
+  all 005a–d work builds on a rigged **Mannequin** built to that contract (ADR-0016).
+  Motion = licensed mocap + artist cleanup (custom shoots deferred).
+- Realism budget v1 strictly: motion ▸ stadium ▸ uniforms. **Face Freeze** — faces/facial
+  animation excluded, named later phase. No weather visuals (rules don't model rainouts —
+  presenting rain would lie about the rules). Single **Neutral Park** + day/night looks.
+- Scope shipped: director+staging, HUD skin + Statcast-style viz (BROADCAST-audience
+  events only), instant replays (tape playback; leverage-gated auto + hotkey; live/replay
+  agreement = tested property), camera set, mix groups + SFX + dynamic crowd, art
+  integration, TTS announcer **LAST** (offline engine, no cloud dep). 005 phases a–f.
+- Facts verified 2026-12-17: `bevy_capture` 0.6.0 still pins bevy ^0.19 and is
+  headless-only → clip/video export deferred by name (upstream blocked; ffmpeg-CLI
+  workaround adds runtime dep). Update the installed bevy-capture skill if 0.20 lands.
+- Deferred by name: clip export, Face Freeze items, park rosters, weather visuals,
+  custom mocap shoots, console/Steam Deck, HRTF audio, web-client anything (stays flat
+  HTML). Verification: choreography golden renders + 100-play watchlist + ASSETS.md
+  provenance CI audit gate. Worklist T-089…T-108. W-ART (artist convocations) starts
+  NOW in parallel with spec-001 P0.
+
+### Twitch Plays Baseball spec grilled + written (2026-12-17)
+- **`docs/specs/004-twitch-plays-baseball.md`**: Chat Game = Live Mode exhibition with
+  Seat Table role `chat`; native Twitch polls via **broadcaster's own user grant**
+  (channel:manage:polls; broadcaster_id must match token — per-channel bridge, no
+  verification queue); PollOrchestrator behind a CommunityAdapter interface (Twitch =
+  only impl); **Decision Templates** respect the 2–5 choice ceiling (+ "AI's choice"
+  and "stick" always); **Leverage Gate** (new seeded sim metric; profiles Rare/Normal/
+  Frequent ≈ 3–5/8–12/15–20 polls/game) + Ask Chat manual override; majority→Command,
+  **tie→seeded AI picks among tied**, silence/expiry→Fallback Decision, poll-create
+  failure→retry once→Fallback (window NEVER extends; tape equality always holds).
+- **Chat sovereignty** (ADR-0014): legal-but-terrible executes as voted; no veto/advisory;
+  streamer lever = kill switch only. HARD RULE: aggregate-only vote records, never
+  attribute calls to individual voters (anti-harassment).
+- Packaging shipped: Channel Club identity (channel-derived, seeded, persistent per
+  channel), Chat Record + Notoriety Board (tape/boxscore queries), in-app Overlay Card
+  on BROADCAST-audience events (web spectate page gains it free). Token: OS keyring,
+  documented 0600 file fallback for BSD/headless. Facts verified vs Twitch docs
+  2026-12-17 (polls: 2–5 choices, 1 concurrent, per-poll duration, points multiplier
+  optional; EventSub poll events; polls need Monetized Streamer Agreement, no longer
+  Affiliate-gated; EventSub-for-chat is the going-forward path).
+- **Deferred by name:** chat season seat (Sunday fixture games), manager-of-the-night,
+  flavor polls, pre-game instruction vote, non-Twitch adapters, predictions API,
+  text-vote counting, clip export. Worklist T-074…T-088.
+
+### Networked matches spec grilled + written (2026-12-17)
+- **`docs/specs/003-networked-matches.md`**: host-and-play (host = authoritative sim
+  server); WebSocket + serde JSON domain-event streaming (no replication/rollback
+  netcode); **audience-filtered events** as protocol invariant (BROADCAST / HOME_DUGOUT /
+  AWAY_DUGOUT / HOST; pitch data visible at delivery, dugout state never leaks) with
+  fairness differential tests; host **Invite Tokens** (spectator / Seat Token bound per
+  game, revocable, no accounts); **Live Mode** = per-seat shot clock (default 60s,
+  15–600s) + **Fallback Decision** on tape + drop→assistant + anytime rejoin — local
+  hot-seat keeps 001's indefinite pause (ADR-0012 override is networked-only).
+- Clients: native app joins by link (spectate/seat); web add-on = pure HTML/CSS/JS
+  **Spectate Page** + hard-minimal **Manager Console** (phone-manage; spec-004 on-ramp).
+- **Deferred by name:** Twitch chat-managed games → **spec 004**; persistent league
+  host; relay/lobby service; in-game text chat; spectator speed override.
+- Tunnel facts (verified 2026-12-17 vs vendor docs): Cloudflare Tunnel = full WebSocket
+  support, outbound-only, free; Access free ≤50 users; Tailscale tsnet = Go-only (no
+  Rust embed). Decision: document exposure, never integrate (ADR-0013). Worklist T-061…T-073.
+- ADRs **0011** (server-authoritative event streaming; strict audience filtering because
+  modified clients are assumed), **0012** (Live Mode shot clocks override indefinite
+  pause; fallback decisions are real tape events), **0013** (documented tunnels only).
+
+### Seasons/franchise spec grilled + written (2026-12-17)
+- **`docs/specs/002-seasons-franchise.md`**: phase ladder S-A League Shell
+  (observer season; config-driven league + MLB-mirror/quick presets, day-step +
+  sim-to-offday, simple IL stints, recovery fatigue, SQL-derived season stats/
+  leaderboards/logs, AI scouting reports, postseason per config) → S-B Seats
+  (per-club **Seat Table** AI/local-human/reserved-remote, in-season Manager Seat,
+  opt-in Assistant, god-mode = hand-off/pick-up toggle, All-Star flag) → S-C
+  Franchise core (contracts + Soft Budgets, Waivers v1 → FA Pool, AI front office,
+  Draft of generated Draft Class, abstracted Farm Level dev, dynasty rollover, HoF;
+  roster legality = caps+contracts only, service-time fields reserved, morale
+  schema-ready) → S-D Trades (value logic then negotiation UX) → S-E Simmed
+  Minors (per-level `simulated` config toggle, default OFF, same engine, CPU-gated).
+- Role roadmap user-stated: observer → one club (+god mode) → network-controlled
+  teams (transport still deferred w/ 001 netcode; Seat Table is the hook).
+- **ADRs 0009** (league state canonical in rusqlite; determinism via derived game
+  seeds + League Tape + per-game tapes; autosave checkpoints; schema bugs = sim bugs)
+  and **0010** (simmed minors optional config mode on the same engine; abstracted dev
+  is the base; never fork a second minors path). Worklist continues at T-030…T-060.
+- GLOSSARY.md gained a Seasons & franchise section (League Shell/Config, Seat Table,
+  Assistant, Scouting Report, IL Stint, Recovery Fatigue, Contract, Soft Budget,
+  Waivers, FA Pool, Draft Class, Farm Level, Simmed Minors, Dynasty, League Tape).
+- Deferred by decision (not oversight): full injuries, deep endurance/slumps, awards
+  screen, service time/arbitration/options, revenue engine, morale systems, remote-seat
+  transport, expansion/relocation, custom-league creator, historical-era leagues.
+
+### Baseball sim MVP spec — grilling session complete (2026-12-17)
+- Full design tree grilled to closure and written down: **`docs/specs/001-baseball-sim.md`** (MVP
+  spec + stable-ID worklist T-001…, deferred list, risks), **`GLOSSARY.md`** (canonical vocabulary:
+  Sim Core, Tape, Tuning Hash, Command vs Instruction vs Sign, Manager Seat/Layer, Player-Agent
+  Layer, Zone Grid, Rules Profile, Calibration Preset, Batch Harness, Physics Phase…), **ADRs
+  `docs/adr/0001–0008`** (headless core; f64+libm strict determinism; hybrid sim model; two-layer
+  decisions w/ shared command vocabulary; tape replays = seed+commands+hash; rules/curves/targets
+  as data; fictional content + free public release; rusqlite scope).
+- Headline answers to repeat-questions: game-first MVP, one neutral park, 2 demo teams +
+  procedural 10–30 club pool; desktop native only (Win/Mac/Linux, BSD bonus); network-READY
+  design (serializable events/commands) but local build — Twitch/viewer-managing + any web
+  manager (may be non-Rust) are deferred, spec'd as never-precluded; MVP 3D = geometric
+  (capsules/trail/broadcast+orbit cams), broadcast presentation is the later arc; MVP rules =
+  core ruleset, Modern-MLB Rules Profile (DH, 26-man) default, full rulebook deferred phases.
+- Determinism rules of thumb for any code written here: plain f64 operators + `libm` only (no
+  `std` float methods like `sin`/`powf`), vendored PRNG, no HashMap order in sim paths,
+  half-inning checkpoint hashes, Tuning Hash gates replays.
+- License decided (2026-12-17, T-001): **MIT for code**; assets get separate
+  CC-style license at release time if/when they land.
+- rusqlite-conventions skill (queued gap) now has a trigger: spec P8/T-025 starts SQLite work.
+
+### pi-web-access security audit (2026-12-17) — CLEAN, pinned to 0.49.0
+Audited https://github.com/nicobailon/pi-web-access (Pi extension, web
+search/fetch); verdict clean, exact pin `pi-web-access@0.49.0`, never float.
+**Full audit text lives in `private/pi-web-access-audit.md` (gitignored)** —
+it contains local credential/egress posture detail that stays out of the
+public repo (era shift, 2026-12-19; standing rule: security posture →
+`private/`, pointer here). The re-verification-before-bump method lives with
+the audit file.
+### Skills installed (2026-12-17) — 46 skills, project scope, manual pinned copies
+- Installed into `.agents/skills/` (project scope) by review-first manual copy: chrisgliddon/bevy-skills @475ed42, leonardomso/rust-skills @0e94a9e, mattpocock subset (grilling/code-review/codebase-design/domain-modeling) @61703f8, trailofbits rust-review @c8b8821, pi-lang-rust 0.14.0 (npm tarball sha512, lang-rust-persistence excluded — rusqlite not sqlx).
+- **Provenance manifest + integrity file: `.agents/skills/INSTALLED.md` + `INSTALLED.sha256`** — read for pinned hashes, review findings, update procedure. Run `sha256sum -c` there to verify drift.
+- ToB rust-review on Pi = CHECKLIST MODE only (no Claude-Code subagent orchestration) — walk prompts/ sequentially; noted in manifest.
+- Full candidate catalog & deferred list: now `private/extensions-and-skills.md`
+  (was `research/extensions-and-skills.md`; moved private 2026-12-19 era shift).
+
+### Extension/skill research for this dir (2026-12-17) — catalog complete
+- Goal: pick skills/extensions for spec planning/design discussion + review of human-written Rust (Bevy) + SQLite. User wants to approve anything before install.
+- Key verified facts: Bevy stable = 0.20.1 (MSRV 1.97.1). `npx skills` CLI supports Pi (`-a pi` → `.agents/skills/` / `~/.agents/skills/`). skills.sh JSON search API: `https://www.skills.sh/api/search?q=…`. pi.dev gallery `?q=` does not filter; use npm `keywords:pi-package` search instead.
+- Top candidates: chrisgliddon/bevy-skills (Bevy 0.20, compile-checked), npm `@srobroek/pi-lang-rust` (skills-only, 0 deps, incl. sqlx), mattpocock/skills subset (grilling/to-spec/to-tickets/code-review/domain-modeling/codebase-design), trailofbits rust-review.
+- Decision (2026-12-17): persistence = **rusqlite** (not sqlx).
+
+### Standing instruction (2026-12-17)
+- **Skill-gap watch**: while working (spec discussions, Rust/Bevy/SQLite reviews), actively notice task
+  areas no installed skill covers. Procedure: (1) name the gap concretely; (2) search —
+  `https://www.skills.sh/api/search?q=…`, npm `keywords:pi-package`, GitHub; apply the same review bar
+  as INSTALLED.md (scripts scanned, frontmatter sane, provenance, no injection phrasing); (3) if nothing
+  credible (low-install dotfile-grade does not count), propose **writing our own** local skill; (4) get
+  user approval before installing; (5) log in `.agents/skills/INSTALLED.md` under “Local skills”
+  (origin=ours) or upstream pin section.
+- Known gap already queued: **rusqlite conventions** skill (none exists upstream; draft when SQLite work starts — see research doc “rusqlite, not sqlx”).
+
+### Skill adaptation: grilling & interrogation flows use the question tool (2026-12-17)
+- When running `grilling` (or any interview-style skill), deliver question rounds through the
+  `ask_user_question` tool instead of a plain-chat dump. **The installed grilling/SKILL.md is
+  locally PATCHED to enforce this at the round template (see INSTALLED.md "Local adaptations");
+  this section is the general policy for all interview-style skills.** Mapping rules:
+  - Batch up to 4 questions per tool call (harness max).
+  - Frontier > 4 questions: stack multiple `ask_user_question` calls back-to-back until every
+    frontier question has been asked. (User preference 2026-12-17: completeness beats batching —
+    this deliberately overrides the harness's "don't stack calls" default guidance.)
+  - Stacked calls = ONE round of exactly ceil(n/4) calls. After the last call's results return:
+    STOP asking — summarize settled decisions in text, recompute the frontier, then start the
+    next round fresh. Never emit a question call with an empty/omitted question list (2026-12-17
+    incident: grilling session glitched a third, empty call after answering 4+4 and hung).
+  - Queue contract: a round announced as Q1…Qn must have EVERY Q asked before anything else is
+    done. A tool result ends one CALL, not the round — the next action after each result is the
+    next call with exactly the remaining questions (no prose/other tools in between). A "continue
+    with the user's answers" result cue never excuses dropping queued questions (2026-12-17
+    incident: 6-question round stopped at 4 and drifted). If the host blocks a call, put the
+    remaining questions in chat beneath it — same turn, not a later round.
+  - Recommended answer = FIRST option labelled "…(Recommended)" — mirrors the skill's own
+    recommended-answer convention; put the reasoning in each option's description.
+  - multiSelect for non-exclusive answers; let option `preview` carry code/config/layout comparisons when useful.
+  - Genuinely open-ended questions (no clean 2–4 options) stay in chat; don't force fake options.
+  - Keep upstream's design-tree/round discipline otherwise: settle prerequisites before dependents, one round at a time.
+
