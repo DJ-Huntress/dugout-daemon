@@ -4,6 +4,33 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+### Commit-signing stance: unsigned agent commits + verified human merge; signing surface = M4 release tags (2026-12-19)
+- Raised by the maintainer after #3 merged and #4's re-merge made all
+  maintainer commits show Verified. Question: sign the agent's commits too?
+- **Mechanism research (GitHub docs + platform behavior):** App bot accounts
+  cannot hold GPG/SSH keys at all. The only ways a bot commit shows Verified
+  are (a) commits **created via the API** (`createCommitOnBranch`/git-data
+  REST), which GitHub auto-signs with its web-flow key — but that flow
+  re-derives commits, drops the maintainer-committer pattern, fights rebase/
+  force-push iteration (this very session exercised both), and gets painful
+  on multi-file diffs; or (b) a **repository verification key**, rejected
+  outright: it puts the private key in agent hands, inverting the trust
+  model whose whole point is that the human is the only signer.
+- **Stance (maintainer picked “bank note, leave flow”):** the trust boundary
+  is the **verified human merge** — everything on `main` passed a signature-
+  bearing push by the maintainer; agent commits below that boundary carry
+  the platform audit record (App-token identity, PR review history). Badging
+  the weaker link adds nothing. **Signing where it counts: signed release
+  TAGS at M4, maintainer key** — the moment a stranger needs to verify an
+  artifact traces to a repo state. Existing attribution split (bot author +
+  `Co-authored-by` trailer) unchanged; the unsigned maintainer-**committer**
+  field on agent commits was noticed and knowingly kept (convention
+  unchanged by this note).
+- **Revisit trigger:** enabling a “require signed commits” branch protection
+  — agent branches could not be pushed until the pipeline moved to
+  API-created commits (or the rule scoped to `main` merges only).
+- Counters unchanged: task IDs from T-168; ADRs from 0029.
+
 ### Import gap found & repaired: docs/TESTING-CI.md reconstructed (2026-12-19)
 - **Observed fact:** `docs/TESTING-CI.md` was referenced by AGENTS.md (incl.
   “M0 bootstrap per §9”) and ROADMAP (“SETTLED 2026-12-18 → docs/TESTING-CI.md”)
