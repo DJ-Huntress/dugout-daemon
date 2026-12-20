@@ -1,12 +1,31 @@
 #!/usr/bin/env bash
-# Local mirror of the CI checks (ported from the second-attempt archive, doctrine
-# intact). Run this before pushing; CI is the anchor, but a red check you could
-# have caught locally is a wasted cycle. Every check prints its own verdict —
-# a checker that stays silent is undebuggable.
+# Local mirror of the CI checks. Run this before pushing; CI is the anchor, but
+# a red check you could have caught locally is a wasted cycle. Every check
+# prints its own verdict — a checker that stays silent is undebuggable.
+#
+# STANDING RULE (maintainer ruling 2026-12-20): NEVER degrade around a missing
+# tool or a blocked capability. A gate that silently skips, or substitutes a
+# weaker check "because the sandbox can't", is a gate that lies. Prerequisites
+# are required here; if one is unavailable, FIX THE ENVIRONMENT (maintainer
+# decision) — do not proceed on degraded testing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PROBE_DIR="$(mktemp -d)"
+mkdir -p target
+PROBE_DIR="$(mktemp -d target/check.XXXXXX)"
 trap 'rm -rf "$PROBE_DIR"' EXIT
+
+echo "== prerequisites (all required; no skips) =="
+command -v cargo >/dev/null 2>&1 || { echo "FAIL: cargo missing — rustup pinned toolchain (rust-toolchain.toml)"; exit 1; }
+command -v cargo-vet >/dev/null 2>&1 || { echo "FAIL: cargo-vet missing — install pinned version (see rust.yml CARGO_VET_VERSION)"; exit 1; }
+command -v cargo-deny >/dev/null 2>&1 || { echo "FAIL: cargo-deny missing — install pinned version (see rust.yml)"; exit 1; }
+cargo nextest --version >/dev/null 2>&1 || { echo "FAIL: cargo-nextest missing — cargo install cargo-nextest --locked (test policy: nextest, zero retries)"; exit 1; }
+if ! echo 'int main(){return 0;}' > "$PROBE_DIR/link.c" 2>/dev/null || ! cc "$PROBE_DIR/link.c" -o "$PROBE_DIR/link.bin" 2>/dev/null; then
+  echo "FAIL: linker unusable (sandbox exec policy denying gcc subcomponents?)."
+  echo "      Do NOT substitute 'cargo check' — fix the sandbox or run this on a"
+  echo "      link-capable host. Degraded testing is useless testing."
+  exit 1
+fi
+echo "prerequisites: ok"
 
 echo "== fmt =="
 cargo fmt --all --check
@@ -16,36 +35,17 @@ echo "== clippy (deny warnings) =="
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 echo "clippy: ok"
 
-echo "== test (link-capable box required; CI is the anchor) =="
-if ! echo 'int main(){return 0;}' > "$PROBE_DIR/link.c" 2>/dev/null || ! cc "$PROBE_DIR/link.c" -o "$PROBE_DIR/link.bin" 2>/dev/null; then
-  echo "note: linker unusable in this sandbox (gcc subcomponent exec denied) —"
-  echo "      running compile-only gate; cargo test runs on CI/host"
-  cargo check --workspace --all-targets --locked
-else
-  if cargo nextest --version >/dev/null 2>&1; then
-    cargo nextest run --workspace --locked
-  else
-    echo "note: cargo-nextest not installed — falling back to cargo test (install: cargo install cargo-nextest --locked)"
-    cargo test --workspace --locked
-  fi
-fi
+echo "== test (nextest; zero retries is the default — keep it) =="
+cargo nextest run --workspace --locked
 echo "test: ok"
 
-echo "== vet =="
-# cargo-vet is the supply-chain anchor (supply-chain/config.toml, ADR-0020
-# untrusted-by-default). Binary deliberately NOT installed inside agent
-# sandboxes without maintainer approval; host-side:
-#   cargo install cargo-vet --version =<pinned in .github/workflows/rust.yml>
-if [ -f supply-chain/config.toml ]; then
-  if cargo vet --version >/dev/null 2>&1; then
-    cargo vet check --locked
-    echo "vet: ok"
-  else
-    echo "vet: SKIP (cargo-vet binary not installed here — CI enforces)"
-  fi
-else
-  echo "vet: SKIP (supply-chain/ not bootstrapped — impossible; it ships in-repo)"
-  exit 1
-fi
+echo "== vet (supply-chain anchor: supply-chain/, ADR-0020 untrusted-by-default) =="
+test -f supply-chain/config.toml || { echo "FAIL: supply-chain/ missing — impossible in-repo"; exit 1; }
+cargo vet check --locked
+echo "vet: ok"
+
+echo "== deny (advisories/licenses/bans) =="
+cargo deny check
+echo "deny: ok"
 
 echo "check.sh: all gates green"

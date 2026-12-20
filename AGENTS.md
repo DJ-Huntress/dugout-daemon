@@ -92,6 +92,12 @@ Until a ratchet is crossed, any "this forecloses X" must be a NAMED,
 unlockable door, never a silent wall.
 
 ## Standing policies
+- **No-degradation rule (2026-12-20, maintainer ruling):** an agent must
+  NEVER degrade or skip a verification gate because the sandbox can't run it
+  — missing tool, blocked exec/linker, unreachable service. Surface the
+  limitation to the maintainer, who rules on how to proceed. Local mirrors
+  of CI gates must hard-fail on missing prerequisites, never substitute a
+  weaker check. Degraded testing is useless testing.
 - **Grilling/interviews = question-tool rounds:** ≤4 questions per call;
   frontier >4 → stack calls until every frontier question is asked, then
   STOP, summarize, re-plan; a queued round's contract is ALL questions

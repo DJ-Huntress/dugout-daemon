@@ -6,6 +6,20 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-20
 
+### No-degradation rule (maintainer standing ruling)
+- **Rule:** agents must never degrade or skip verification gates because the
+  sandbox can't run them; limitations are surfaced to the maintainer, who
+  rules on how to proceed. Degraded testing is useless testing. Promoted to
+  AGENTS.md standing policy (it governs every future session).
+- **Applied same-day:** `scripts/check.sh` rebuilt from honest-degrade
+  (the behavior the rule bans) to strict — all prerequisites required, hard
+  fail with the fix, no substitutions, and a `cargo deny` gate added. The
+  sandbox's current environment inventory (missing tools + blocked linker
+  exec) was reported in chat for the maintainer's fix round; per policy the
+  list itself stays out of tracked files.
+- Scratch convention: the session's writable scratch directory is used for
+  probe/backup files (repo `target/` for check.sh probes, gitignored).
+
 ### M0 bootstrap: workspace spine, local gate mirror, vet store normalized
 - Maintainer green-light after PR #9. Old-repo assets (the private
   second-attempt archive) reviewed for carry-forward.
