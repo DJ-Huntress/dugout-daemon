@@ -16,16 +16,20 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 - Handoff written to gitignored `private/handoff/2026-12-21-t005.md`;
   AGENTS.md Active state (on PR #13) already reflects M1 position.
 
-## 2026-12-21
-
 ### libm `arch` follow-up (maintainer check before locking in)
 - Maintainer caught that MODERN libm defaults `arch` on ("architecture-
   specific features such as SIMD or assembly routines"). Verified against
   the registry index: `arch` is in default features from **0.2.12** up;
   our `=0.2.6` pin predates the feature entirely (`default = []`). The
-  only arch-conditional code in 0.2.6 is `sqrt` (SSE/wasm branches) —
-  IEEE-correctly-rounded, hence bit-identical by contract, and empirically
-  covered by the 5-cell bit wall in CI. Ledger now records the bump MUST:
+  arch-conditional code that does exist in 0.2.6 is confined to
+  IEEE-exact ops — `sqrt` (wasm-intrinsic + SSE2 hardware paths,
+  correctly rounded), `ceil`/`trunc`/`roundf` (wasm-intrinsic + an x87
+  excess-precision workaround), and a test-only powerpc64 exclusion —
+  so all paths are bit-identical by contract; and none of these
+  functions is exposed through `sim::math`, hence unreachable from the
+  sim tree. (Corrected during pre-merge self-review: an earlier draft
+  of this entry said "only sqrt" — ceil/trunc/roundf also branch.)
+  Ledger now records the bump MUST:
   `default-features = false` + re-bless for any ≥0.2.12 target.
 - `softfloat-pure` (HarryR) evaluated: Berkeley SoftFloat 3e in pure Rust
   — BASIC operations only (add/sub/mul/div/sqrt/fma, rounding modes,
@@ -37,8 +41,6 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   a DELTA-audit chain (0.25.2→0.35.0), not full coverage — "pre-cleared"
   overstated it. P8 still owes a base-version audit; deltas reduce the
   chain's upper-range work only.
-
-## 2026-12-21
 
 ### T-005 float discipline; first dependency inducted via network audit
 - Maintainer imported the mozilla cargo-vet network (branch `libm-audit`).
