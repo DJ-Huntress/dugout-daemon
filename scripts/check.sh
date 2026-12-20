@@ -54,4 +54,36 @@ echo "== deny (advisories/licenses/bans) =="
 cargo deny check
 echo "deny: ok"
 
+echo "== determinism quarantine (ADR-0020: sim-tree dep allowlist) =="
+# Allowlist {sim, content, libm, std}: std never appears in cargo tree;
+# anything else under sim/content is a determinism leak or a quarantine
+# breach — either way it stops here, not in a divergent tape.
+for pkg in sim content; do
+  stray=$(cargo tree -p "$pkg" --locked -e normal --prefix none 2>/dev/null \
+          | awk '{print $1}' | sort -u | grep -vE '^(sim|content|libm)$' || true)
+  if [ -n "$stray" ]; then
+    echo "FAIL: $pkg depends on crate(s) outside the allowlist {sim, content, libm, std}:"
+    echo "$stray" | sed 's/^/  /'
+    echo "      A dependency without a DEPENDENCIES.md ledger row is a review violation."
+    exit 1
+  fi
+done
+echo "quarantine: ok"
+
+echo "== float gate grep net (TESTING-CI §5: catches allow-abuse) =="
+# Primary enforcement is clippy disallowed-{methods,types} via clippy.toml.
+# This net catches going AROUND it: allow/expect of the gate lints, or
+# reaching for libm directly instead of through the sim::math sole door.
+if grep -rnE '#!?\[(allow|expect)\(([^]]*clippy::(disallowed_(methods|types)|float_arith))' \
+     crates/sim crates/content crates/harness; then
+  echo "FAIL: float-gate lint suppression found — every allow needs a dated"
+  echo "      maintainer-ruled justification; grep net is zero-tolerance."
+  exit 1
+fi
+if grep -rn 'libm::' crates/sim crates/content crates/harness | grep -v 'crates/sim/src/math.rs'; then
+  echo "FAIL: libm outside the sole door (crates/sim/src/math.rs) — ADR-0002."
+  exit 1
+fi
+echo "float-gate grep net: ok"
+
 echo "check.sh: all gates green"
