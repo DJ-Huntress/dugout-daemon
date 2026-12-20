@@ -692,6 +692,31 @@ ascending cost:
 - **Promote when:** first pack-lint or SQL-audit tool is specced (006 era);
   ledger row + cargo-vet ritual apply at adoption.
 
+### Letter grades (A+…F) as a scouting display layer over the 20-80 bands
+- **Route:** promote into 007 — presentation mapping band → letter, a
+  third **derived view** under ADR-0023 discipline: never stored, never a
+  sim input, never format grammar (019). "As an alternative to" the range,
+  never "instead of" — the interval IS the `range`-league product; a
+  point-letter would re-invent false precision the Fog exists to avoid.
+- **Joints:** scouting UI (002 T-037); broadcast desk (005 reads the
+  shared grading vocabulary already); chat/stream diegesis (004 — "A+ ARM"
+  is the streamable form); scoutability scalar gets a diegetic expression
+  via authentic hedge rendering (`B+/B?` crosscheck idiom, two-tool
+  `A-/B+` low/high letters so band width survives quantization).
+- **Leak-safety:** a letter quantizes ±≈5 points — coarser than the public
+  band, so it leaks strictly less than existing UI; satisfies the "exact
+  composite never shown in `range`" rule by construction.
+- **Why parked:** presentation-only → no protocol surface; the 2026-12-20
+  analysis resolved the hard questions cheaply. Two grammar decisions stay
+  open for spec time: the letter set (maintainer's list includes `E`,
+  which American scouting scales don't use; needs an ADR-0019-style
+  grammar call if ever exported; `+/−` are ADR-0028-safe glyphs) and the
+  canonical 20-80→letter map (key it off the tier table + half-grade
+  lexicon "fringy"/"solid average", with fan-media convention as a
+  starting point).
+- **Promote when:** scouting-UI (002 T-037) or broadcast-desk (005) spec
+  work starts — same grill can settle letter-set grammar.
+
 ## C. Deliberately never (unless the trunk re-decides)
 
 - **Emergent/physics staging** — killed by ADR-0015 (tape-contradiction sin). Re-raise only via superseding ADR.
