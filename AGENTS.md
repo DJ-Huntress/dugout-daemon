@@ -39,6 +39,11 @@ Agents write the code; the maintainer reviews.
 - Machine-local posture (environment notes, security audits, tooling
   manifests) lives in gitignored local directories. Referencing that such
   notes exist is fine; quoting their content into public files is not.
+- **Sandbox cargo home:** the agent sandbox cannot write to the home-dir
+  cargo root; the project cargo home lives at `private/cargo-home`
+  (gitignored; fully network-re-derivable, so never a backup obligation).
+  `CARGO_HOME` is set there sandbox-wide — it also gives cargo-deny a
+  writable advisory-db. Rationale + verification: HISTORY 2026-12-20.
 - **Workflow YAML is human-delivered** (the platform refuses agent-app
   workflow writes by design). Propose workflow changes in chat/PR text; the
   maintainer lands them. Files defining the checks or the trust record

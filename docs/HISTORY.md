@@ -6,6 +6,23 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-20
 
+### Cargo home relocated to gitignored `private/` (maintainer middle-ground)
+- Finding: the agent sandbox denies ALL writes to the home-dir cargo root
+  (probe files, mkdirs, and a real uncached fetch all fail; `test -w` lies
+  via access()). Builds had worked ONLY because the instance carries a
+  maintainer-seeded warm cache (~851 crates); the first uncached version
+  would hard-fail. Answered empirically, not assumed.
+- **Ruling:** `CARGO_HOME` → repo-internal gitignored `private/cargo-home`
+  — self-contained, never visible to git, survives scratch wipes, content
+  fully re-derivable from network (zero backup obligation). Seeded from
+  the instance's warm cache (one cp gotcha fixed: fallback copied INTO
+  the half-made dir, nesting registry/registry; cleaned).
+- **Verified:** `--offline` build resolves purely from the snapshot
+  (integrity proof) and an uncached-version fetch downloads+builds into
+  the new home (exit 0). The cargo-deny advisory-db denial resolves under
+  the same root (db now lives under the new home).
+- Absolute path shared in chat only, per the no-infra-detail rule.
+
 ### No-degradation rule (maintainer standing ruling)
 - **Rule:** agents must never degrade or skip verification gates because the
   sandbox can't run them; limitations are surfaced to the maintainer, who
