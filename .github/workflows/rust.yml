@@ -75,10 +75,13 @@ jobs:
 
       - name: Install cargo-nextest (windows)
         if: runner.os == 'Windows'
+        # install.ps1 auto-detects arch and installs to $env:CARGO_HOME\bin
+        # (= ~/.cargo/bin, on PATH via preinstalled rustup). The old
+        # GITHUB_WORKSPACE\.cargo\bin recipe landed the binary on a Windows
+        # runner where PATH does NOT include it — CI run 50606275799 died
+        # with "no such command: nextest".
         shell: pwsh
-        run: |
-          New-Item -Force -ItemType Directory -Path "$env:GITHUB_WORKSPACE\.cargo\bin" | Out-Null
-          curl.exe -LsSf https://get.nexte.st/latest/windows | tar zxf - -C "$env:GITHUB_WORKSPACE\.cargo\bin"
+        run: iwr https://get.nexte.st/install.ps1 -UseBasicParsing | iex
 
       # --no-tests pass ONLY for the M0 empty spine — REMOVE the flag when
       # M1/T-004 lands first tests, so zero-tests fails loudly forever after.
