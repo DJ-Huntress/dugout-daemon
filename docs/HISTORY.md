@@ -4,6 +4,23 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+### Standing policy: no clashing PR stacks — merge-open-first (2026-12-20)
+- Friction post-mortem: #5 and #6 both edited the HISTORY top and clashed
+  (trivial but avoidable rebase + a header/body mispair during resolution
+  that structure-checks caught pre-push — self-reviewed in the #6 thread).
+- **Maintainer policy:** before opening a PR whose diff touches a region an
+  already-open PR touches, prompt the maintainer to merge the open PR
+  first, then branch from updated `main`. Promoted to AGENTS.md
+  Conventions (policy changes agent behavior; cold sessions need it).
+- Same-sitting verifications: pinned toolchain live on the box — repo
+  resolves to 1.100.1 via `rust-toolchain.toml`, clippy+rustfmt installed
+  with it (maintainer installed versioned toolchain after the sandbox
+  write-permission note). Branch auto-delete on merge CONFIRMED on origin
+  (all merged agent/* branches gone); merged local copies pruned.
+  `delete_branch_on_merge` settings flag unreadable from this token
+  (flaky endpoint) — behavior is the evidence.
+- Counters unchanged: task IDs from T-168; ADRs from 0029.
+
 ### Toolchain pin posture: current-stable; 1.97.1 → 1.100.1 bump ruled into M0 (2026-12-19)
 - Maintainer asked what specifically favors the pinned 1.97.1 over current
   stable. On-record reason for the original pick: it is **Bevy 0.20.1's

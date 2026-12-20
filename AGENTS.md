@@ -133,3 +133,9 @@ unlockable door, never a silent wall.
   rationale when a decision rides along. Append-only history is the
   archaeology tool — never amend/rebase anything pushed (and prefer not to
   even before push).
+- **PR collisions (maintainer policy 2026-12-20):** when about to open a PR
+  that would touch a region an already-open PR touches (e.g. the HISTORY
+  top), do NOT stack a clashing PR — prompt the maintainer to merge the
+  open one first, then branch from updated `main`. Verified side effects
+  of this era: merged PRs auto-delete their branches on origin; prune
+  merged local copies on sight.
