@@ -1,5 +1,7 @@
 # Dugout Daemon
 
+*(DEE-mun if you're from Unix; DAY-mohn if you're from Ancient Greece)*
+
 **Working title.** The final name (plus trademark/domain check) is decided
 before release #1 — see the naming ledger in `docs/HISTORY.md`.
 
