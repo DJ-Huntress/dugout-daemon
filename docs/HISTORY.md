@@ -4,6 +4,24 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+### Import gap found & repaired: docs/TESTING-CI.md reconstructed (2026-12-19)
+- **Observed fact:** `docs/TESTING-CI.md` was referenced by AGENTS.md (incl.
+  “M0 bootstrap per §9”) and ROADMAP (“SETTLED 2026-12-18 → docs/TESTING-CI.md”)
+  but existed on **no ref in this repo’s history** (`git log --all` empty) —
+  the 2026-12-19 T-003 import missed it. The doctrine itself was never in
+  doubt: the full 2026-12-18 grill record survives verbatim in this file.
+- **Repair (maintainer picked this from the post-review option set, ahead of
+  M0/W-ART green-light):** file reconstructed from that grill record + the
+  settled cross-references (blocker 8 twice-amended text, blocker 9 pre-draft,
+  §9 anchor + step-1 working-title ruling). Honest gaps are marked
+  **[wording lost]** in the file itself: original M4 blockers 1–7, the
+  pre-amendment preamble, and §9’s original step wording; §9’s checklist is
+  re-derived line-by-line from the ROADMAP M0 row. Ratification status is
+  unchanged (2026-12-18); the reconstruction banner records provenance.
+- Follow-on flag for M4 (T-166): blockers 1–7 must be **re-derived and
+  re-ratified** during M4 polish — the ratification stands but the list text
+  is gone. Counters unchanged: task IDs from T-168; ADRs from 0029.
+
 ### Public import + full review of prior directories (2026-12-19)
 - **In-depth review of every predecessor directory** (the prior private
   spec repo, the first-attempt spec, the second-attempt repo incl. its CI +
