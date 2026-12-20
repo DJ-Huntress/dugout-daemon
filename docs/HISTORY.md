@@ -4,6 +4,30 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+### Toolchain pin posture: current-stable; 1.97.1 → 1.100.1 bump ruled into M0 (2026-12-19)
+- Maintainer asked what specifically favors the pinned 1.97.1 over current
+  stable. On-record reason for the original pick: it is **Bevy 0.20.1's
+  MSRV** — the right day-zero choice at zero code (most conservative floor
+  the pinned stack supports). But ADR-0020 ratified the **pin + ritual**
+  (`--locked` CI, `rust-toolchain.toml`, bumps via dependency-policy, never
+  ad hoc); the channel *number* was incident, not doctrine. Determinism
+  rides the libm allowlist + manifest verifier (ADR-0002), so channel
+  choice is ritual-reversible; staying at MSRV meant living at the
+  least-tested end of Bevy's window (upstream tests current stable), 3
+  releases of rustc fixes behind, and every agent coding a 3-generation-old
+  compiler.
+- **Ruling (question tool, recommendation accepted):** pin moves to current
+  stable **1.100.1** (box-verified; re-verify at land time) as part of M0 —
+  the one moment a compiler move is free: no code, no goldens, no tapes.
+  The empty-spine matrix build on the pinned channel IS the validation.
+  1.97.1 remains in DEPENDENCIES.md as Bevy's documented MSRV row.
+  **`rust-toolchain.toml` is maintainer-landed** (trust-record file — agent
+  proposed the exact content; this ruling is the dated record).
+- Future bumps: ritual-gated (nightly lane green + matrix + manifest
+  verifier in one PR); cadence need-triggered or per-stable, maintainer's
+  call at each gate. TESTING-CI §9 step 3 amended per its discipline.
+- Counters unchanged: task IDs from T-168; ADRs from 0029.
+
 ### Commit-signing stance: unsigned agent commits + verified human merge; signing surface = M4 release tags (2026-12-19)
 - Raised by the maintainer after #3 merged and #4's re-merge made all
   maintainer commits show Verified. Question: sign the agent's commits too?

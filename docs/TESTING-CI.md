@@ -139,7 +139,10 @@ and the settled rulings it cites — same content, reconstituted text.
 1. README stub — working title marked as working, disclaimer block landed.
    ✅ `a7f1544`
 2. MIT LICENSE with full holder name (T-001 early half). ✅ `a7f1544`
-3. Toolchain pinned (`rust-toolchain.toml` → 1.97.1). ✅ `a6fc3c3`
+3. Toolchain pinned (`rust-toolchain.toml`). ✅ `a6fc3c3` — channel
+   1.97.1 → **1.100.1** bump ruled 2026-12-19 into M0 (maintainer-landed
+   file; Bevy 0.20.1 MSRV 1.97.1 stays the ledger floor). ✅ bump landed
+   when the pinned-channel spine build is green.
 4. Dependency policy live: `deny.toml` + cargo-vet `supply-chain/` seeds
    (ADR-0020). ✅ `a6fc3c3`
 5. Cargo workspace skeleton — the empty spine per spec 001 P0; no logic
