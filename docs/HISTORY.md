@@ -4,6 +4,27 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-21
+
+### M1 opened: T-004 PRNG ported (review-first, byte-identical)
+- Tagline merged (`37f6da3`); branch protection: all nine contexts required
+  (renaming workflow jobs must update protection — names are the coupling).
+- `crates/sim/src/rng.rs` ported from the second-attempt archive per the
+  M1 reuse queue: xoroshiro128++ + splitmix64 seeder, translated from
+  Blackman & Vigna reference C; reference-vector tests (published
+  constants), cross-check history (rand_xoshiro 0.8.2 + independent
+  Python impl), and golden-stream byte freeze all carried over. Arithmetic
+  frozen BY OBLIGATION — any stream change is a format break.
+- Flag retirement day: T-004's tests let `--no-tests pass` die from
+  `check.sh` (CI proposal file updated in `private/ci-proposals/`); the
+  strict zero-tests-red default now stands forever.
+- Tooling lesson: rust-analyzer kept E0608 on `state[0]` over `[u64; 2]`
+  after a broken-module-tree episode — provably stale analysis (rustc
+  clean, tests green); marked false-positive with reason. Trust rustc as
+  ground truth; RA cascades follow lib.rs breakage.
+- Lesson banked (mine, from M0): crate inner attributes (`#![...]`) must
+  precede items — a `pub mod` inserted above them is a syntax error.
+
 ## 2026-12-20
 
 ### M0 merged; pronunciation tagline recovered and landed
