@@ -1,0 +1,81 @@
+name: rust
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_VET_VERSION: 0.10.5
+  # cargo-deny: pin an exact --version at landing (verify latest first).
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 — SHA-256 repos need checkout >= 6.0.3
+        with:
+          persist-credentials: false
+
+      # Versions PRINTED every run: the determinism spine records builder
+      # versions alongside golden replays. No -C target-cpu=native, no -Z
+      # flags, no fast-math — ever, on anything that feeds a replay.
+      - name: Toolchain (from rust-toolchain.toml)
+        run: |
+          rustup show active-toolchain
+          rustc -vV
+          cargo --version
+
+      - name: fmt
+        run: cargo fmt --all --check
+
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: cargo-vet
+        run: |
+          set -euo pipefail
+          test -f supply-chain/config.toml
+          cargo install cargo-vet --version "=${CARGO_VET_VERSION}" --locked
+          cargo vet check --locked
+
+      - name: cargo-deny
+        run: |
+          cargo install cargo-deny --locked  # add --version =<exact> at landing
+          cargo deny check
+
+  build-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # 5 cells per TESTING-CI §2 (OS x arch). macos-13 = Intel cell;
+        # confirm current runner labels at landing.
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-13]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: rustup show active-toolchain && rustc -vV && cargo --version
+
+      - name: Install cargo-nextest (unix)
+        if: runner.os != 'Windows'
+        run: curl -fLsS https://get.nexte.st/latest/${{ runner.os == 'macOS' && 'mac' || 'linux' }} | tar zxf - -C "$GITHUB_WORKSPACE/.cargo/bin"
+
+      - name: Install cargo-nextest (windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -Force -ItemType Directory -Path "$env:GITHUB_WORKSPACE\.cargo\bin" | Out-Null
+          curl.exe -LsSf https://get.nexte.st/latest/windows | tar zxf - -C "$env:GITHUB_WORKSPACE\.cargo\bin"
+
+      # --no-tests pass ONLY for the M0 empty spine — REMOVE the flag when
+      # M1/T-004 lands first tests, so zero-tests fails loudly forever after.
+      - name: test (nextest; zero retries is the default — keep it)
+        run: cargo nextest run --workspace --locked --no-tests pass
