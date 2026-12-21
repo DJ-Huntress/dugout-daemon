@@ -83,6 +83,16 @@ jobs:
           set -euo pipefail
           scripts/check-manifest.sh
 
+      # In-cell double-run (TESTING-CI §3): PERMANENT M1 exit criterion.
+      # Same cell, same seed, emitter run as two separate processes,
+      # byte-compared — catches process-level nondeterminism a single run
+      # cannot see. Mirrors scripts/double-run.sh; never skip, never
+      # degrade: this IS the M1 exit evidence in CI.
+      - name: in-cell double-run (M1 exit criterion)
+        run: |
+          set -euo pipefail
+          scripts/double-run.sh
+
   build-test:
     runs-on: ${{ matrix.os }}
     strategy:
