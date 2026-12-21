@@ -91,4 +91,8 @@ echo "== golden manifest (TESTING-CI §3: committed sha256 is law; humans bless)
 # two-step bless flow, and the manifest may never bless itself silently.
 scripts/check-manifest.sh
 
+echo "== in-cell double-run (TESTING-CI §3: permanent M1 exit criterion) =="
+# Same cell, same seed, TWO process runs of the emitter, byte-compared.
+scripts/double-run.sh
+
 echo "check.sh: all gates green"

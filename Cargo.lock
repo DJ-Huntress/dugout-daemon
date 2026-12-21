@@ -13,6 +13,9 @@ version = "0.1.0"
 [[package]]
 name = "harness"
 version = "0.1.0"
+dependencies = [
+ "sim",
+]
 
 [[package]]
 name = "libm"
