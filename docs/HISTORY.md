@@ -6,6 +6,40 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-22
 
+### Third design lineage (old_spec_3) audited and triaged
+- **What:** maintainer-supplied design-generation prompt from the old
+  work dirs (~7 KB; never specced; unrelated to the two mined lineages —
+  maintainer statement). Archived verbatim under `docs/prior-art/spec3/`
+  with a verdict-map README (second-attempt convention). Privacy-scanned
+  clean pre-import.
+- **Verdict:** ≈90% already provisioned by the trunk; several items were
+  already parked VERBATIM as the 2026-12-18 maintainer-idea entries
+  (ball parameters, count-shaped zone, mid-game weather drift, Retro
+  Radio night, condensed pacing). The doc's odd league constraint (equal
+  innings across conferences) already exists as an ADR-0025 validation.
+- **Rulings (maintainer, 2026-12-22):** physics "as accurate as
+  feasible" → hybrid + ladder REAFFIRMED (ADR-0003/0015 unchanged; T-029
+  stays the named door); web manager client → trunk sequence stands, axum
+  deferred to the 003 stack grill (IDEAS, home 003); `serde-sqlite-jsonb`
+  → encoding decision parked to T-025, no crate, benchmark rides along
+  (IDEAS); **two-way players → grill at rules-arc kickoff** (ROADMAP
+  corpus, Roster family) — the audit's one genuinely-new RULE idea; ML AI
+  → IDEAS §B with hard gates (inference-only, sole-door determinism,
+  weights in Tuning Hash, opt-in flag); stadium free-walk → IDEAS §B,
+  post-asset-pipeline trigger.
+- **Fold-ins:** awards candidate roster (IDEAS); T-165 tournament-tag
+  mapping decided at schema freeze (001); rival series = weight profile
+  (002); progression application timing, day-cursor hook (002);
+  ballpark facts editor named in the 006 group list; README hosting-guide
+  trio tied to T-166 (003 — the port-forwarding appendix itself already
+  existed; audit near-miss, hyphen); ghost mode extended to
+  stat-substitution (IDEAS).
+- **Rejected by existing decisions, no action:** `baseball-*` crate
+  naming (would pre-empt the M4 naming gate; workspace names shipped);
+  `docs/SPEC.md` single-doc shape (superseded by the suite). The doc's
+  tail instructions (v1/v2/v3 build order, generate-and-ask) are
+  generator-era meta, not product content.
+
 ### M1 exit review: PASS — milestone closed, M2 opens
 - **Both-sides evidence at `71364ba`.** Local: `check.sh` 10/10 gates
   (nextest 32/32; the 1 skip is the intentional capture-only libm-baseline

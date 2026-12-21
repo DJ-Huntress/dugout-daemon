@@ -293,7 +293,7 @@ rules profile, Tuning Hash, status), `tapes` (command log per game),
 
 ### P8 — Persistence & replay
 - [ ] T-025 rusqlite store: games/tapes/boxscores/immutable config snapshots; `rusqlite-conventions` skill drafted
-- [ ] T-165 Competition tag at birth: every stored game carries `competition: spring | regular | postseason | exhibition`; boxscores/leaderboards/ledgers filter by it from the first schema revision (002 S-A standings + manager ledger consume; formats/presets declare their kind — spring training and Time Machine games land correctly with zero later work)
+- [ ] T-165 Competition tag at birth: every stored game carries `competition: spring | regular | postseason | exhibition`; boxscores/leaderboards/ledgers filter by it from the first schema revision (002 S-A standings + manager ledger consume; formats/presets declare their kind — spring training and Time Machine games land correctly with zero later work; standalone tournament mode's tag mapping — own tag vs `exhibition` — is decided at this schema freeze, not after (old_spec_3 audit 2026-12-22))
 - [ ] T-026 Tape replay + mid-game resume via re-sim; Tuning Hash guard
 - [ ] T-027 Minimal box-score browsing (list/detail, plain UI)
 

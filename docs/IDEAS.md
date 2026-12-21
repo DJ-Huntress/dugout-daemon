@@ -411,6 +411,13 @@ ascending cost:
 - **Joints:** DB queries + a screen; zero mechanical effect.
 - **Why parked:** 002 deferred; pure ceremony, no joint risk.
 - **Promote when:** dynasty rollover exists — it's then a weekend feature.
+- **Candidate roster (old_spec_3 audit, 2026-12-22):** full per-conference
+  set — MVP, pitcher, reliever, DH (in DH conferences), rookie, hitter,
+  manager, player of week/month; Gold Glove + Silver Slugger by position;
+  all-conference team; tournament-stage MVPs; game three-stars. Every
+  award enable/disable per League Config, winner mode manual | automatic.
+  Ceremony data, zero mechanical effect — the entry stays one weekend
+  feature once rollover exists.
 
 ### Service time, arbitration, option years (real roster legality)
 - **Route:** promote into 002 S-C.
@@ -592,13 +599,37 @@ ascending cost:
 - **Why parked:** most expensive, least visible v1 spend; freeze is the discipline.
 - **Promote when:** broadcast skin is done and close-up replay cams make the absence itch. (If lift is ever likely, ask artists to keep face bones in the skeleton from day one — one line in the Asset Contract.)
 
+### HTTP server framework for 003 — `axum` candidate (old_spec_3 audit, 2026-12-22)
+- **Home:** spec 003's stack grill (network arc, M6). Protocol is decided
+  (WS + serde JSON, server = sim host); the HTTP/serving framework is not.
+- **Joints:** app/serve layer only — outside the sim tree, quarantine
+  untouched. `axum` arrives as a candidate from the audit (maintainer
+  ruling 2026-12-22: deferred, not rejected); ledger row + ADR-0020
+  ritual at adoption like everything else.
+- **Why parked:** framework choice is swappable plumbing; pre-deciding it
+  buys nothing before sockets get designed.
+- **Promote when:** 003 stack grill.
+
+### DB payload encoding: JSONB-class vs JSON text/BLOB (old_spec_3 audit, 2026-12-22)
+- **Home:** 001 P8 persist internals; decided with the T-025 schema.
+- **Joints:** persist-internal only — the schema shapes are the protocol
+  surface (T-165, 002), never the encoding. The audit's candidate is the
+  `serde-sqlite-jsonb` crate plus a benchmark vs `serde_json`; trunk
+  default stays serde_json (no new crate) until a benchmark says otherwise.
+- **Why parked:** ADR-0020 wall (crate unaudited, provenance unknown) and
+  rusqlite itself is still audit-unbilled at P8; benchmarking an encoding
+  with no schema is guessing.
+- **Promote when:** T-025 schema design — the benchmark task rides along.
+
 ## B. New-spec candidates — no home exists yet
 
 ### Ghost mode: counterfactual forks (old B10.6/OQ-5) — mined gem
 - **Route:** small new spec (or 001 debug-arc append) on 001's tape substrate.
 - **Content:** fork the tape at any checkpoint, substitute a decision (a
-  manager Command, an instruction, one different call), simulate the
-  alternative timeline, and overlay it: real runners vs ghost runners, 'what
+  manager Command, an instruction, one different call) — or a stat line
+  (old_spec_3 audit 2026-12-22: stat-substitution rides the same
+  machinery; mutated-run discipline already quarantines non-canonical
+  output) — simulate the alternative timeline, and overlay it: real runners vs ghost runners, 'what
   if he ran on that single' — the manager-analysis feature the old spec never
   got to build.
 - **Joints:** almost FREE on our architecture — half-inning checkpoints +
@@ -716,6 +747,43 @@ ascending cost:
   starting point).
 - **Promote when:** scouting-UI (002 T-037) or broadcast-desk (005) spec
   work starts — same grill can settle letter-set grammar.
+
+### Two-way players (Ohtani mode) (old_spec_3 audit, 2026-12-22)
+- **Route:** grill at rules-arc kickoff — queued into ROADMAP's rules-arc
+  corpus, Roster family (maintainer ruling 2026-12-22). The one genuinely
+  new RULE idea the audit surfaced; litmus = protocol surface + late is
+  expensive, so it does not get to stay parked.
+- **Joints:** lineup payload + roster legality + tape day-one fields — the
+  T-153 lesson verbatim (tape-touching shapes enter at MVP, degenerate if
+  needed). Rules Profile knob candidate `two_way: forbidden | allowed`.
+- **Why parked:** nothing happens before kickoff; the grill decides
+  MVP-degenerate vs first-class. What's NOT allowed is the tape
+  discovering this later.
+- **Promote when:** rules-arc kickoff grill (M2).
+
+### ML-driven AI (batter/pitcher/manager) (old_spec_3 audit, 2026-12-22)
+- **Route:** new-spec candidate behind hard entry conditions (maintainer
+  ruling 2026-12-22): inference-only in the sim tree (training stays
+  out-of-tree/offline); inference ops pass sole-door discipline —
+  bit-identical across all five CI cells (ADR-0002); model weights are
+  versioned content inside the Tuning Hash; an opt-in league flag means
+  canonical tapes never depend on a model file.
+- **Joints:** Tuning Hash input; content-grammar (ADR-0019) sibling for
+  the weight format; replaces the policy-weight slot (T-018) inside
+  ADR-0004's two-tier seam — never the seam itself.
+- **Why parked:** determinism liability with no design need; policy-weight
+  AI is unproven and the doc itself asked with a question mark.
+- **Promote when:** T-018 demonstrably plateaus AND someone writes the
+  inference-engine spec.
+
+### Stadium free-walk mode (old_spec_3 audit, 2026-12-22)
+- **Route:** new-spec candidate; joints are presentation plus parks
+  growing explorable geometry/collision content — a real Asset Contract
+  liability (ADR-0016 parks are deliberately minimal, mannequin-first).
+- **Why parked:** heaviest asset dependency in this lot; possibly a
+  different game wearing our renderer, and that hasn't been decided.
+- **Promote when:** commissioned parks are a real art pipeline (M7+) AND
+  someone still wants it.
 
 ## C. Deliberately never (unless the trunk re-decides)
 
