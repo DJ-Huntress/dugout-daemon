@@ -6,6 +6,31 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### Replay encoder ported (M1 reuse queue item 1): byte wall up, zero blesses
+- Reviewed-and-ported the second-attempt `replay.rs` plus its independent-
+  oracle contract tests, bless harness, and 4-fixture golden corpus into
+  `sim::replay` (spec 001 P1 spine: replay encoding lands BEFORE any
+  decision module).
+- **Prior-art layout and `FORMAT_MAGIC` (`BSIMRPY1`) kept byte-identical**
+  (ruling in the PR, for review): the magic IS the format version, and
+  byte-identity with the reviewed ancestor makes the port itself a test —
+  the ancestor corpus replays bit-for-bit through the new encoder, so
+  bytes re-blessed on entry are ZERO. A neutral magic rename can land
+  later via the documented magic-bump door; port-check > branding now.
+- Deliberate deviations from the ancestor: doc re-anchoring to spec 001
+  §3 / ADR-0005 / TESTING-CI §3 (old-repo "B.9"/design-doc refs dropped);
+  capacity arithmetic made saturation-only so the pure-promise encoder
+  can't turn an absurd fixture into a debug-only overflow panic
+  (correctness never depends on the hint); clippy-pedantic-clean casts
+  with justified allow.
+- **T-004 checkpoint hash per half-inning: deferral reaffirmed.** A
+  checkpoint hashes *game state*, which does not exist until the P2 rule
+  engine; the seed+encoder spine had to exist first, and now it does.
+  Lands with the state machine; replays assert checkpoints then.
+- This byte wall is encoder-scoped. The §3 manifest verifier over
+  checkpoint/event-stream/boxscore digests stays the next queue item
+  (corpus harness), then in-cell double-run, then T-006.
+
 ### libm bump-value analysis (0.2.6 → 0.2.16): no benefit; pin kept
 - Maintainer question: does upgrading libm buy us ANYTHING? Survey,
   source-verified from both cached tarballs:

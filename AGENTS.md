@@ -68,9 +68,11 @@ Agents write the code; the maintainer reviews.
   5-cell spine on `main`, branch protection = all nine contexts required.
 - **Now working: M1 determinism substrate** (spec 001 P1: T-004 PRNG ✓;
   T-005 float discipline ✓ (libm `=0.2.6` network-audited pin; sole-door
-  `sim::math`; clippy + grep-net gates; quarantine CI live); remaining:
-  replay encoding BEFORE any decision module, golden bless harness,
-  T-006 Tuning Hash. Exit: byte-identical double-run in CI. Reuse queue
+  `sim::math`; clippy + grep-net gates; quarantine CI live); replay
+  encoding ✓ (encoder ported zero-bless from prior art; checkpoint-hash-
+  per-half-inning deferred to P2, HISTORY 2026-12-21); remaining: golden
+  bless harness (manifest verifier), T-006 Tuning Hash. Exit: byte-identical
+  double-run in CI. Reuse queue
   (HISTORY 2026-12-19) being ported review-first.
 - **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
   private) already built a vendored xoroshiro128++/splitmix64 RNG and a
