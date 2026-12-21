@@ -63,23 +63,19 @@ Agents write the code; the maintainer reviews.
   guard working. Stop and report it; do not route around it with another
   tool, account, or transport.
 
-## Active state (2026-12-20)
+## Active state (2026-12-22)
 - **M0 COMPLETE** (2026-12-20): workspace spine merged (`4e357b2`), green
   5-cell spine on `main`, branch protection = all nine contexts required.
-- **Now working: M1 determinism substrate** (spec 001 P1: T-004 PRNG ✓;
-  T-005 float discipline ✓ (libm `=0.2.6` network-audited pin; sole-door
-  `sim::math`; clippy + grep-net gates; quarantine CI live); replay
-  encoding ✓ (encoder ported zero-bless from prior art; checkpoint-hash-
-  per-half-inning deferred to P2, HISTORY 2026-12-21); golden manifest
-  verifier ✓ (script-first, schema v1, negative-tested ×9; CI step
-  LANDED via #17); in-cell double-run gate ✓ (`harness dump-replay` +
-  scripts/double-run.sh; CI step LANDED via #18 — M1 exit criterion is
-  CI-enforced); T-006 Tuning Hash builder ✓ (`sim::hash` vendored
-  SHA-256 sole door + `content::tuning` witness; grill rulings HISTORY
-  2026-12-21). Remaining: M1 exit review.
-  Exit: byte-identical
-  double-run in CI. Reuse queue
-  (HISTORY 2026-12-19) being ported review-first.
+- **M1 COMPLETE** (2026-12-22 exit review, PASS): spec 001 P1 closed —
+  T-004 ✓ (checkpoint-hash deferral to P2 reaffirmed), T-005 ✓, replay
+  encoder ✓ zero-bless, manifest verifier ✓, double-run ✓ permanent CI
+  gate, T-006 ✓ (witness `c35ce1a6…638f6e16`). Exit criterion verified on
+  `71364ba`: 10/10 local gates + 9/9 CI contexts + 32/32 tests, both sides.
+- **Now working: M2 first playable (headless-complete)** — queue starts at
+  T-164 library-seed slice + T-007 state machine; the checkpoint hash lands
+  with the state machine (T-004 deferral closes there). Carry-in: manifest
+  negative-battery self-test, P2 queue item (M1 exit review F1, maintainer
+  ruling 2026-12-22); reuse queue (HISTORY 2026-12-19) ports review-first.
 - **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
   private) already built a vendored xoroshiro128++/splitmix64 RNG and a
   golden-replay bless harness (T-004-adjacent). Port reviewed, don't

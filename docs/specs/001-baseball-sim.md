@@ -250,14 +250,14 @@ rules profile, Tuning Hash, status), `tapes` (command log per game),
 ## 13. Worklist (stable IDs; keep here until churn, then split to tasks file)
 
 ### P0 — Bootstrap
-- [ ] T-001 Add LICENSE (MIT, decided 2026-12-17) + README stub — LICENSE landed early with the 2026-12-19 baseline import; README stub ships with M0 (TESTING-CI §9 step 1)
-- [ ] T-002 Cargo workspace + crates above; rust-toolchain pin; fmt/clippy/nextest in CI
+- [x] T-001 Add LICENSE (MIT, decided 2026-12-17) + README stub — LICENSE landed early with the 2026-12-19 baseline import; README stub ships with M0 (TESTING-CI §9 step 1). Closed at M0; ticked at M1 exit review 2026-12-22
+- [x] T-002 Cargo workspace + crates above; rust-toolchain pin; fmt/clippy/nextest in CI — closed at M0 (spine `4e357b2`); ticked at M1 exit review 2026-12-22
 - [x] T-003 Commit this spec, GLOSSARY.md, ADRs as the repo's decision baseline — DONE 2026-12-19: baseline import commit in the dugout-daemon repo (single public repo, era shift — HISTORY 2026-12-19)
 
 ### P1 — Determinism substrate
-- [ ] T-004 Vendored PRNG + seeding API; checkpoint hash per half-inning
-- [ ] T-005 Float discipline: `libm` math module; CI grep/clippy gate for std float methods
-- [ ] T-006 Tuning Hash builder (profile + tables + model version)
+- [x] T-004 Vendored PRNG + seeding API; checkpoint hash per half-inning — DONE M1 (`sim::rng`, pinned B-V vectors); checkpoint hash **deferred to P2**, lands with T-007 state machine (HISTORY 2026-12-21, reaffirmed at exit review 2026-12-22)
+- [x] T-005 Float discipline: `libm` math module; CI grep/clippy gate for std float methods — DONE M1 (sole door `sim::math`; clippy `disallowed-*` primary + grep net; libm `=0.2.6` network-audited pin)
+- [x] T-006 Tuning Hash builder (profile + tables + model version) — DONE 2026-12-21 (#19: `sim::hash` vendored SHA-256 + `content::tuning`; witness `c35ce1a6…638f6e16`)
 
 ### P2 — Rule engine (headless, library-seed rosters)
 - [ ] T-164 Library-seed slice (minimal 006 subset pulled forward, ROADMAP M2): content-library storage + league loader + example-league format + load-time validation. No hardcoded-roster shortcut (ADR-0017 from the first game); full Library UI/editor/packs stay in 006.
