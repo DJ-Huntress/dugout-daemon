@@ -9,4 +9,5 @@
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
 pub mod math;
+pub mod replay;
 pub mod rng;
