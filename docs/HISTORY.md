@@ -6,6 +6,36 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### Golden manifest verifier (M1 queue 2): script-first, fail-closed, negative-tested ×9
+- **Maintainer rulings:** script-first home (no `sha2` dep / vet ritual for
+  a checksum; the harness bin gets manifest logic when semantic digests
+  need the engine) + **kind-keyed extensible schema** (target set = §3's
+  checkpoint/event-stream/boxscore; `replay` is the only kind that exists
+  today). Landed: `crates/sim/tests/golden/MANIFEST.sha256` (schema v1),
+  `scripts/check-manifest.sh` (gate 9 of check.sh), `scripts/bless-manifest.sh`.
+- **Fail-closed doctrine baked in:** unknown kind, unknown/newer schema,
+  missing schema header, malformed digest, duplicate records, listed-file
+  missing, unlisted golden on disk (wall gap), no manifest at all — all
+  refuse. A manifest carrying a kind this verifier can't hash-check must
+  never pass it unchecked.
+- **Bless flow** (TESTING-CI §3, CI never blesses): two-step + loud —
+  `SIM_BLESS_GOLDEN=1 cargo test …` regenerates bytes; `bless-manifest.sh`
+  re-hashes printing unchanged/+new/CHANGED/-dropped. Bless commit carries
+  a justification line. First population is **zero-bless again**: manifest
+  digests equal the ancestor corpus hashes, goldens untouched.
+- **Negative tests ×9 green BEFORE the gate shipped** (gates-untested-are-
+  no-gates): tamper, delete, sneak-in, unknown kind, no header, schema=2,
+  bad hex, duplicate, manifest-absent. Battery caught a real bless-script
+  bug (per-entry verdicts swallowed into the records pipeline — silent
+  bless violated the loud rule); fixed, re-verified.
+- **CI enforcement is PROPOSED, not yet live** (workflow YAML is
+  human-delivered): `private/ci-proposals/golden-manifest-step.md` carries
+  the exact `gates`-job step + branch-protection note. The gate is fully
+  live in `scripts/check.sh` meanwhile — maintainer lands the step per the
+  T-005 precedent (maintainer commit into the PR branch).
+- M1 queue after this: **in-cell double-run exit gate** (permanent, §3),
+  then T-006 Tuning Hash builder.
+
 ### Replay encoder ported (M1 reuse queue item 1): byte wall up, zero blesses
 - Reviewed-and-ported the second-attempt `replay.rs` plus its independent-
   oracle contract tests, bless harness, and 4-fixture golden corpus into
