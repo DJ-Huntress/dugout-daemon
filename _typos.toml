@@ -17,3 +17,9 @@ LOD = "LOD"
 # WHOLE identifier, so the key is UPnP itself, verified post-restart 2026-12-20.
 # Archive file is verbatim — allowlist, never edit.
 UPnP = "UPnP"
+# docs/HISTORY.md + AGENTS.md: git object id `71364ba` (M1 closure merge,
+# SHA-256-format short id, verbatim from the merge) — the case-splitter reads
+# "ba" inside the identifier and suggests "by"/"be". Exact-identifier
+# exception ONLY: the standalone word "ba" stays flagged everywhere else
+# (maintainer ruling 2026-12-22 — never a word-list entry; repo policy holds).
+71364ba = "71364ba"
