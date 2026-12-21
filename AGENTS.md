@@ -72,9 +72,10 @@ Agents write the code; the maintainer reviews.
   encoding ✓ (encoder ported zero-bless from prior art; checkpoint-hash-
   per-half-inning deferred to P2, HISTORY 2026-12-21); golden manifest
   verifier ✓ (script-first, schema v1, negative-tested ×9; CI step
-  pending maintainer landing per ci-proposals); remaining: in-cell
-  double-run exit gate,
-  T-006 Tuning Hash. Exit: byte-identical
+  LANDED via #17); in-cell double-run gate ✓ local (`harness
+  dump-replay` + scripts/double-run.sh; CI step pending maintainer
+  per ci-proposals); remaining: T-006 Tuning Hash.
+  Exit: byte-identical
   double-run in CI. Reuse queue
   (HISTORY 2026-12-19) being ported review-first.
 - **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept

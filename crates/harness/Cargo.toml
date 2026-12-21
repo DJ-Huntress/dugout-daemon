@@ -4,9 +4,14 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Headless batch calibration + golden/replay tooling (bin). Manifest verifier and bless discipline land with M1 goldens."
+description = "Headless batch calibration + golden/replay tooling (bin). In-cell double-run emitter (M1); Tuning Hash builder next."
 
 [dependencies]
+# Internal crate — the determinism-quarantine allowlist gates sim/content's
+# outward deps; a tool binary depending on sim is the point, not a leak.
+# Explicit version (not wildcard) per deny.toml bans policy; keep in step
+# with [workspace.package].version.
+sim = { path = "../sim", version = "0.1.0" }
 
 [lints]
 workspace = true
