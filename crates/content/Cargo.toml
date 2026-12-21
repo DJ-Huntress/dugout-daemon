@@ -7,6 +7,10 @@ license.workspace = true
 description = "Rosters, generator, rules profiles, calibration presets — content as data (ADR-0006/0017)."
 
 [dependencies]
+# Tuning Hash builder (T-006): content owns the input contract (ADR-0006),
+# digests through the sim sole door. Explicit version (not wildcard) per
+# deny.toml bans policy; keep in step with [workspace.package].version.
+sim = { path = "../sim", version = "0.1.0" }
 
 [lints]
 workspace = true

@@ -8,6 +8,13 @@
 // so app/persist stay off it (ADR-0002 scope = sim tree).
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
+pub mod hash;
 pub mod math;
 pub mod replay;
 pub mod rng;
+
+/// The sim crate's semver as a constant — an explicit input to the Tuning
+/// Hash (spec 001 §3: "sim semver"), exposed from `sim` itself so the
+/// version witness is unambiguously *the engine's* version, not whatever
+/// crate happens to build the preimage.
+pub const SEMVER: &str = env!("CARGO_PKG_VERSION");

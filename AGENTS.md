@@ -72,9 +72,11 @@ Agents write the code; the maintainer reviews.
   encoding ✓ (encoder ported zero-bless from prior art; checkpoint-hash-
   per-half-inning deferred to P2, HISTORY 2026-12-21); golden manifest
   verifier ✓ (script-first, schema v1, negative-tested ×9; CI step
-  LANDED via #17); in-cell double-run gate ✓ local (`harness
-  dump-replay` + scripts/double-run.sh; CI step pending maintainer
-  per ci-proposals); remaining: T-006 Tuning Hash.
+  LANDED via #17); in-cell double-run gate ✓ (`harness dump-replay` +
+  scripts/double-run.sh; CI step LANDED via #18 — M1 exit criterion is
+  CI-enforced); T-006 Tuning Hash builder ✓ (`sim::hash` vendored
+  SHA-256 sole door + `content::tuning` witness; grill rulings HISTORY
+  2026-12-21). Remaining: M1 exit review.
   Exit: byte-identical
   double-run in CI. Reuse queue
   (HISTORY 2026-12-19) being ported review-first.
