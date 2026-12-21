@@ -6,6 +6,29 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### In-cell double-run gate (M1 queue 3): two processes or it didn't happen
+- **Maintainer ruling: option A** — give `harness` a real subcommand and
+  byte-compare TWO process executions, over re-running the golden suite
+  twice (indirect). §3's permanent M1 exit criterion now has a direct
+  instrument: `harness dump-replay` emits canonical replay bytes for a
+  fixed, HARNESS-OWNED fixture set (authority split documented: the byte
+  wall is sim's golden corpus + manifest; the double-run set is the
+  tool's own contract, drift between the sets is by design).
+- `scripts/double-run.sh` = gate 10 of check.sh + ci-proposals step for
+  the gates job (PROPOSED; maintainer lands per #17 precedent — until
+  landed the gate is local + negative-tested, CI can't show it).
+- **Negative-tested at both levels**: time-varying byte injected into the
+  emitter → gate exits 1 on digest divergence; removed → exits 0. Usage
+  errors exit 2; stdout is a pure byte channel (Write, never the print
+  macros — print_stdout ban enforced by design, not coincidence).
+- Deny's wildcard-ban caught the new `harness→sim` path edge (no version)
+  — fixed with an explicit version pin, deny.toml untouched (gated file,
+  compliant fix beats config relaxation). Root Cargo.toml untouched too
+  (the `^Cargo.toml$` guardrail anchor is path-start, so crate manifests
+  are ordinary files — verified against #17's CI evidence).
+- M1 remaining: **T-006 Tuning Hash builder** (queue 4), then the M1 exit
+  review (double-run green in CI = the last line of the milestone).
+
 ### Golden manifest verifier (M1 queue 2): script-first, fail-closed, negative-tested ×9
 - **Maintainer rulings:** script-first home (no `sha2` dep / vet ritual for
   a checksum; the harness bin gets manifest logic when semantic digests
