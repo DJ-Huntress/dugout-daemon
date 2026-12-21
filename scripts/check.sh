@@ -86,4 +86,9 @@ if grep -rn 'libm::' crates/sim crates/content crates/harness | grep -v 'crates/
 fi
 echo "float-gate grep net: ok"
 
+echo "== golden manifest (TESTING-CI §3: committed sha256 is law; humans bless) =="
+# The byte wall above the byte wall: goldens may only change through the
+# two-step bless flow, and the manifest may never bless itself silently.
+scripts/check-manifest.sh
+
 echo "check.sh: all gates green"
