@@ -6,6 +6,39 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### Tuning Hash builder (M1 queue 4 / T-006): the replay-gating witness lands
+- **Maintainer grill rulings (two rounds, same date):** ① kind-keyed,
+  schema-versioned input set mirroring the manifest doctrine — absent
+  kinds hash as *name + named-empty marker*, unregistered kinds
+  unrepresentable (fail CLOSED by construction); ② `ATTRIBUTE_MODEL_VERSION`
+  = reserved 0 until the P3 model (bump duty test-pinned); ③ `TUNING_MAGIC`
+  (`BSIMTUN1`) rides the head of the PREIMAGE — recipe identity, so a
+  layout bump reads as a format mismatch, never an opaque hash disagree;
+  the digest stays the witness; ④ replay encoding doctrine verbatim
+  (documented byte table, LE ints, length-prefixed blobs, order-sensitive,
+  independent-oracle contract tests); ⑤ vendored SHA-256; ⑥ split home
+  `sim::hash` (sole door) + `content::tuning` (input contract, ADR-0006);
+  first `content→sim` edge, version-pinned; ⑦ full 32-byte witness,
+  64 lowercase hex — one digest family with the manifests (truncation to
+  u64 rejected: a 2³² birthday budget on a refusal gate is no gate).
+- **Vendoring under hesitancy (maintainer condition: “a reference
+  implementation I can verify against”):** `sim::hash` is transcribed from
+  FIPS 180-4 §4/§5/§6.2 (the standard IS the reference); every pinned
+  digest is re-derivable with one `sha256sum` pipe — the tool the manifest
+  gate already trusts. No new dependency: vet/deny untouched by design.
+- **The byte wall earned its keep immediately:** the first hand-written
+  schedule carried an extra bare-x term in σ1 (the spec has none) — every
+  NIST and dual-oracle (coreutils + hashlib) vector failed loudly; fixed
+  against the standard. KAT corpus: 4 FIPS examples + 19-length
+  padding-boundary sweep, both oracles agreeing pre-pin; a hand-derived
+  preimage test and a negative suite ride in
+  `content/tests/tuning_contract.rs`.
+- v1 baseline witness (sim 0.1.0, model 0, profile/tables named-empty):
+  `c35ce1a6…638f6e16` — external-oracle-pinned; an engine-version bump
+  re-keys it through review ON PURPOSE (SIM_SEMVER is a §3 input).
+- Gates: all ten local green (12 new tests; 32 total). No workflow touched.
+- M1 remaining: **exit review** (double-run CI gate + items 1–4 all landed).
+
 ### In-cell double-run gate (M1 queue 3): two processes or it didn't happen
 - **Maintainer ruling: option A** — give `harness` a real subcommand and
   byte-compare TWO process executions, over re-running the golden suite
