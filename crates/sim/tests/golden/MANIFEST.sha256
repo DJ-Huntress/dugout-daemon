@@ -1,0 +1,12 @@
+# dugout golden manifest — TESTING-CI §3 byte wall: sha256 is law.
+# CI verifies: scripts/check-manifest.sh (mirror in the gates job).
+# Humans bless, two-step and loud (CI never sets either trigger):
+#   1) SIM_BLESS_GOLDEN=1 cargo test -p sim --test replay_golden -- --nocapture
+#   2) scripts/bless-manifest.sh
+# A bless commit carries a justification line; the diff is the review.
+#schema=1
+#record: <kind> <name> <sha256>   kinds(v1): replay -> <name>.replay
+replay empty_streams b0e675d437cc1b74c7d2b8e4b906c8cad491ef9b138f4759fc3461d924fee02c
+replay inning_tree 4a08459a963cc545397e1c7fa372c607b3c417a6d87edbabbbd79c4d7c1c08b9
+replay max_seed_mixed d63f30bb0a4bb3056c8cdf3b283b4c5157b383eed9777315c5589b3155b37b69
+replay zero_seed_u64 8fd9925dfbb3c1b0e6b986b8164746735faf6dbdb70d43bde4fa33554fa6a403
