@@ -24,7 +24,9 @@ parallel system.
 ## 2. Phase S-A — League Shell (observer season mode)
 
 - **League Config is data** (ADR-0006 precedent): club set, groups/divisions,
-  schedule spec (series lengths, home/away balance, inter-group weights),
+  schedule spec (series lengths, home/away balance, inter-group weights —
+  named rival series are just weight profiles, data-only; old_spec_3
+  2026-12-22),
   roster sizes via Rules Profile fields (ADR-0024 — profile carries
   active/gameday sizes; IL slots stay Config), postseason format, deadline date
   flag, All-Star flag, farm level definitions (§S-E). Presets: **MLB mirror**
@@ -120,7 +122,10 @@ parallel system.
   front-office engine (T-048) under a draft value table.
 - **Prospects:** develop on **abstracted per-Farm-Level tracks** (dev rate,
   class quality). This is the base; S-E may replace a level's abstract dev
-  with simmed play (ADR-0010).
+  with simmed play (ADR-0010). Application timing: automatic on day-advance
+  (default) **or manually triggered at any point in the season** — the day
+  cursor is the hook; dynasty-manual is a preference, not a subsystem
+  (old_spec_3 ask, 2026-12-22).
 - **Dynasty:** seasons chain — contracts run out, attributes age/develop
   year over year, age-based retirements, new Draft Classes, career records
   accumulate; Hall of Fame at retirement milestones. Morale/personality:

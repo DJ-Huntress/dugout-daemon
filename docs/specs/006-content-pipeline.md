@@ -49,12 +49,16 @@ named later phase that the data model must already support.
 
 ## 3. The editor (006's main product surface; ADR-0018)
 
-Full CRUD, all four authorable groups:
+Full CRUD, all authorable groups:
 
 - **Roster grid:** table-style team/roster/attribute editing (spreadsheet-
   adjacent UX in-game; also proves the future export format).
 - **Leagues & rules:** schedule/league wizard as an editor surface;
   rules-profile designer over ADR-0006's toggles ("invent your own ruleset").
+- **Ballpark:** park-facts editor — walls incl. foul-ground position and
+  height, elevation, surface zones, roof, ground-rule lines, default
+  weather/wind (park factors per IDEAS 'bespoke parks'); geometry and
+  textures stay the 005 art lane (old_spec_3 editor ask, 2026-12-22).
 - **Text & names:** play-by-play/broadcast label template editor with live
   preview (templates bind schema keys — early gift to future i18n);
   name-generator list editor; denylist shown read-only.

@@ -105,7 +105,9 @@ Host-and-play: the game serves WebSocket on localhost. Exposure is
 - **Tailscale note:** great for persistent friend-group rooms (clients
   install Tailscale, game serves its port); embeddable `tsnet` is Go-only —
   Rust integration is deliberately not on the roadmap.
-- Port-forwarding appendix for the brave.
+- Port-forwarding appendix for the brave (dynamic-DNS + no-TLS caveats).
+  The guide trio (Cloudflare Tunnel / Tailscale / port-forward) ships in
+  the README with the T-166 doc bundle — old_spec_3 ask, 2026-12-22.
 - No tunnel binaries shelled out from game code; a join link is just a URL.
 
 ## 8. Persistence & determinism
