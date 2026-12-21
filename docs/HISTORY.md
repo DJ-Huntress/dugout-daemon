@@ -6,6 +6,27 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-21
 
+### Vendored-vs-crate question: CLOSED by maintainer, criterion named
+- Live experiments measured both swap candidates (uncommitted, then
+  discarded): rand_xoshiro 0.8.2 = single 5,001-line audit (rand_core
+  0.10.1 free via a complete ISRG+Mozilla delta chain); sha2-0.10 tree
+  ≈ 9.5k residual lines after trust ops + network imports.
+- **Ruling: question closed, current approach stands.** The vet bar was
+  never the constraint on crate adoption — libm proves we pay the wall
+  when a crate is the better tool; the vendored list is two files and
+  has never caused an issue. Maintainer independently reviewed
+  `hash.rs` AND `rng.rs` (personally + with other LLMs): fully correct
+  on all fronts.
+- **The named criterion for any future vendoring (maintainer):** a
+  public algorithm/standard reference implementation MUST exist to
+  check against — FIPS 180-4 (hash), Blackman–Vigna reference C (rng).
+  That layer is the point of reassurance; SHA-256 was chosen for it.
+- Explicitly NOT doing: no dependency-first ADR, no swap queue, no
+  doc amendments from that thread. The swap pricing survives only as
+  reference data for the P8 audit season (plus the January 2027
+  re-check of the crates.io decision-model scanner landscape), not as
+  a pending decision.
+
 ### Tuning Hash builder (M1 queue 4 / T-006): the replay-gating witness lands
 - **Maintainer grill rulings (two rounds, same date):** ① kind-keyed,
   schema-versioned input set mirroring the manifest doctrine — absent
