@@ -74,6 +74,15 @@ jobs:
             echo "FAIL: libm outside the sole door crates/sim/src/math.rs (ADR-0002)"; exit 1
           fi
 
+      # Golden manifest (TESTING-CI §3): committed sha256 is law; CI
+      # verifies, humans bless (two-step flow; CI never blesses). Mirrors
+      # scripts/check-manifest.sh. coreutils sha256sum: present on
+      # ubuntu runners by definition.
+      - name: golden manifest (TESTING-CI §3 byte wall)
+        run: |
+          set -euo pipefail
+          scripts/check-manifest.sh
+
   build-test:
     runs-on: ${{ matrix.os }}
     strategy:
