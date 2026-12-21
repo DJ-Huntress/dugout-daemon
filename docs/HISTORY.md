@@ -4,6 +4,39 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-22
+
+### M1 exit review: PASS — milestone closed, M2 opens
+- **Both-sides evidence at `71364ba`.** Local: `check.sh` 10/10 gates
+  (nextest 32/32; the 1 skip is the intentional capture-only libm-baseline
+  test in `math.rs`, documented at its site). CI: 8 success +
+  `sensitive-paths` skipped — verified PR-only job, so skipped-on-push is
+  the correct green. Double-run: 1168 bytes, two separate process runs,
+  byte-identical (`5a82ee17…292c6361`).
+- **P1 walked to closure.** T-004 ✓ with checkpoint-hash deferral to P2
+  reaffirmed (lands with the T-007 state machine); T-005 ✓; replay
+  encoder ✓ — no decision module exists yet, so golden-gate-before-
+  decisions held structurally, not just procedurally; manifest verifier ✓;
+  double-run ✓ permanent; T-006 ✓ (pinned witness matches
+  `c35ce1a6…638f6e16` verbatim in `tuning_contract.rs`).
+- **Gate inventory, bidirectional:** ten local gates ↔ `gates` job + five
+  build-test cells ↔ TESTING-CI §2–§5; the guardrails trio maps to AGENTS
+  ground rules. Only `sensitive-paths` lacks a local mirror, by design
+  (PR-label state is server-side — the skip IS the mechanism).
+- **Finding F1 (maintainer ruling: P2 queue item, 2026-12-22):** the
+  manifest verifier's ×9 negative battery survives only as this prose —
+  no in-repo artifact re-runs it (the fail-closed logic itself ships and
+  gates every run). Queue a `check-manifest` self-test early in M2 so the
+  gate's own regression protection is mechanical, honoring
+  gates-untested-are-no-gates.
+- **Finding F2 (cosmetic):** spec 001 worklist checkboxes were never
+  ticked — including M0-era T-001/T-002. Corrected in this change with
+  dated notes; precedent for the flow: ticks carry closure context, never
+  bare x's.
+- **Wording:** AGENTS active state M1 COMPLETE → M2 opens. ROADMAP table
+  convention deliberately unchanged (no status column; status lives in
+  AGENTS — M0 precedent held).
+
 ## 2026-12-21
 
 ### Vendored-vs-crate question: CLOSED by maintainer, criterion named
