@@ -71,11 +71,15 @@ Agents write the code; the maintainer reviews.
   encoder ✓ zero-bless, manifest verifier ✓, double-run ✓ permanent CI
   gate, T-006 ✓ (witness `c35ce1a6…638f6e16`). Exit criterion verified on
   `71364ba`: 10/10 local gates + 9/9 CI contexts + 32/32 tests, both sides.
-- **Now working: M2 first playable (headless-complete)** — queue starts at
-  T-164 library-seed slice + T-007 state machine; the checkpoint hash lands
-  with the state machine (T-004 deferral closes there). Carry-in: manifest
-  negative-battery self-test, P2 queue item (M1 exit review F1, maintainer
-  ruling 2026-12-22); reuse queue (HISTORY 2026-12-19) ports review-first.
+- **Now working: M2 first playable (headless-complete)** — build order
+  RULED 2026-12-22 (full phase table: HISTORY "M2 build order ruled"):
+  M2-0 F1 manifest self-test first → M2-1 T-164 (+T-153/T-156 ride) →
+  M2-2 T-007 + checkpoint hash (T-004 closes) → M2-3 T-008 (+T-140
+  rides)/009/010 → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  (T-165 tag at first schema). League format: JSON (006 §4 narrowed;
+  ADR with T-164 slice). Carry-in reuse queue (HISTORY 2026-12-19)
+  ports review-first; two-way players QUEUED in ROADMAP rules-arc
+  kickoff corpus.
 - **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
   private) already built a vendored xoroshiro128++/splitmix64 RNG and a
   golden-replay bless harness (T-004-adjacent). Port reviewed, don't

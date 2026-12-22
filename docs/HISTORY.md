@@ -6,6 +6,54 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-22
 
+### M2 build order ruled: seams ride early, JSON league format
+- **Maintainer ruling (2026-12-22)**, from an agent-proposed phase plan
+  (question-tool round; both recommendations adopted). Dependency-ordered;
+  each task lands as its own branch → PR → human merge:
+  - **M2-0** F1 `check-manifest` negative-battery self-test (M1 exit F1,
+    "rides early"); gates-untested-are-no-gates.
+  - **M2-1** T-164 library storage + league loader + example-league
+    format + load-time validation, with negative tests.
+    **Rides: T-156 Rules Profile schema v1 + T-153 two-tier roster
+    fields** (MVP = degenerate full-active).
+  - **M2-2** T-007 state machine + half-inning checkpoint hash (T-004
+    deferral closes here); conservation/legality property tests.
+  - **M2-3** T-008 pitch pipeline, placeholder uniform probabilities
+    (**rides: T-140** `(truth, call, call_kind)` on every adjudication
+    event, canonical mode default) → T-009 base-running/fielding →
+    T-010 extra innings + full headless game, AI-default both sides.
+    Golden replays + game-scale double-run become the wall here.
+  - **M2-4** P3 (T-011 attributes/curves; T-012 demo teams as league
+    content through the loader; T-013 generator + club pool) → P4
+    (T-014 harness, T-015 preset CI-green, T-016 first tuning).
+    Goldens re-bless when real curves replace placeholders — deliberate:
+    golden walls freeze behavior before tuning moves probabilities.
+  - **M2-5** P5: T-017 command protocol, T-018 Manager AI, T-161
+    personality substrate, T-019 instruction threading.
+  - **M2-6** headless P6/P7/P8: play-by-play text feed; T-023/T-024
+    seats + pause-to-manage hot-seat; T-025 rusqlite store with **T-165
+    competition tag at first schema**; T-026 tape round-trip + mid-game
+    resume; T-027 box-score queries. M2 exit lives here.
+- **Seam ruling rationale (T-140/T-153/T-156 ride early):** each carries
+  a day-one clause in the 001 worklist ("events carry both fields
+  always" / "game-day roster present in setup + tape from day one" /
+  "profile serialization frozen from first commit"). Retrofitting after
+  goldens bless would force tape re-blesses and frozen-format rework —
+  the exact cost the clauses exist to prevent. Rejected alternative:
+  lean core-loop-first.
+- **Format ruling: example-league serialization = JSON**, narrowing 006
+  §4's "JSON/TOML-class". Reason: serde-JSON round-trips the full data
+  model exactly; TOML's serde blind spots (enums, absent-vs-null options)
+  would force format workarounds before round-trip and hash discipline
+  can be trusted. A TOML human-authoring front-end stays open as a 006
+  import-time convenience; loader normalizes. The choice becomes a true
+  one-way door only when the T-164 format schema hardens — **ADR filed
+  with the T-164 slice, not before** (domain-modeling bar: not yet hard
+  to reverse).
+- New dependencies arriving in M2 (serde-class) run the full ADR-0020
+  ritual — vet anchor, deny, `docs/DEPENDENCIES.md` row — in the PR that
+  imports them.
+
 ### Prose cleanliness policy: surface typos, exclude by mechanism (never by breadth)
 - **Maintainer ruling:** files should read clean. Agents surface typos
   findings and dispose of each one — fix the misspelling, or fix the
