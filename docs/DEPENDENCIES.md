@@ -1,8 +1,10 @@
 # DEPENDENCIES.md — the dependency ledger
 
-Policy: ADR-0020. This file is the ledger: what is decided, what is tiered,
-what arrives when. A dependency not listed here does not exist; a dependency
-entering the workspace without a row here is a review violation.
+Policy: ADR-0029 (supersedes ADR-0020). This file is the ledger: what is
+decided, what is tiered, what arrives when. A dependency not listed here
+does not exist; a dependency entering the workspace without a row here is
+a review violation. Vet stanzas are the machine shadow of a row; the row
+carries the *why* (enforced by `scripts/check-provenance.sh`).
 
 ## Tier 1 — Determinism quarantine (sim-core; exact pins; manual review every bump)
 
@@ -22,7 +24,7 @@ That is structural (crate boundaries), not disciplined restraint.
 |---|---|---|---|
 | `bevy` | `0.20.1` (exact; MSRV 1.97.1) | T-001 | app/presentation crate ONLY |
 | `rusqlite` | bundled feature (ships SQLite) | T-001 | persist crate only |
-| `serde` + `serde_json` | semver | T-001 (tape DTOs), more later | persist, netcode (003) |
+| `serde` + `serde_json` | `=1.0.230` / `=1.0.157` (exact) | T-164 (M2-1) | persist crate ONLY (loader DTOs; never the sim tree — quarantine holds) — **acceptance 2026-12-22 (maintainer):** dtolnay-published tree (serde, serde_core, serde_derive, serde_json, proc-macro2, quote, syn, unicode-ident, itoa, ryu, zmij) + memchr (BurntSushi); risk position, not proof: publisher history + heaviest ecosystem exposure + exact pins (arrival = human event; bump = diff review); stanzas maintainer-recorded via `cargo vet trust`, window expiry = scheduled re-touch |
 | `tokio`-class async + WebSocket | vet'd at arrival | spec 003 phase start | netcode + Twitch EventSub (004) |
 | `rav1e` + `rust-av/matroska` | vet'd at arrival | clip-export promotion (post-T-097) | exporter module |
 | Opus bindings | vet'd at arrival | clip audio (stance v2 lane) | exporter module |
@@ -54,10 +56,18 @@ must never leak into sim source; review rule, not link rule).
   (hardlink copy). Vetting stays at the ritual; downloads stay cheap.
 - **`--locked` CI from the first commit**; toolchain pinned via
   `rust-toolchain.toml` (root).
-- **cargo vet, untrusted-by-default from T-001** (user decision 2026-12-17):
-  `supply-chain/` config committed; imported peer audits configured at T-001;
-  day-one exemptions list; review = deltas, not trees; quarterly exemption
-  review.
+- **`cargo vet` — provenance record, not assurance oracle (ADR-0029,
+  replaced the 2026-12-17 untrusted-by-default clause):** green = every
+  crate has a current recorded decision. Tier 1 = audit-grade evidence
+  only; Tier 2 = maintainer-recorded dated acceptance (`cargo vet trust`,
+  `supply-chain/**` is the gated record) + this ledger's rationale. An
+  arriving crate with no decision, or an expired window, keeps the gate
+  red until a human decides. No day-one exemption lists — acceptances
+  are individually dated now. Review = deltas at bump, not trees.
+- **Provenance completeness**: `scripts/check-provenance.sh` (in
+  `check.sh` + CI) — every `[[trusted]]` acceptance names a rationale
+  row here; no Tier-1 crate rides a `[[trusted]]` stanza. Negative-
+  batteried (F1 doctrine).
 - **Upgrade windows**: Tier 2 patch/minor upgrades land only in quiet weeks
   (no parallel gameplay work) so regressions attribute cleanly; Tier 1 bumps
   run the full Tuning-Hash ritual (ADR-0002).

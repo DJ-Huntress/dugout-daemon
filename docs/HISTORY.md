@@ -6,6 +6,69 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-22
 
+### cargo-vet doctrine: the record is the gate (ADR-0029 supersedes ADR-0020)
+- **Trigger:** T-164's serde import turned `cargo vet` red — 11 crates,
+  ~161k-line self-audit backlog. Maintainer investigation found the
+  imported-audit premise hollow at our scale: Mozilla/ISRG publisher-trust
+  entries for the serde authors had largely lapsed and their lists are
+  delta-chains without bases. Gating on imported assurance would have
+  pressured us into recording beliefs we don't hold.
+- **Doctrine (maintainer ruling, after recorded design debate):** the
+  hard gate stays; **green is redefined** — *a current, recorded
+  provenance decision exists* (audit or dated publisher-acceptance),
+  never "proven safe". Evidence tiers match the ledger's own tiers:
+  Tier 1 (sim-tree quarantine) audit-grade only — publisher trust may
+  not satisfy it (a wrong parse there diverges every tape silently);
+  Tier 2 (app trees) maintainer-recorded dated acceptance = a risk
+  position ("far more likely than not to be fine, given our threat
+  surface and resources") backed by named controls: exact pins (arrival = human
+  event), bump-time diffs, expiry windows (forced re-touch), and the
+  trust graph as incident blast-radius map. Recording stays human-only
+  (`supply-chain/**` gated); agents propose rationale + command, never
+  record. Stop rule reworded in AGENTS.
+- **Mechanics:** `scripts/check-provenance.sh` (rationale-coverage +
+  Tier-1-audit-only, both negative-form where positive-form wasn't
+  verifiable) + `scripts/selftest-provenance.sh` (8-case battery incl.
+  mutation proof that Rule A is load-bearing). check.sh now 13 gates,
+  green. CI steps proposed (`provenance-gate-steps.patch`, verified
+  applicable on main; template-free steps — no new zizmor surface).
+  ADR-0020 deleted (surviving clauses restated in 0029); pointers
+  renumbered across AGENTS/TESTING-CI/DEPENDENCIES. First acceptance
+  under the new regime: **serde tree, rationale drafted in
+  DEPENDENCIES.md, stanzas pending maintainer `cargo vet trust`** —
+  vet stays honestly red on the T-164 branch until recorded. That is
+  the gate, working.
+- **Tooling lessons (same session):** (1) `cargo vet suggest/check`
+  refresh `imports.lock` as normal gate operation — expected, and the
+  committed cache updates when the maintainer commits after a gate run;
+  (2) never blanket-revert a gated path mid-session: an agent-revert
+  (`git checkout -- supply-chain/`) briefly clobbered the maintainer's
+  in-flight trust work — check for concurrent work before restoring
+  gated trees; (3) an agent-side `sed` mutation assertion was inverted
+  and the battery caught the confusion — mutation proofs assert the
+  *verdict flips*, not that it stays refused.
+
+### M2-1 T-164 design rulings + content-model slice
+- **Maintainer rulings:** the user-facing store is **the SQLite DB**
+  (single backup/move file — 006/ADR-0009 endgame), but loose files are
+  the **interim** store for M2; JSON becomes the frozen interchange +
+  seed format (future DB imports the same bytes; pack format T-121
+  reuses it). Layout: directory-of-objects per league with
+  pin-by-value (ADR-0017); roster entries frozen at
+  **identity + hands + position** (attributes arrive as a separate
+  pinned object at T-011); example league lives in `tests/data` during
+  M2, relocating to product content later without format change.
+  rusqlite deferred out of M2-1 (and the sandbox cannot compile C — no
+  `/usr/include` — the deferred-capability note from M1 now has a
+  date-trigger: rusqlite's arrival needs a maintainer profile decision).
+- **Landed (branch `agent/m2-1-library-seed`, unpushed — serde gate
+  honestly red until acceptance recorded):** `content::library` pure
+  model — `ContentId` (authored, filename-safe charset), `RulesProfile`
+  v1 carrying the full 10-knob honest superset with implemented/declared
+  status living in code (declared knobs reject off-default: "not in this
+  build"), two-tier rosters, leagues pinning by value; validation
+  collect-all with dot-paths. 26 tests + clippy-pedantic clean.
+
 ### Proposal artifacts: ship as directly-applicable patches, not markdown diffs
 - **Maintainer ruling (2026-12-22):** gated-file proposals under
   `private/ci-proposals/` ship as directly-applicable `.patch` files
