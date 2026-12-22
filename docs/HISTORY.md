@@ -6,6 +6,37 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-22
 
+### Prose cleanliness policy: surface typos, exclude by mechanism (never by breadth)
+- **Maintainer ruling:** files should read clean. Agents surface typos
+  findings and dispose of each one — fix the misspelling, or fix the
+  checker's false positive at its **mechanism**, never widen exclusions to
+  buy silence. Broad rules and word-list entries are disqualifying: they
+  convert a lint into a blind spot.
+- Doctrine learned the hard way the same day (`_typos.toml` PR chain,
+  maintainer-approved process notes):
+  1. An `extend-identifiers` entry can be **silently inert** — whole-
+     identifier keys match alpha ids, but hex ids split at the digit→letter
+     boundary (key `71364ba` did nothing). Verify against a live runner.
+  2. `extend-ignore-re` takes an **array of regex strings**; a table form
+     passes TOML parsing, fails typos' schema, and the runner **silently
+     falls back to bundled defaults** — a degraded-verification trap in
+     tooling clothing. Caught because a known-good allowlist entry
+     re-flagged (same diagnostic trick as a canary in a CI gate).
+  3. Mechanism of the recurring false positive: typos word-splits only at
+     digit/case/underscore boundaries, so every substring finding inside a
+     hex id **requires** a digit→letter split. The rule now targets exactly
+     that class (digit-bearing lowercase-hex token), which is also the
+     short-hash heuristic upstream cites (crate-ci/typos#415/#484).
+  4. A probe can disprove your own comment: the "defaced would be excused"
+     trade-off never existed — all-alpha tokens are looked up whole and
+     yield no substring findings. Corrected in-file, with the mechanism.
+- **Method that worked, worth reusing:** discriminate a live config from a
+  silent fallback with a control case in one probe (`71364ba` silent =
+  exclusion working; the flagged two-letter token = word not whitelisted;
+  `UPnP` suppression intact = config loading at all). The maintainer
+  authorised killing/respawning the typos helper for exactly this purpose;
+  low-risk — worst case is a session reload.
+
 ### Third design lineage (old_spec_3) audited and triaged
 - **What:** maintainer-supplied design-generation prompt from the old
   work dirs (~7 KB; never specced; unrelated to the two mined lineages —
