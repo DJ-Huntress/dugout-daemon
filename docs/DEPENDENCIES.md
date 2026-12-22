@@ -64,6 +64,11 @@ must never leak into sim source; review rule, not link rule).
   arriving crate with no decision, or an expired window, keeps the gate
   red until a human decides. No day-one exemption lists — acceptances
   are individually dated now. Review = deltas at bump, not trees.
+- **Crate-age floor**: no third-party version enters the lock younger
+  than 7 days (ADR-0029 decision 6). Enforced by
+  `scripts/check-crate-age.sh` (crates.io publish dates; immutable-fact
+  cache; fail-closed; no exemptions — a pin that cannot wait a week is
+  itself a review smell).
 - **Provenance completeness**: `scripts/check-provenance.sh` (in
   `check.sh` + CI) — every `[[trusted]]` acceptance names a rationale
   row here; no Tier-1 crate rides a `[[trusted]]` stanza. Negative-

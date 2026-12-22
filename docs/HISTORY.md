@@ -48,6 +48,20 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   and the battery caught the confusion — mutation proofs assert the
   *verdict flips*, not that it stays refused.
 
+- **Age floor (same ruling, folded into ADR-0029 decision 6):** no
+  third-party crate version may be pinned younger than **7 days** — the
+  control that turns the Rust security teams' fast incident turnaround
+  into protection instead of exposure (day-0 releases have no mileage
+  and no advisories yet; most supply-chain incidents die in the first
+  wave elsewhere). Dates from the crates.io API (immutable ⇒ cached
+  forever); non-crates.io sources refuse (no age story, no exemptions).
+  `scripts/check-crate-age.sh` + 9-case battery (boundary pair 6d/7d,
+  attack-window negative, cache-serves-offline, mutation proof). check.sh
+  now **15 gates, green**. Real-data validation same day: the T-164
+  serde tree's 12 pins all pass on their own merit (newest: serde 14d,
+  memchr 16d) — the rule vetoes nothing we chose, which is what a good
+  floor looks like.
+
 ### M2-1 T-164 design rulings + content-model slice
 - **Maintainer rulings:** the user-facing store is **the SQLite DB**
   (single backup/move file — 006/ADR-0009 endgame), but loose files are

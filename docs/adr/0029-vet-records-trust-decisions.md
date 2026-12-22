@@ -77,6 +77,19 @@ what green *means*.
    cargo-vet-policy formulation is a named future upgrade if the tool
    supports it cleanly).
 
+6. **Age floor: no third-party crate version enters `Cargo.lock` younger
+   than 7 days** (maintainer ruling 2026-12-22). The control that makes
+   the ecosystem's incident response work *for* us: a compromised or
+   collusive release is most dangerous on day 0 and least likely to carry
+   an advisory yet; seven quiet days in the wild is cheap insurance that
+   the first attack wave has usually already died elsewhere. Publish
+   dates come from the crates.io API — immutable facts, so fetched values
+   cache forever — and versions from non-crates.io sources have no
+   verifiable age story and simply refuse (uniform with the floor's
+   no-exemptions stance). Gate: `scripts/check-crate-age.sh`, nine-case
+   battery `scripts/selftest-crate-age.sh`. The floor value lives in the
+   script as review material, not config; changing it is a dated decision.
+
 ## Considered Options
 
 - **ADR-0020 flat regime continued** (import peer audits or self-audit):
@@ -103,7 +116,8 @@ what green *means*.
   Until recorded, `cargo vet` stays honestly red on the T-164 branch —
   that is the gate, working.
 - The "what if trust turns out misplaced" worry is **bounded, not
-  abolished**: pinned versions (no silent exposure), expiring windows
-  (forced re-verification), deny (fast channel for *known* facts), and a
-  record that answers blast-radius questions in one query. The residual is
+  abolished**: pinned versions (no silent exposure), the 7-day age floor
+  (no day-0 exposure), expiring windows (forced re-verification), deny
+  (fast channel for *known* facts), and a record that answers blast-radius
+  questions in one query. The residual is
   the residual everyone carries; ours is written down.
