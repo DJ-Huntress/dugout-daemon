@@ -20,17 +20,26 @@ UPnP = "UPnP"
 
 # Git object ids (AGENTS.md + docs/HISTORY.md): the checker's word-splitter
 # reads "ba" inside `71364ba` (and could inside any hex id) and suggests
-# "by"/"be". extend-identifiers CANNOT fix this class — verified 2026-12-22
-# by force-respawning typos-lsp against the live config: whole-identifier
-# keys match for alpha ids (UPnP ✓) but the digit→letter boundary splits
-# the identifier for hex ids (key `71364ba` demonstrably inert).
-# A SHA-SHAPED region exclusion is strictly narrower than any word entry:
-# only pure-hex tokens ≥7 chars are excused; the standalone word "ba"
-# stays flagged (same probe, opposite outcome, live). Known trade-off: a
-# ≥7-letter word spelled entirely of a–f ("defaced") is also excused —
-# accepted: rarer than one FP per SHA, and still a region, never a word.
+# "by"/"be". Upstream crate-ci/typos#415 (open, S-waiting-on-design): short
+# hex ids below the auto-hash heuristic are the user's problem to exclude —
+# so it is ours, as a SHA-SHAPED region rule, never a word entry.
+# Why not extend-identifiers: verified 2026-12-22 by force-respawning
+# typos-lsp against the live config — whole-identifier keys match alpha ids
+# (UPnP ✓) but the digit→letter boundary splits the identifier for hex ids
+# (key `71364ba` demonstrably inert).
+# Rule (v2): hex tokens containing BOTH a digit and a letter. Groundwork,
+# all probe-verified live the same day: (a) typos splits words only at
+# digit/case/underscore boundaries, so an all-alpha token (`bacabaf`) is
+# looked up whole and never yields substring findings — meaning every
+# substring FP in a hex token REQUIRES a digit→letter split, and this rule
+# targets exactly and only that class; (b) "ba" standalone (no digit)
+# stays flagged; (c) the digit requirement doubles as the hash signature
+# per the heuristic epage cites in #415/#484. v1 (plain hex{7,} region)
+# was behaviorally equivalent under (a) but implied a "defaced" trade-off
+# that turns out not to exist — corrected here with the mechanism.
 # Form note: typos takes extend-ignore-re as an ARRAY OF REGEX STRINGS;
 # a pattern/replace table parses as TOML but fails typos' schema and the
-# runner silently falls back to bundled defaults (observed 2026-12-22).
+# runner silently falls back to bundled defaults (observed 2026-12-22 —
+# discriminated via the UPnP entry re-flagging).
 [default]
-extend-ignore-re = ["\\b[0-9a-f]{7,}\\b"]
+extend-ignore-re = ["\\b(?:[a-f][0-9a-f]*[0-9]|[0-9][0-9a-f]*[a-f])[0-9a-f]*\\b"]
