@@ -125,6 +125,12 @@ unlockable door, never a silent wall.
 - **Privacy gate:** nothing from the gitignored local-notes directories may
   enter tracked files — check diffs before commit; a leaked
   credential-posture detail is a security incident, not a typo.
+- **Prose cleanliness / typos (2026-12-22, maintainer ruling):** surface
+  typos findings rather than leaving files dirty — fix real misspellings,
+  and fix checker false positives at their mechanism (shape/region rules or
+  evidenced exact identifiers) with a provenance comment, never broad
+  exclusions or word-list entries. `docs/HISTORY.md` carries the doctrine;
+  `_typos.toml` is the policy of record and is not a gated file.
 
 ## Context hygiene (ratified 2026-12-18 — budgets for a 262k local context)
 - **This file ≤ ~16KB / 4k tokens.** Session narratives go to
