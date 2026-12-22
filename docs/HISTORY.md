@@ -6,6 +6,30 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-22
 
+### F1 closed (M2-0): manifest verifier's negative battery is now mechanical
+- M1 exit review F1 honored: the ×9 battery that survived only as prose
+  (tamper, delete, sneak-in, unknown kind, no header, schema=2, bad hex,
+  duplicate, manifest-absent) now re-runs on every local gate run as
+  `scripts/selftest-manifest.sh`, wired into `check.sh` immediately after
+  the golden-manifest gate — 11 local gates from this change.
+- Shape decisions: script-first home (same doctrine as the verifier
+  itself — no Rust test harness for a shell gate); the verifier runs
+  VERBATIM as a subprocess per case against a disposable scratch
+  mini-repo under `target/`; a case passes only on refusal **plus** the
+  expected verdict string (a bare non-zero exit is not a pass — a broken
+  verifier also exits non-zero). Added beyond the prose battery: a 10th
+  negative (malformed record) and a **positive control** — the
+  control-case method from the typos canary doctrine: a battery that
+  only knows how to be red proves nothing.
+- The self-test itself was mutation-checked: neutering a refusal path in
+  a copy of the verifier makes the battery fail with a precise
+  diagnostic — the gate protects itself.
+- `bless-manifest.sh` verdict pipeline stays M1-verified-only; a battery
+  for it is a named follow-up candidate if the maintainer wants
+  symmetry. CI step proposed in `private/ci-proposals/
+  manifest-selftest-step.md` (workflow YAML is human-delivered); lands
+  inside the existing `gates` job, so branch protection is unchanged.
+
 ### M2 build order ruled: seams ride early, JSON league format
 - **Maintainer ruling (2026-12-22)**, from an agent-proposed phase plan
   (question-tool round; both recommendations adopted). Dependency-ordered;

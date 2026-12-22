@@ -9,12 +9,19 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # Collapse duplicate runs on the same ref. PR runs get superseded; a
+  # main-branch run is never cancelled mid-flight.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_VET_VERSION: 0.10.5
   CARGO_DENY_VERSION: 0.22.3
 
 jobs:
   gates:
+    name: gates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 — SHA-256 repos need checkout >= 6.0.3
@@ -93,7 +100,18 @@ jobs:
           set -euo pipefail
           scripts/double-run.sh
 
+      # Manifest self-test (M1 exit F1): the verifier's own ×10 negative
+      # battery + positive control re-runs every CI run — a gate that
+      # can't fail is a gate that lies. Mirrors
+      # scripts/selftest-manifest.sh; coreutils sha256sum already
+      # required by the step above.
+      - name: manifest self-test (gate self-protection)
+        run: |
+          set -euo pipefail
+          scripts/selftest-manifest.sh
+
   build-test:
+    name: build-test
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
