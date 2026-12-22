@@ -7,6 +7,11 @@ license.workspace = true
 description = "Persistence: rusqlite (ADR-0008) — boxscores, tapes, configs, league state (ADR-0009). Query validation lands with the build-time prepare-check (HISTORY 2026-12-20)."
 
 [dependencies]
+# Content Library import (T-164): JSON DTOs for the library/league format.
+# Exact pins per DEPENDENCIES ledger (serde line, "persist, more later");
+# pure-Rust trees keep the C boundary reserved for rusqlite's later arrival.
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
 
 # The one unsafe exemption (TESTING-CI §5): rusqlite's C boundary. Cargo
 # forbids mixing workspace inheritance with local lint overrides, so this
