@@ -61,6 +61,15 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   serde tree's 12 pins all pass on their own merit (newest: serde 14d,
   memchr 16d) — the rule vetoes nothing we chose, which is what a good
   floor looks like.
+- **Source switch (same day, maintainer suggestion):** publish dates now
+  come from the **crates.io index mirror** on GitHub — the `pubtime`
+  field (verified live: full coverage across old/new crates, values
+  matching the API exactly) lets one raw.githubusercontent fetch per
+  crate cover all its versions with no crates.io rate etiquette; the API
+  demotes to fallback for pre-`pubtime` lines, and "no date from either
+  source" stays fail-closed. Battery grew to **12 cases** (epoch-form
+  parsing, fallback-rescue positive, both-sources-silent negative); live
+  cold run 0.4s, pacing gone.
 
 ### M2-1 T-164 design rulings + content-model slice
 - **Maintainer rulings:** the user-facing store is **the SQLite DB**

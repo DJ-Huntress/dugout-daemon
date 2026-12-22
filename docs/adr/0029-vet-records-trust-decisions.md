@@ -83,12 +83,16 @@ what green *means*.
    collusive release is most dangerous on day 0 and least likely to carry
    an advisory yet; seven quiet days in the wild is cheap insurance that
    the first attack wave has usually already died elsewhere. Publish
-   dates come from the crates.io API — immutable facts, so fetched values
-   cache forever — and versions from non-crates.io sources have no
-   verifiable age story and simply refuse (uniform with the floor's
-   no-exemptions stance). Gate: `scripts/check-crate-age.sh`, nine-case
-   battery `scripts/selftest-crate-age.sh`. The floor value lives in the
-   script as review material, not config; changing it is a dated decision.
+   dates come from the crates.io **index mirror** (rust-lang/crates.io-
+   index via raw.githubusercontent: every version line carries
+   `pubtime`, one fetch covers a whole crate, no 1 req/s etiquette) with
+   the crates.io API as fallback for lines predating `pubtime` —
+   immutable facts, so fetched values cache forever. Versions from
+   non-crates.io sources have no verifiable age story and simply refuse
+   (uniform with the floor's no-exemptions stance). Gate:
+   `scripts/check-crate-age.sh`, twelve-case battery
+   `scripts/selftest-crate-age.sh`. The floor value lives in the script
+   as review material, not config; changing it is a dated decision.
 
 ## Considered Options
 
