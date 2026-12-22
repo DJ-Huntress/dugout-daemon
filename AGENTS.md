@@ -73,9 +73,10 @@ Agents write the code; the maintainer reviews.
   `71364ba`: 10/10 local gates + 9/9 CI contexts + 32/32 tests, both sides.
 - **Now working: M2 first playable (headless-complete)** — build order
   RULED 2026-12-22 (full phase table: HISTORY "M2 build order ruled"):
-  M2-0 F1 manifest self-test first → M2-1 T-164 (+T-153/T-156 ride) →
-  M2-2 T-007 + checkpoint hash (T-004 closes) → M2-3 T-008 (+T-140
-  rides)/009/010 → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  M2-0 F1 manifest self-test ✓ DONE 2026-12-22 (HISTORY "F1 closed";
+  11 local gates; CI step proposed) → **now: M2-1 T-164 (+T-153/T-156
+  ride)** → M2-2 T-007 + checkpoint hash (T-004 closes) → M2-3 T-008
+  (+T-140 rides)/009/010 → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
   (T-165 tag at first schema). League format: JSON (006 §4 narrowed;
   ADR with T-164 slice). Carry-in reuse queue (HISTORY 2026-12-19)
   ports review-first; two-way players QUEUED in ROADMAP rules-arc

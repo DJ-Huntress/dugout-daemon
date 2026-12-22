@@ -91,6 +91,11 @@ echo "== golden manifest (TESTING-CI §3: committed sha256 is law; humans bless)
 # two-step bless flow, and the manifest may never bless itself silently.
 scripts/check-manifest.sh
 
+echo "== manifest self-test (M1 exit F1: the gate re-runs its own negative battery) =="
+# gates-untested-are-no-gates: every fail-closed refusal of the verifier is
+# re-verified mechanically each run (10 negatives + positive control).
+scripts/selftest-manifest.sh
+
 echo "== in-cell double-run (TESTING-CI §3: permanent M1 exit criterion) =="
 # Same cell, same seed, TWO process runs of the emitter, byte-compared.
 scripts/double-run.sh
