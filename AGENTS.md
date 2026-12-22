@@ -48,7 +48,11 @@ Agents write the code; the maintainer reviews.
   workflow writes by design). Propose workflow changes in chat/PR text; the
   maintainer lands them. **Gated-content proposals ship as reviewable file
   copies under `private/ci-proposals/`** (gitignored) — the maintainer looks
-  for the file before the PR body (convention 2026-12-20). Files defining the checks or the trust record
+  for the file before the PR body (convention 2026-12-20). **Proposal
+  artifacts are directly-applicable `.patch` files or whole modified
+  files — never diffs embedded in markdown to copy out** (paste silently
+  eats blank context lines; maintainer ruling 2026-12-22, HISTORY
+  "proposal artifacts"). Files defining the checks or the trust record
   (`.github/workflows/**`, `supply-chain/**`, `Cargo.toml`,
   `rust-toolchain.toml`, `deny.toml`, `.gitignore`) are maintainer-gated —
   propose, don't land.
