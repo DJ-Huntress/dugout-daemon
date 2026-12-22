@@ -17,9 +17,20 @@ LOD = "LOD"
 # WHOLE identifier, so the key is UPnP itself, verified post-restart 2026-12-20.
 # Archive file is verbatim — allowlist, never edit.
 UPnP = "UPnP"
-# docs/HISTORY.md + AGENTS.md: git object id `71364ba` (M1 closure merge,
-# SHA-256-format short id, verbatim from the merge) — the case-splitter reads
-# "ba" inside the identifier and suggests "by"/"be". Exact-identifier
-# exception ONLY: the standalone word "ba" stays flagged everywhere else
-# (maintainer ruling 2026-12-22 — never a word-list entry; repo policy holds).
-71364ba = "71364ba"
+
+# Git object ids (AGENTS.md + docs/HISTORY.md): the checker's word-splitter
+# reads "ba" inside `71364ba` (and could inside any hex id) and suggests
+# "by"/"be". extend-identifiers CANNOT fix this class — verified 2026-12-22
+# by force-respawning typos-lsp against the live config: whole-identifier
+# keys match for alpha ids (UPnP ✓) but the digit→letter boundary splits
+# the identifier for hex ids (key `71364ba` demonstrably inert).
+# A SHA-SHAPED region exclusion is strictly narrower than any word entry:
+# only pure-hex tokens ≥7 chars are excused; the standalone word "ba"
+# stays flagged (same probe, opposite outcome, live). Known trade-off: a
+# ≥7-letter word spelled entirely of a–f ("defaced") is also excused —
+# accepted: rarer than one FP per SHA, and still a region, never a word.
+# Form note: typos takes extend-ignore-re as an ARRAY OF REGEX STRINGS;
+# a pattern/replace table parses as TOML but fails typos' schema and the
+# runner silently falls back to bundled defaults (observed 2026-12-22).
+[default]
+extend-ignore-re = ["\\b[0-9a-f]{7,}\\b"]
