@@ -93,6 +93,16 @@ jobs:
           set -euo pipefail
           scripts/double-run.sh
 
+      # Manifest self-test (M1 exit F1): the verifier's own ×10 negative
+      # battery + positive control re-runs every CI run — a gate that
+      # can't fail is a gate that lies. Mirrors
+      # scripts/selftest-manifest.sh; coreutils sha256sum already
+      # required by the step above.
+      - name: manifest self-test (gate self-protection)
+        run: |
+          set -euo pipefail
+          scripts/selftest-manifest.sh
+          
   build-test:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -132,3 +142,7 @@ jobs:
       # The strict default now stands forever: zero tests ran = red.
       - name: test (nextest; zero retries is the default — keep it)
         run: cargo nextest run --workspace --locked
+
+
+
+
