@@ -110,6 +110,46 @@ jobs:
           set -euo pipefail
           scripts/selftest-manifest.sh
 
+      # Provenance record gate (ADR-0029): vet green means a CURRENT
+      # recorded provenance decision exists — never "proven safe". This
+      # gate adds the record's two structural duties: every [[trusted]]
+      # acceptance names its rationale row in docs/DEPENDENCIES.md, and no
+      # Tier-1 (sim-tree) crate rides publisher trust (audit-grade only).
+      # Fail-closed on missing record. Mirrors scripts/check-provenance.sh.
+      - name: provenance record gate (ADR-0029)
+        run: |
+          set -euo pipefail
+          scripts/check-provenance.sh
+
+      # Provenance self-test (F1 doctrine): 8-case negative battery +
+      # mutation proof re-runs every CI run — the gate that enforces the
+      # trust record is itself verified able to refuse. Mirrors
+      # scripts/selftest-provenance.sh (uses env seam; no cargo needed).
+      - name: provenance self-test (gate self-protection)
+        run: |
+          set -euo pipefail
+          scripts/selftest-provenance.sh
+
+      # Crate-age floor (ADR-0029 decision 6): no third-party pin younger
+      # than 7 days. Publish dates come from the crates.io index mirror
+      # (pubtime; API fallback) — immutable facts; the local gate caches
+      # them under private/, while a fresh CI runner just fetches a
+      # handful of small index files per run. Fail-closed on unreachable
+      # sources. Mirrors scripts/check-crate-age.sh (python3 is on ubuntu
+      # runners by default).
+      - name: crate-age floor (ADR-0029)
+        run: |
+          set -euo pipefail
+          scripts/check-crate-age.sh
+
+      # Crate-age self-test (F1 doctrine): 12-case battery + mutation
+      # proof, fully offline via the fixture seams. Mirrors
+      # scripts/selftest-crate-age.sh.
+      - name: crate-age self-test (gate self-protection)
+        run: |
+          set -euo pipefail
+          scripts/selftest-crate-age.sh
+
   build-test:
     name: build-test
     runs-on: ${{ matrix.os }}

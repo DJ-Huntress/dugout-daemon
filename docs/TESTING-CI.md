@@ -2,7 +2,7 @@
 
 Status: **ratified doctrine** (settled 2026-12-18, P0-kickoff grill — first
 grill of the code era; 2 rounds / 11 decisions via question tool). This file
-is the record; ADR-0020 owns the dependency-quarantine *policy*, this file
+is the record; ADR-0029 owns the dependency-quarantine *policy*, this file
 owns how CI *enforces* tests and determinism.
 
 > **Reconstruction provenance (2026-12-19).** The original file was committed
@@ -56,7 +56,7 @@ amended-preamble substance as recorded in HISTORY.)*
   bless through this door (the patch-notes idea hooks here).
 - **In-cell double-run** (same cell, same seed, twice, byte-compare) is a
   **permanent M1 exit criterion** — never retired.
-- Determinism quarantine (ADR-0020): sim-tree allowlist `{sim, content,
+- Determinism quarantine (ADR-0029): sim-tree allowlist `{sim, content,
   libm, std}`, CI-enforced from M1; the `unused_crate_dependencies` deny
   (§5) is the tripwire.
 
@@ -144,7 +144,7 @@ and the settled rulings it cites — same content, reconstituted text.
    file; Bevy 0.20.1 MSRV 1.97.1 stays the ledger floor). ✅ bump landed
    when the pinned-channel spine build is green.
 4. Dependency policy live: `deny.toml` + cargo-vet `supply-chain/` seeds
-   (ADR-0020). ✅ `a6fc3c3`
+   (ADR-0020; policy restated by ADR-0029, 2026-12-22). ✅ `a6fc3c3`
 5. Cargo workspace skeleton — the empty spine per spec 001 P0; no logic
    outside the quarantine allowlist (§3) once crates exist.
 6. `Cargo.lock` committed; CI builds `--locked`.
