@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DJ-Huntress/dugout-daemon/docs/schemas/library-v1.schema.json",
+  "title": "Dugout Daemon Content Library v1 (ADR-0030)",
+  "description": "Editor-time early warning for library file bytes. The loader battery is the authority: this schema cannot express the semantic rules (gameday <= active, roster caps, id uniqueness, declared-knob equality) and its approvals are not acceptance. Rejects exactly what the loader's DTO layer rejects: unknown fields, wrong envelope, unknown tokens, bad id shapes.",
+  "oneOf": [
+    { "$ref": "#/$defs/league" },
+    { "$ref": "#/$defs/teamObject" },
+    { "$ref": "#/$defs/profileObject" }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "description": "ContentId: authored, stable, filename-safe"
+    },
+    "bats": { "enum": ["right", "left", "switch"] },
+    "throws": { "enum": ["right", "left"] },
+    "position": {
+      "enum": [
+        "pitcher", "catcher", "first_base", "second_base", "third_base",
+        "shortstop", "left_field", "center_field", "right_field"
+      ],
+      "description": "Defensive positions only — the DH is a lineup slot, not a roster position (review ruling 2026-12-22)"
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "bats", "throws", "primary"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "bats": { "$ref": "#/$defs/bats" },
+        "throws": { "$ref": "#/$defs/throws" },
+        "primary": { "$ref": "#/$defs/position" },
+        "secondary": { "$ref": "#/$defs/position" }
+      }
+    },
+    "profileKnobs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "regulation_innings", "auto_runner", "tie_after_innings",
+        "pitch_clock_secs", "shift_restriction", "mound_visit_limit",
+        "universal_dh", "active_roster_size", "gameday_roster_size",
+        "umpire_mode"
+      ],
+      "properties": {
+        "regulation_innings": { "type": "integer", "minimum": 1 },
+        "auto_runner": { "type": "boolean" },
+        "tie_after_innings": { "type": ["integer", "null"], "minimum": 1 },
+        "pitch_clock_secs": { "type": ["integer", "null"], "minimum": 1 },
+        "shift_restriction": { "type": "boolean" },
+        "mound_visit_limit": { "type": ["integer", "null"], "minimum": 0 },
+        "universal_dh": { "type": "boolean" },
+        "active_roster_size": { "type": "integer", "minimum": 9, "maximum": 512 },
+        "gameday_roster_size": { "type": "integer", "minimum": 9, "maximum": 512 },
+        "umpire_mode": { "enum": ["canonical", "human", "abs", "hybrid"] }
+      }
+    },
+    "pinnedTeam": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "players"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "players": { "type": "array", "items": { "$ref": "#/$defs/player" } }
+      }
+    },
+    "league": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format_version", "kind", "id", "name", "profile", "teams"],
+      "properties": {
+        "format_version": { "const": 1 },
+        "kind": { "const": "league" },
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "profile": { "$ref": "#/$defs/profileKnobs" },
+        "teams": { "type": "array", "items": { "$ref": "#/$defs/pinnedTeam" } }
+      }
+    },
+    "teamObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format_version", "kind", "id", "name", "players"],
+      "properties": {
+        "format_version": { "const": 1 },
+        "kind": { "const": "team" },
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "players": { "type": "array", "items": { "$ref": "#/$defs/player" } }
+      }
+    },
+    "profileObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format_version", "kind", "id", "name", "profile"],
+      "properties": {
+        "format_version": { "const": 1 },
+        "kind": { "const": "profile" },
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "profile": { "$ref": "#/$defs/profileKnobs" }
+      }
+    }
+  }
+}
