@@ -71,6 +71,41 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   parsing, fallback-rescue positive, both-sources-silent negative); live
   cold run 0.4s, pacing gone.
 
+### T-164 slice 2: the loader, the example league, and the format freeze (ADR-0030)
+- **Landed on `agent/m2-1-library-seed` (unpushed — vet honestly red on
+  serde until the maintainer records acceptance, exactly the designed
+  posture):** `persist::library` — the JSON DTO seam (exact field lists,
+  `deny_unknown_fields`, stable snake_case wire tokens, ContentId
+  charset) and the directory loader: `league.json` required,
+  `profile.json`/`team.*.json` optional objects, cross-file id
+  collisions refuse (006: nothing overwrites anything), collect-all
+  errors with author-rooted dot-paths, sorted directory reads so file
+  order never becomes content luck.
+- **Example league checked in as law corpus:** `lg.tidewater` — two
+  fictional teams (ADR-0007), degenerate 26/26 modern profile, 13-man
+  rosters under the cap (caps are not quotas, ADR-0024), plus a
+  `README.md` in the directory on purpose: the loader ignoring
+  non-library files is tested behavior. **16 loader tests** — 3
+  positives + 13 negatives (envelope, tokens, charset, collisions,
+  collect-all-pairs-two-defects-together). Workspace: **64 tests, all
+  green**; every local gate green except vet-by-design.
+- **ADR-0030 (JSON league format v1) ships with the slice** — the
+  deferral ruling said the ADR belongs where reversal gets expensive,
+  and checked-in bytes + future pack/DB-import consumers are that
+  moment. Envelope (`format_version` refuses anything but what the
+  build reads; `kind`), no `flatten` (serde forbids it with strictness
+  — profiles nest), TOML demoted to possible import-time front-end,
+  binary packs deferred to T-121 reading through the same DTO seam.
+- **Small truths found building:** serde's `deny_unknown_fields`
+  collides with `#[serde(flatten)]` at compile time (the nested
+  `profile` object is that constraint, not style); the workspace
+  `HashSet` ban reaches every crate — the loader's membership checks
+  use the house `Vec` pattern, correctly; and the typos runner flagged
+  a fictional surname (`Vell`) in fixture bytes — renamed at source
+  (`Vale`) rather than word-listed, per the prose-cleanliness ruling.
+  Fixture renames of law corpus happened *before* first commit, while
+  it was still free.
+
 ### M2-1 T-164 design rulings + content-model slice
 - **Maintainer rulings:** the user-facing store is **the SQLite DB**
   (single backup/move file — 006/ADR-0009 endgame), but loose files are

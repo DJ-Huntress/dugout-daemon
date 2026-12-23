@@ -84,13 +84,14 @@ Agents write the code; the maintainer reviews.
   **now: M2-1 T-164 (+T-153/T-156 ride)** → M2-2 T-007 + checkpoint hash
   (T-004 closes) → M2-3 T-008 (+T-140 rides)/009/010 → M2-4 P3+P4 →
   M2-5 P5 → M2-6 feed/seats/tapes (T-165 tag at first schema). League
-  format: JSON (006 §4 narrowed; ADR with T-164 slice). **T-164 status
-  (2026-12-22):** content-model slice green on `agent/m2-1-library-seed`
-  (unpushed); persist DTO/loader slice waits on the serde acceptance —
-  **stanzas await maintainer `cargo vet trust`** per ADR-0029 (rationale
-  drafted in DEPENDENCIES.md); rusqlite deferred (maintainer: files
-  interim, DB is the user-facing single-file goal; sandbox lacks C
-  headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
+  format: JSON (006 §4 narrowed → ADR-0030, landed with the slice).
+  **T-164 status (2026-12-22):** full slice — model, loader, example
+  league, ADR-0030 — green locally on `agent/m2-1-library-seed`
+  (unpushed); push awaits the serde acceptance — **stanzas await
+  maintainer `cargo vet trust`** per ADR-0029 (rationale drafted in
+  DEPENDENCIES.md; branch then merges main and ships); rusqlite deferred
+  (maintainer: files interim, DB is the user-facing single-file goal;
+  sandbox lacks C headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
   ports review-first; two-way players QUEUED in ROADMAP rules-arc
   kickoff corpus.
 - **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
@@ -104,7 +105,7 @@ Agents write the code; the maintainer reviews.
   zero code dependency (ADR-0016 mannequin-first). Contract must carry:
   face-bone clause, UMPIRE role, palette placeholder, font/glyph coverage
   (ADR-0028). Start trigger: maintainer green-light.
-- **Counters: task IDs from T-168; ADRs from 0030.**
+- **Counters: task IDs from T-168; ADRs from 0031.**
 - **Idea flow:** new ideas → triage via `docs/IDEAS.md` (litmus: touches a
   protocol surface AND late would be expensive → grill now; else park with
   home+trigger). Grill queues live in ROADMAP's trigger table.
