@@ -9,12 +9,23 @@
 //! place): id format is an **implementation detail with constraints**
 //! — never generate at load (byte wall), stable once shipped in the
 //! bytes, charset-safe. A create-time UUID satisfies every constraint.
-//! Readable ids win only the narrow, honest ground: when the content
-//! grammar grows hand-edited *references* (trade records, pack
-//! manifests, schedule files naming players), hand-authorable refs are
-//! the only place format genuinely bites. Diff- and log-legibility
-//! claims were retired in review — names sit adjacent in every object,
-//! and users don't read our logs.
+//! Diff- and log-legibility claims were retired in review — names sit
+//! adjacent in every object, and users don't read our logs; the
+//! hand-authored-reference ground went the same way (users don't
+//! hand-write trade records, schedules, or manifests — tools generate
+//! them).
+//!
+//! The DEFAULT GENERATION SCHEME (readable vs UUID) is therefore
+//! deliberately unruled (maintainer close, 2026-12-22): it is
+//! generator behavior (editor/exporter), not wire format. UUIDs
+//! already fit the charset; old readable ids remain valid strings; a
+//! flipped default migrates nothing. The one-way door is user saves
+//! (reversibility ledger ratchet ②, M2-6) — not this decision, which
+//! rides with the editor arc (T-018) where accept-screen friction is
+//! measurable; note that friction cuts against legibility: ids nobody
+//! should have to police should not pose as readable. Test fixtures
+//! stay readable as self-documenting TEST assets — explicitly not a
+//! product claim.
 //!
 //! Collision policy: the LOADER refuses duplicate ids — a parser
 //! doesn't arbitrate authoring intent. What a duplicate may MEAN is

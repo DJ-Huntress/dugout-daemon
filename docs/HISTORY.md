@@ -60,6 +60,18 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   shown diff), beside duplicate-as-new — which readable format serves
   better (derived readable variant ids). Docstrings corrected in place
   rather than left overclaiming.
+- **Id debate final close — default scheme DEFERRED, not decided**
+  (maintainer, 2026-12-22): hand-authored references lost their last
+  realistic ground (users don't hand-write trade records/schedules/
+  manifests — tools generate them), and accept-screen friction argues
+  ids nobody should police shouldn't pose as readable. Reversibility
+  verified: the loader never validates generation scheme — UUID fits
+  the current charset today; old readable ids stay valid strings;
+  mixed-scheme libraries are legal by construction; the only one-way
+  door is user saves (ledger ratchet ②, M2-6). Default scheme ships
+  with the editor arc (T-018) where confirm-screen friction is
+  measurable; test fixtures stay readable as self-documenting
+  test assets, explicitly not a product claim.
 
 ### cargo-vet doctrine: the record is the gate (ADR-0029 supersedes ADR-0020)
 - **Trigger:** T-164's serde import turned `cargo vet` red — 11 crates,
