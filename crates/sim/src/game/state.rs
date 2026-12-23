@@ -51,10 +51,9 @@ impl Field {
         Self::RightField,
     ];
 
-    /// The mound's index, spelled once (defense arrays key on it).
-    pub const PITCHER_INDEX: usize = 0;
-
-    /// Position of this post in [`Field::ALL`].
+    /// Position of this post in [`Field::ALL`] — the defense array's
+    /// index. (The mound is [`Field::Pitcher`]` .index()`; there is no
+    /// second spelling of it.)
     #[must_use]
     pub const fn index(self) -> usize {
         match self {
@@ -191,10 +190,6 @@ pub enum ApplyError {
         /// The occupied base.
         base: Base,
     },
-    /// A forced advance was impossible: first base was occupied without
-    /// the bases being loaded (a runner has nowhere deterministic to
-    /// go; this is an inconsistent tape).
-    ForceConflict,
     /// An advance aimed backward or at the runner's own base.
     AdvanceBackward {
         /// Origin.
@@ -244,9 +239,6 @@ impl core::fmt::Display for ApplyError {
                     base.as_str()
                 )
             }
-            Self::ForceConflict => f.write_str(
-                "forced advance impossible: first base occupied with the bases not loaded",
-            ),
             Self::AdvanceBackward { from, to } => write!(
                 f,
                 "advance {} -> {} runs backward or in place; runners advance toward home only",
@@ -284,7 +276,7 @@ pub struct TeamState {
     pub(crate) balls: u8,
     /// See [`TeamState::balls`].
     pub(crate) strikes: u8,
-    /// Batting order, slots 0..8.
+    /// Batting order, slots 0..=8.
     pub(crate) batting: [PlayerRef; 9],
     /// Next batter's slot.
     pub(crate) batter_ptr: u8,
@@ -482,7 +474,12 @@ impl GameState {
         &self.checkpoints
     }
 
-    /// Is this setup DH for everyone (implemented knob, echoed back).
+    /// Is this a DH game for both sides? Name mirrors the Rules Profile
+    /// wire knob `universal_dh` (ADR-0025: profile serialization never
+    /// churns, and the machine's field is that knob's engine-side
+    /// mirror — one spelling across format, loader, and engine).
+    /// "Universal" is the baseball term of art for both teams using the
+    /// DH (post-2022 rule), not a scope claim beyond this game.
     #[must_use]
     pub const fn universal_dh(&self) -> bool {
         self.universal_dh
@@ -511,8 +508,8 @@ impl GameState {
     /// # Errors
     ///
     /// One [`ApplyError`] naming the rule that refused the event:
-    /// finished-game, base occupancy, forced-advance contradiction,
-    /// backward advance, or substitution containment/participation.
+    /// finished-game, base occupancy, backward advance, or substitution
+    /// containment/participation.
     pub fn apply(&mut self, ev: GameEvent) -> Result<(), ApplyError> {
         if self.status != Status::Live {
             return Err(ApplyError::GameFinished);
@@ -521,11 +518,19 @@ impl GameState {
         let other = bat.other();
         match ev {
             GameEvent::Ball => {
-                let t = &mut self.teams[bat.index()];
-                if t.balls >= 3 {
-                    Self::force_to_first(t)?;
-                } else {
-                    t.balls += 1;
+                let walked = {
+                    let t = &mut self.teams[bat.index()];
+                    if t.balls >= 3 {
+                        Self::force_to_first(t)
+                    } else {
+                        t.balls += 1;
+                        false
+                    }
+                };
+                // A full-house walk can score — including the winning
+                // run: the walk-off walk is real baseball.
+                if walked {
+                    self.maybe_walk_off();
                 }
             }
             GameEvent::CalledStrike | GameEvent::SwingAndMiss => {
@@ -543,8 +548,13 @@ impl GameState {
                 }
             }
             GameEvent::HitByPitch => {
-                let t = &mut self.teams[bat.index()];
-                Self::force_to_first(t)?;
+                let scored = {
+                    let t = &mut self.teams[bat.index()];
+                    Self::force_to_first(t)
+                };
+                if scored {
+                    self.maybe_walk_off();
+                }
             }
             GameEvent::BatterSafe { base } => {
                 let Some(slot) = base.slot() else {
@@ -701,41 +711,38 @@ impl GameState {
         Ok(())
     }
 
-    /// Walk/HBP mechanics: batter to first; loaded bases force everyone
-    /// up one (runner on third scores). First occupied without a full
-    /// house is a contradictory tape → refused, state untouched.
-    fn force_to_first(t: &mut TeamState) -> Result<(), ApplyError> {
-        let loaded = t.bases.iter().all(Option::is_some);
-        if t.bases[0].is_some() && !loaded {
-            return Err(ApplyError::ForceConflict);
-        }
-        if loaded {
-            // Rotate from home backward so no assignment overwrites.
-            let third = t.bases[2].take();
-            let second = t.bases[1].take();
-            let first = t.bases[0].take();
-            if third.is_some() {
-                t.runs = t.runs.saturating_add(1);
+    /// Walk/HBP mechanics (OBR 5.06(b)(3)(B)): the batter's entitlement
+    /// to first forces *the chain that starts at first* — the first-
+    /// base runner always vacates, and each further runner vacates only
+    /// while the base behind him was also occupied. A third-base runner
+    /// with an empty second behind him stays put; a full house sends
+    /// the run home. Infallible: the cascade always finds room. Returns
+    /// whether a run scored (the full-house chain only).
+    fn force_to_first(t: &mut TeamState) -> bool {
+        let mut scored = false;
+        if t.bases[0].is_some() {
+            if t.bases[1].is_some() {
+                if t.bases[2].is_some() {
+                    t.bases[2] = None;
+                    t.runs = t.runs.saturating_add(1);
+                    scored = true;
+                }
+                t.bases[2] = t.bases[1].take();
             }
-            t.bases[2] = second;
-            t.bases[1] = first;
+            t.bases[1] = t.bases[0].take();
         }
         let batter = t.batting[usize::from(t.batter_ptr)];
         t.bases[0] = Some(batter);
         Self::finish_at_bat(t);
-        Ok(())
+        scored
     }
 
     /// At-bat over, batter reached: reset the count, advance the order.
     fn finish_at_bat(t: &mut TeamState) {
         t.balls = 0;
         t.strikes = 0;
-        // Wrap at 9 without any cast: the order length is fixed.
-        t.batter_ptr = if t.batter_ptr >= 8 {
-            0
-        } else {
-            t.batter_ptr + 1
-        };
+        // ptr is always 0..=8, so the increment cannot overflow u8.
+        t.batter_ptr = (t.batter_ptr + 1) % 9;
     }
 
     /// At-bat over with the batter out: same reset, plus the out.
@@ -769,17 +776,31 @@ impl GameState {
         t.strikes = 0;
         t.bases = [None; 3];
         match self.half {
-            Half::Top => self.half = Half::Bottom,
+            Half::Top => {
+                // OBR: a home team holding a lead when the final
+                // regulation frame begins does not bat — the game ends
+                // here, bottom half never played. (During extras this
+                // condition is unreachable: a home lead there ended
+                // the game on contact.)
+                let away = self.teams[TeamIndex::Away.index()].runs;
+                let home = self.teams[TeamIndex::Home.index()].runs;
+                if self.inning >= self.regulation_innings && home > away {
+                    self.status = Status::Final {
+                        result: FinalResult::Home,
+                    };
+                } else {
+                    self.half = Half::Bottom;
+                }
+            }
             Half::Bottom => {
                 let away = self.teams[TeamIndex::Away.index()].runs;
                 let home = self.teams[TeamIndex::Home.index()].runs;
-                if self.inning >= self.regulation_innings && away != home {
+                if self.inning >= self.regulation_innings && away > home {
+                    // A home lead cannot exist on this edge: either
+                    // `maybe_walk_off` ended the game on the go-ahead
+                    // run, or the after-top rule ended it earlier.
                     self.status = Status::Final {
-                        result: if home > away {
-                            FinalResult::Home
-                        } else {
-                            FinalResult::Away
-                        },
+                        result: FinalResult::Away,
                     };
                 } else {
                     // Regulation (or extras) finished tied: onward —

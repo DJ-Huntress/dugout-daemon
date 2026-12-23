@@ -24,9 +24,10 @@
 //!
 //! Count flow is the machine's own (spec §6 "full count/pitch flow"): a
 //! fourth ball **is** a walk and a third strike **is** an out — the
-//! producer never sends compound results. A walk/HBP with the bases
-//! loaded forces every runner one base (the only forced advance; fully
-//! deterministic). Everything else stays explicit.
+//! producer never sends compound results. A walk/HBP forces the chain
+//! that starts at first base (OBR 5.06(b)(3)(B)): the first-base runner
+//! always vacates, further runners only while the chain holds; the
+//! full-house chain sends the run home. Everything else stays explicit.
 //!
 //! # Deferred (named doors, not silent walls)
 //!

@@ -56,22 +56,18 @@ fn legal_events(g: &GameState) -> Vec<GameEvent> {
     let bat = g.batting_side();
     let t = g.team(bat);
     let mut out = vec![
+        GameEvent::Ball,
+        GameEvent::Ball,
         GameEvent::CalledStrike,
         GameEvent::SwingAndMiss,
         GameEvent::Foul,
         GameEvent::Foul,
         GameEvent::BatterPutOut,
         GameEvent::HomeRun,
+        GameEvent::HitByPitch,
     ];
-    // A ball on three balls *is* a walk — legal only when the walk
-    // itself would be (first base empty, or the house full).
-    if t.balls() < 3 || t.bases()[0].is_none() || loaded(t) {
-        out.push(GameEvent::Ball);
-        out.push(GameEvent::Ball);
-    }
-    if t.bases()[0].is_none() || loaded(t) {
-        out.push(GameEvent::HitByPitch);
-    }
+    // Walk and HBP force only the chain from first (OBR 5.06(b)(3)(B)) —
+    // always applicable, so always offered.
     for base in Base::OCCUPIABLE {
         let Some(bs) = base.slot() else { continue };
         if t.bases()[bs].is_none() {

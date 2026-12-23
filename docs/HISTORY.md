@@ -6,6 +6,51 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-23
 
+### M2-2 review round 1 (maintainer re-read) — rule fixes + naming rulings
+- **Force rule corrected to OBR 5.06(b)(3)(B)**: a walk/HBP forces
+  *the chain that starts at first* — first-base runner always vacates,
+  further runners only while the chain behind them holds (runner on
+  third with empty second stays put). My earlier model (loaded-or-
+  reject) was wrong: the cascade is total, so `force_to_first` is now
+  infallible and `ApplyError::ForceConflict` is deleted — the rejected
+  case it refused is *legal baseball*. Rejection purity stands as an
+  invariant elsewhere (advance/substitution refusals still proven pure;
+  the property harness still probes purity every step). The invalidated
+  `walk_with_runner_aboard_not_loaded_is_a_contradictory_tape` test is
+  replaced by two chain tests (chain-of-one-with-runner-holding-third,
+  chain-of-two).
+- **The force fix surfaced a real hole**: full-house walks score, so
+  they can score the winning run — the **walk-off walk** now ends the
+  game (`maybe_walk_off` armed from the force path; test added).
+- **Home team with a lead does not bat the final frame** (maintainer
+  catch): game ends after the top of the last regulation inning when
+  home leads. The old bottom-edge check's home-win arm was unreachable
+  (walk-off or this rule fires first) and is removed; bottom edge now
+  ends games only on an away lead.
+- **Nits landed**: `0..8` → `0..=8` doc fixes (both batting fields);
+  `Field::PITCHER_INDEX` folded into `Field::Pitcher.index()` (one
+  spelling of the index); `finish_at_bat` uses `(ptr + 1) % 9`.
+- **Naming kept with rationale (pushback accepted)**:
+  `universal_dh` mirrors the Rules Profile **wire knob name** —
+  ADR-0025 says profile serialization never churns, so engine field,
+  loader knob, and format share one spelling; "universal DH" is
+  moreover the baseball term of art for *both teams* using the DH
+  (post-2022 rule), and the doc now says so. `Base::OCCUPIABLE` stays:
+  it answers "enumerate the occupiable bases" (used by the property
+  harness), `slot()` answers "which array slot is this base" —
+  complementary questions.
+- **Checkpoint purpose restated (was implicit)**: the trail is the
+  spec §3 drift witness — replay (T-026) and the batch harness assert
+  per-half digests so divergence pinpoints a half-inning instead of a
+  whole-game diff; it is an assertion output, never an input — saves
+  remain tape-plus-restart by replay (ADR-0005), no checkpoint is ever
+  fed back into the machine.
+- **Rules-PDF pass AGREED for the M2-3 kickoff** (maintainer offer):
+  read the current OBR through, produce an *implemented / deferred /
+  deliberately-omitted* matrix against spec §6, cite rule numbers as
+  references only — the rulebook's text is MLB's, we distill facts,
+  never copy prose, into the spec appendix and the rules-arc corpus.
+
 ### M2-2: T-007 state machine + half-inning checkpoint (T-004 closes)
 - Slice: `sim::game` — innings/counts/outs/bases/lineups/subs legality
   driven by **atomic explicit events**; `BSIMCHK1` preimage (replay-

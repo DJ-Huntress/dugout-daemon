@@ -103,8 +103,10 @@ Agents write the code; the maintainer reviews.
   → PR pending maintainer review — `sim::game` atomic-event machine,
   `BSIMCHK1` checkpoints (golden digest pinned), 4 knobs → Implemented,
   vendored-rng property harness (RULLED: no proptest tree; see HISTORY
-  "M2-2"), both DH modes; 15/15 gates green, 91 tests, vet 12/12 (zero
-  new deps). rusqlite stays deferred
+  "M2-2"), both DH modes; 15/15 gates green, 94 tests, vet 12/12 (zero
+  new deps). Review round 1 (rulebook corrections + walk-off-walk fix)
+  on-branch; same round AGREED an OBR rules-PDF distillation pass at
+  M2-3 kickoff (HISTORY "review round 1"). rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
   sandbox lacks C headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
   ports review-first; two-way players QUEUED in ROADMAP rules-arc

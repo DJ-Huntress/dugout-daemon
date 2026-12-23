@@ -35,7 +35,7 @@ pub struct TeamSetup {
     /// Game-day roster: every player who may take the field or a batting
     /// slot at any point of the game (ADR-0024 strict containment).
     pub game_day: Vec<PlayerRef>,
-    /// Batting order, slots 0..8.
+    /// Batting order, slots 0..=8.
     pub batting: [PlayerRef; 9],
     /// Defense, indexed by [`Field::index`] — complete by construction.
     pub defense: [PlayerRef; 9],
@@ -157,7 +157,7 @@ impl GameSetup {
             }
         }
         // The DH/pitcher relationship (implemented knob semantics).
-        let pitcher = t.defense[Field::PITCHER_INDEX];
+        let pitcher = t.defense[Field::Pitcher.index()];
         let pitcher_bats = t.batting.contains(&pitcher);
         if self.universal_dh {
             if pitcher_bats {

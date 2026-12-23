@@ -72,8 +72,8 @@ impl Base {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GameEvent {
     /// A ball outside the zone. A fourth ball **is** a walk (count flow
-    /// is the machine's own); with the bases loaded the forced advance
-    /// is deterministic: everyone moves up, the runner on third scores.
+    /// is the machine's own): batter to first and the forced chain from
+    /// first vacates — a full house scores the run (OBR 5.06(b)(3)(B)).
     Ball,
     /// A strike taken or called. A third strike **is** a strikeout.
     CalledStrike,
@@ -83,8 +83,8 @@ pub enum GameEvent {
     /// A foul ball. Two-strike protection lives here: with two strikes
     /// a foul keeps the count as it was.
     Foul,
-    /// The pitcher hits the batter: batter to first, forced advance when
-    /// loaded, exactly like a walk.
+    /// The pitcher hits the batter: batter to first with the same
+    /// forced-chain semantics as a walk.
     HitByPitch,
     /// Batter reaches safely on a live-ball play (hit, error, fielder's
     /// choice where the batter beats the throw). Runner advances, if

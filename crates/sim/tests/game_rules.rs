@@ -167,18 +167,46 @@ fn fourth_ball_is_a_walk_and_two_strike_foul_holds() {
 }
 
 #[test]
-fn walk_with_runner_aboard_not_loaded_is_a_contradictory_tape() {
+fn walk_forces_only_the_chain_from_first() {
+    // OBR 5.06(b)(3)(B): the first-base runner always vacates; further
+    // runners vacate only while the chain behind them holds. Here:
+    // runners on first and third (second empty) — the third-base
+    // runner is NOT forced, and no run scores.
     let mut g = game(true);
     g.apply(GameEvent::HitByPitch)
-        .unwrap_or_else(|e| panic!("rules fixture: {e}")); // runner on first
-    for _ in 0..3 {
+        .unwrap_or_else(|e| panic!("rules fixture: {e}")); // A on first
+    g.apply(GameEvent::BatterSafe { base: Base::Third })
+        .unwrap_or_else(|e| panic!("rules fixture: {e}")); // B on third
+    let a = g.team(TeamIndex::Away).bases()[0].unwrap_or_else(|| panic!("A aboard first"));
+    let b = g.team(TeamIndex::Away).bases()[2].unwrap_or_else(|| panic!("B aboard third"));
+    for _ in 0..4 {
         g.apply(GameEvent::Ball)
             .unwrap_or_else(|e| panic!("rules fixture: {e}"));
     }
-    let before = g.state_digest();
-    let err = refused(&mut g, GameEvent::Ball);
-    assert!(matches!(err, ApplyError::ForceConflict), "{err}");
-    assert_eq!(g.state_digest(), before, "rejection purity");
+    let t = g.team(TeamIndex::Away);
+    let walked = t.batting()[2]; // third batter of the frame
+    assert_eq!(t.bases(), &[Some(walked), Some(a), Some(b)]);
+    assert_eq!(t.runs(), 0, "the unforced third-base runner stays put");
+}
+
+#[test]
+fn two_runner_walk_chain_pushes_first_and_second() {
+    // Chain of two: first and second occupied, third empty — both
+    // forced; third base receives the second-base runner; no run.
+    let mut g = game(true);
+    g.apply(GameEvent::HitByPitch)
+        .unwrap_or_else(|e| panic!("rules fixture: {e}"));
+    g.apply(GameEvent::BatterSafe { base: Base::Second })
+        .unwrap_or_else(|e| panic!("rules fixture: {e}"));
+    let a = g.team(TeamIndex::Away).bases()[0].unwrap_or_else(|| panic!("A aboard first"));
+    for _ in 0..4 {
+        g.apply(GameEvent::Ball)
+            .unwrap_or_else(|e| panic!("rules fixture: {e}"));
+    }
+    let t = g.team(TeamIndex::Away);
+    assert_eq!(t.bases()[1], Some(a), "first-base runner forced to second");
+    assert!(t.bases()[2].is_some(), "chain extended to third");
+    assert_eq!(t.runs(), 0);
 }
 
 #[test]
@@ -373,6 +401,72 @@ fn away_lead_survives_the_bottom_and_wins() {
     assert_eq!(g.team(TeamIndex::Away).runs(), 1);
 }
 
+#[test]
+fn leading_home_team_never_bats_last_frame() {
+    // OBR: with a lead to keep, the home team does not bat in the
+    // bottom of the final regulation frame — the game ends after top.
+    let mut g = game(true);
+    for _ in 0..7 {
+        three_outs(&mut g);
+        three_outs(&mut g);
+    }
+    three_outs(&mut g); // top 8th
+    g.apply(GameEvent::HomeRun)
+        .unwrap_or_else(|e| panic!("rules fixture: {e}")); // home 1, bottom 8th
+    three_outs(&mut g); // bottom 8th done -> top 9th
+    assert_eq!((g.inning(), g.half()), (9, Half::Top));
+    assert_eq!(g.status(), Status::Live, "a lead to keep waits for top");
+    three_outs(&mut g); // top 9th done; home holds the lead
+    assert_eq!(
+        g.status(),
+        Status::Final {
+            result: FinalResult::Home
+        }
+    );
+    // The bottom of the 9th is never played; 17 halves completed, the
+    // last checkpoint being the top of the 9th itself.
+    assert_eq!(g.checkpoints().len(), 17);
+    let last = g
+        .checkpoints()
+        .last()
+        .unwrap_or_else(|| panic!("trail nonempty"));
+    assert_eq!((last.inning, last.half_ended), (9, Half::Top));
+}
+
+#[test]
+fn walk_off_walk_is_a_real_walk_off() {
+    // The full-house force can score the winning run: bases loaded,
+    // one down, bottom of the 9th, tie game — the fourth ball wins it.
+    let mut g = game(true);
+    for _ in 0..8 {
+        three_outs(&mut g);
+        three_outs(&mut g);
+    }
+    three_outs(&mut g); // top 9th
+    g.apply(GameEvent::BatterPutOut)
+        .unwrap_or_else(|e| panic!("rules fixture: {e}")); // one down
+    g.apply(GameEvent::HitByPitch)
+        .unwrap_or_else(|e| panic!("rules fixture: {e}"));
+    g.apply(GameEvent::BatterSafe { base: Base::Second })
+        .unwrap_or_else(|e| panic!("rules fixture: {e}"));
+    g.apply(GameEvent::BatterSafe { base: Base::Third })
+        .unwrap_or_else(|e| panic!("rules fixture: {e}"));
+    for _ in 0..3 {
+        g.apply(GameEvent::Ball)
+            .unwrap_or_else(|e| panic!("rules fixture: {e}"));
+    }
+    assert_eq!(g.status(), Status::Live, "full count, full house, tied");
+    g.apply(GameEvent::Ball)
+        .unwrap_or_else(|e| panic!("rules fixture: {e}")); // scores, wins
+    assert_eq!(g.team(TeamIndex::Home).runs(), 1);
+    assert_eq!(
+        g.status(),
+        Status::Final {
+            result: FinalResult::Home
+        }
+    );
+}
+
 // ---- substitutions ----
 
 #[test]
@@ -386,7 +480,7 @@ fn dh_mode_relief_pitching_leaves_the_order_alone() {
     })
     .unwrap_or_else(|e| panic!("rules fixture: {e}"));
     let t = g.team(TeamIndex::Away);
-    assert_eq!(t.defense()[Field::PITCHER_INDEX], reliever);
+    assert_eq!(t.defense()[Field::Pitcher.index()], reliever);
     assert!(
         !t.batting().contains(&reliever),
         "the DH still owns the slot"
@@ -406,7 +500,7 @@ fn no_dh_relief_pitcher_inherits_the_batting_slot() {
     })
     .unwrap_or_else(|e| panic!("rules fixture: {e}"));
     let t = g.team(TeamIndex::Away);
-    assert_eq!(t.defense()[sim::game::Field::PITCHER_INDEX], reliever);
+    assert_eq!(t.defense()[sim::game::Field::Pitcher.index()], reliever);
     assert_eq!(
         t.batting()[8],
         reliever,
