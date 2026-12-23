@@ -5,6 +5,12 @@
 # entry carries a provenance comment. Sweep of record: 2026-12-20, full tree.
 
 [default.extend-identifiers]
+# docs/HISTORY.md T-164 slice-2 entry: "Vell" is the RETIRED fictional
+# surname quoted as evidence of its own rename (Iris Vell -> Iris Vale in
+# the example-league fixtures, 2026-12-22, before first commit). The
+# narrative must be able to name what the checker objected to; the live
+# tree contains only "Vale". Not "Well".
+Vell = "Vell"
 # docs/HISTORY.md naming-round entry "Intentional Walk (ALS charity walks)" —
 # ALS = amyotrophic lateral sclerosis (the charity-walk org), not "ALSO".
 ALS = "ALS"

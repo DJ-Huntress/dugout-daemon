@@ -6,6 +6,73 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-22
 
+### Review round on the T-164 code (maintainer read-through, pre-merge)
+- Seven review questions; five ratified by reasoning, two became fixes.
+  **Ratified:** authored ids over UUIDs (content identity must survive
+  byte round-trips — the byte wall hashes objects; a random id would
+  split one team into many identities across saves, and UUIDs would
+  force side-car name maps anyway; the editor auto-proposes ids, so
+  authored ≠ hand-typed. Duplicate-import policy: refuse, never
+  auto-rename — 006). **Fixed:** (1) `Team` was defined in `league.rs`
+  while the loader loaded team objects standalone — the module graph
+  contradicted the domain; teams are first-class (`team.rs`), a league
+  is a bundle of pins, not an owner. (2) `DesignatedHitter` was in the
+  roster `Position` enum — positions are defensive capability; the DH
+  is a lineup slot under `universal_dh` (M2-3 lineup builder), never a
+  roster fact; corpus players repositioned while v1 is unmerged — the
+  format freeze absorbs it for free, exactly what deferring it bought.
+  (3) roster floors: active AND game-day ≥ 9 (nine field a defense;
+  the DH never lowers the bar) — replacing a placeholder "≥ 1".
+- **Factual corrections logged:** the baseline profile is *not* "modern
+  MLB" — modern MLB runs the extra-innings designated runner (2023), a
+  pitch timer (15/20s, revised 2024), 26-man in-season active (40-man
+  is the offseason/off-options **tier**, not our active cap), and the
+  universal DH. Defaults stay off (unimplemented knobs must never
+  pretend on); "Modern MLB" becomes a *content profile* when the knobs
+  implement, with auto-runner as a mode (`off | extra-innings |
+  always`) — richer knob semantics parked for the rules arc. Fixture
+  and doc naming de-claimed to match.
+- **Id rationale, second pass (same review thread — the first answer
+  was rhetoric, not engineering):** "ids are facts about the content"
+  overstated. The real rules: never *generate* ids at load (byte wall);
+  keep them stable because *downstream references* key on them —
+  box-score history and tapes (T-121) attach careers to ids. A
+  create-time UUID satisfies the determinism rule fine; authored-but-
+  readable won on legibility of diffs/logs/hand-authored files, with
+  the editor auto-proposing ids. The maintainer's export-iteration
+  friction is real and was ruled a GAP, not a refutation: the answer is
+  an explicit duplicate/derive VERB (editor "duplicate as new" with
+  auto-generated fresh ids; import copy-mode "these are mine now"),
+  never silent regenerate-on-collision — the latter splits a shared
+  player's career across two identities invisibly, the worst failure
+  mode of the stats layer. Loader collision policy stays refuse; verb
+  lands with the editor arc (T-018 family).
+- **Id debate closed (third pass — maintainer dismantled the diff/log
+  arguments correctly):** stable ids never appear in diffs (names sit
+  adjacent; users don't read logs), and the export → edit → re-import
+  round-trip collides identically under UUIDs — the friction was always
+  POLICY, never format. Final doctrine: format is an implementation
+  detail under three constraints (never generate at load; stable once
+  shipped; charset-safe); readable wins only where hand-authored
+  *references* genuinely bite. Verb family gains its second member:
+  **update-same-id** (round-trip edit: identity preserved ⇒ stats
+  flow; pin-by-value protects already-pinned seasons; confirm on a
+  shown diff), beside duplicate-as-new — which readable format serves
+  better (derived readable variant ids). Docstrings corrected in place
+  rather than left overclaiming.
+- **Id debate final close — default scheme DEFERRED, not decided**
+  (maintainer, 2026-12-22): hand-authored references lost their last
+  realistic ground (users don't hand-write trade records/schedules/
+  manifests — tools generate them), and accept-screen friction argues
+  ids nobody should police shouldn't pose as readable. Reversibility
+  verified: the loader never validates generation scheme — UUID fits
+  the current charset today; old readable ids stay valid strings;
+  mixed-scheme libraries are legal by construction; the only one-way
+  door is user saves (ledger ratchet ②, M2-6). Default scheme ships
+  with the editor arc (T-018) where confirm-screen friction is
+  measurable; test fixtures stay readable as self-documenting
+  test assets, explicitly not a product claim.
+
 ### cargo-vet doctrine: the record is the gate (ADR-0029 supersedes ADR-0020)
 - **Trigger:** T-164's serde import turned `cargo vet` red — 11 crates,
   ~161k-line self-audit backlog. Maintainer investigation found the
@@ -70,6 +137,57 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   source" stays fail-closed. Battery grew to **12 cases** (epoch-form
   parsing, fallback-rescue positive, both-sources-silent negative); live
   cold run 0.4s, pacing gone.
+
+### T-164 slice 2: the loader, the example league, and the format freeze (ADR-0030)
+- **Landed on `agent/m2-1-library-seed` (unpushed — vet honestly red on
+  serde until the maintainer records acceptance, exactly the designed
+  posture):** `persist::library` — the JSON DTO seam (exact field lists,
+  `deny_unknown_fields`, stable snake_case wire tokens, ContentId
+  charset) and the directory loader: `league.json` required,
+  `profile.json`/`team.*.json` optional objects, cross-file id
+  collisions refuse (006: nothing overwrites anything), collect-all
+  errors with author-rooted dot-paths, sorted directory reads so file
+  order never becomes content luck.
+- **Example league checked in as law corpus:** `lg.tidewater` — two
+  fictional teams (ADR-0007), degenerate 26/26 modern profile, 13-man
+  rosters under the cap (caps are not quotas, ADR-0024), plus a
+  `README.md` in the directory on purpose: the loader ignoring
+  non-library files is tested behavior. **16 loader tests** — 3
+  positives + 13 negatives (envelope, tokens, charset, collisions,
+  collect-all-pairs-two-defects-together). Workspace: **64 tests, all
+  green**; every local gate green except vet-by-design.
+- **ADR-0030 (JSON league format v1) ships with the slice** — the
+  deferral ruling said the ADR belongs where reversal gets expensive,
+  and checked-in bytes + future pack/DB-import consumers are that
+  moment. Envelope (`format_version` refuses anything but what the
+  build reads; `kind`), no `flatten` (serde forbids it with strictness
+  — profiles nest), TOML demoted to possible import-time front-end,
+  binary packs deferred to T-121 reading through the same DTO seam.
+- **Acceptance recorded (2026-12-22, on-branch, per the WIP ruling):**
+  maintainer `cargo vet trust` output — `[[trusted]]` stanzas for all 11
+  crates (dtolnay ×10, BurntSushi `memchr`), window to 2027-12-23, in
+  `audits.toml` (valid in either record file). `zmij` confirmed
+  dtolnay-published. **First live fire of provenance Rule A caught real
+  drift:** the drafted rationale row named only the tree's headline
+  crates in backticks, so the gate refused until every stanza's crate
+  was ledger-named — the row now enumerates the full tree and marks
+  `ryu` as departed the resolution (`zmij` replaced it; any return
+  re-gates). vet: 12/12 fully vetted. The license gate then caught what
+  no one had noticed: `unicode-ident` relicensed
+  `(MIT OR Apache-2.0) AND Unicode-3.0` — the allow-list knew
+  Unicode-DFS-2016, not Unicode-3.0. Companion proposed for the branch
+  (deny.toml is gated): one-word addition, OSI-approved license,
+  rationale in the row. Gates exist to be surprised once, then write it
+  down.
+- **Small truths found building:** serde's `deny_unknown_fields`
+  collides with `#[serde(flatten)]` at compile time (the nested
+  `profile` object is that constraint, not style); the workspace
+  `HashSet` ban reaches every crate — the loader's membership checks
+  use the house `Vec` pattern, correctly; and the typos runner flagged
+  a fictional surname (`Vell`) in fixture bytes — renamed at source
+  (`Vale`) rather than word-listed, per the prose-cleanliness ruling.
+  Fixture renames of law corpus happened *before* first commit, while
+  it was still free.
 
 ### M2-1 T-164 design rulings + content-model slice
 - **Maintainer rulings:** the user-facing store is **the SQLite DB**

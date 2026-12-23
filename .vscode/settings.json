@@ -1,0 +1,8 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["crates/persist/tests/data/**/*.json"],
+      "url": "./docs/schemas/library-v1.schema.json"
+    }
+  ]
+}

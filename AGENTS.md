@@ -17,6 +17,20 @@ Agents write the code; the maintainer reviews.
 - Flow: work on `agent/*` branches → PR → maintainer reviews/labels → human
   merge (merge commits, not squash — authorship is load-bearing). **Never
   push `main`; never rewrite pushed history.**
+- **WIP PRs are the norm, not an escalation (maintainer ruling 2026-12-22):**
+  a red gate (e.g. `cargo vet` awaiting a trust record) never justifies
+  holding work local — push and open the PR **draft**, say what's red and
+  why; branch protection is the merge gate, CI is information. Provenance
+  records land on the branch that adds the dependency (all one story).
+- **Accompanying work ⇒ stay draft until it lands (same ruling):** when a
+  PR needs companion changes to be complete — a gated-file delivery (the
+  agent proposes a patch; the maintainer lands it), a follow-up commit on
+  the same branch, anything outside the agent's write permission — the PR
+  is marked DRAFT until every piece exists, and companions are proposed
+  INTO the same PR/branch whenever the trust model allows, not split into
+  a second PR. Draft is the "don't merge me yet" signal that keeps one
+  story reviewable end to end (lesson of the #28→#29 split: the CI steps
+  belonged inside the doctrine PR's draft, not carried as separate work).
 - Agent commits carry the project GitHub App's bot identity and the
   maintainer's `Co-authored-by:` trailer. That split IS the attribution
   record — do not fake, drop, or "clean up" either identity.
@@ -84,13 +98,15 @@ Agents write the code; the maintainer reviews.
   **now: M2-1 T-164 (+T-153/T-156 ride)** → M2-2 T-007 + checkpoint hash
   (T-004 closes) → M2-3 T-008 (+T-140 rides)/009/010 → M2-4 P3+P4 →
   M2-5 P5 → M2-6 feed/seats/tapes (T-165 tag at first schema). League
-  format: JSON (006 §4 narrowed; ADR with T-164 slice). **T-164 status
-  (2026-12-22):** content-model slice green on `agent/m2-1-library-seed`
-  (unpushed); persist DTO/loader slice waits on the serde acceptance —
-  **stanzas await maintainer `cargo vet trust`** per ADR-0029 (rationale
-  drafted in DEPENDENCIES.md); rusqlite deferred (maintainer: files
-  interim, DB is the user-facing single-file goal; sandbox lacks C
-  headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
+  format: JSON (006 §4 narrowed → ADR-0030, landed with the slice).
+  **T-164 status (2026-12-22):** full slice on **PR #30 (draft)** —
+  serde acceptance + Unicode-3.0 deny allowance both landed on-branch
+  (vet 12/12, licenses ok, all 15 gates green); id-scheme debate closed
+  (default DEFERRED to editor-arc grill, ROADMAP trigger row); awaiting
+  maintainer clicks: ready-for-review + infra-approved label; rusqlite
+  deferred
+  (maintainer: files interim, DB is the user-facing single-file goal;
+  sandbox lacks C headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
   ports review-first; two-way players QUEUED in ROADMAP rules-arc
   kickoff corpus.
 - **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
@@ -104,7 +120,7 @@ Agents write the code; the maintainer reviews.
   zero code dependency (ADR-0016 mannequin-first). Contract must carry:
   face-bone clause, UMPIRE role, palette placeholder, font/glyph coverage
   (ADR-0028). Start trigger: maintainer green-light.
-- **Counters: task IDs from T-168; ADRs from 0030.**
+- **Counters: task IDs from T-168; ADRs from 0031.**
 - **Idea flow:** new ideas → triage via `docs/IDEAS.md` (litmus: touches a
   protocol surface AND late would be expensive → grill now; else park with
   home+trigger). Grill queues live in ROADMAP's trigger table.

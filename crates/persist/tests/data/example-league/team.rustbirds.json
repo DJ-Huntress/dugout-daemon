@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "kind": "team",
+  "id": "t.rustbirds",
+  "name": "Rustbirds",
+  "players": [
+    { "id": "p.rb.c1", "name": "Maggie Torr", "bats": "right", "throws": "right", "primary": "catcher" },
+    { "id": "p.rb.i1", "name": "Cal Draper", "bats": "right", "throws": "right", "primary": "first_base" },
+    { "id": "p.rb.i2", "name": "Nell Okafor", "bats": "switch", "throws": "right", "primary": "second_base" },
+    { "id": "p.rb.i3", "name": "Bram Hale", "bats": "left", "throws": "right", "primary": "third_base" },
+    { "id": "p.rb.ss", "name": "Jo Vantine", "bats": "right", "throws": "right", "primary": "shortstop", "secondary": "second_base" },
+    { "id": "p.rb.lf", "name": "Petra Cole", "bats": "left", "throws": "left", "primary": "left_field" },
+    { "id": "p.rb.cf", "name": "Sil Marlow", "bats": "switch", "throws": "right", "primary": "center_field" },
+    { "id": "p.rb.rf", "name": "Duke Ferren", "bats": "right", "throws": "right", "primary": "right_field" },
+    { "id": "p.rb.u2", "name": "Otto Kranz", "bats": "right", "throws": "right", "primary": "first_base" },
+    { "id": "p.rb.p1", "name": "Iris Vale", "bats": "right", "throws": "left", "primary": "pitcher" },
+    { "id": "p.rb.p2", "name": "Hank Soper", "bats": "right", "throws": "right", "primary": "pitcher" },
+    { "id": "p.rb.u1", "name": "Wren Aldis", "bats": "switch", "throws": "right", "primary": "second_base", "secondary": "shortstop" },
+    { "id": "p.rb.c2", "name": "Fay Booker", "bats": "right", "throws": "right", "primary": "catcher" }
+  ]
+}

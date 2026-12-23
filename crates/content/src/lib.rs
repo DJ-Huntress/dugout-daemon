@@ -6,4 +6,5 @@
 // Float gate levels (clippy.toml lists); sim-tree scope (ADR-0002/T-005).
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
+pub mod library;
 pub mod tuning;

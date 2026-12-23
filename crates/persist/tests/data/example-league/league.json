@@ -1,0 +1,58 @@
+{
+  "format_version": 1,
+  "kind": "league",
+  "id": "lg.tidewater",
+  "name": "Tidewater League",
+  "profile": {
+    "regulation_innings": 9,
+    "auto_runner": false,
+    "tie_after_innings": null,
+    "pitch_clock_secs": null,
+    "shift_restriction": false,
+    "mound_visit_limit": null,
+    "universal_dh": true,
+    "active_roster_size": 26,
+    "gameday_roster_size": 26,
+    "umpire_mode": "canonical"
+  },
+  "teams": [
+    {
+      "id": "t.rustbirds",
+      "name": "Rustbirds",
+      "players": [
+        { "id": "p.rb.c1", "name": "Maggie Torr", "bats": "right", "throws": "right", "primary": "catcher" },
+        { "id": "p.rb.i1", "name": "Cal Draper", "bats": "right", "throws": "right", "primary": "first_base" },
+        { "id": "p.rb.i2", "name": "Nell Okafor", "bats": "switch", "throws": "right", "primary": "second_base" },
+        { "id": "p.rb.i3", "name": "Bram Hale", "bats": "left", "throws": "right", "primary": "third_base" },
+        { "id": "p.rb.ss", "name": "Jo Vantine", "bats": "right", "throws": "right", "primary": "shortstop", "secondary": "second_base" },
+        { "id": "p.rb.lf", "name": "Petra Cole", "bats": "left", "throws": "left", "primary": "left_field" },
+        { "id": "p.rb.cf", "name": "Sil Marlow", "bats": "switch", "throws": "right", "primary": "center_field" },
+        { "id": "p.rb.rf", "name": "Duke Ferren", "bats": "right", "throws": "right", "primary": "right_field" },
+        { "id": "p.rb.u2", "name": "Otto Kranz", "bats": "right", "throws": "right", "primary": "first_base" },
+        { "id": "p.rb.p1", "name": "Iris Vale", "bats": "right", "throws": "left", "primary": "pitcher" },
+        { "id": "p.rb.p2", "name": "Hank Soper", "bats": "right", "throws": "right", "primary": "pitcher" },
+        { "id": "p.rb.u1", "name": "Wren Aldis", "bats": "switch", "throws": "right", "primary": "second_base", "secondary": "shortstop" },
+        { "id": "p.rb.c2", "name": "Fay Booker", "bats": "right", "throws": "right", "primary": "catcher" }
+      ]
+    },
+    {
+      "id": "t.dockyard",
+      "name": "Dockyard Workers",
+      "players": [
+        { "id": "p.dy.c1", "name": "Rusty Pike", "bats": "right", "throws": "right", "primary": "catcher" },
+        { "id": "p.dy.i1", "name": "Marnie Holt", "bats": "left", "throws": "left", "primary": "first_base" },
+        { "id": "p.dy.i2", "name": "Sy Bramley", "bats": "right", "throws": "right", "primary": "second_base" },
+        { "id": "p.dy.i3", "name": "Dot Mercer", "bats": "switch", "throws": "right", "primary": "third_base" },
+        { "id": "p.dy.ss", "name": "Gil Renfrew", "bats": "right", "throws": "right", "primary": "shortstop" },
+        { "id": "p.dy.lf", "name": "Ada Quill", "bats": "left", "throws": "right", "primary": "left_field" },
+        { "id": "p.dy.cf", "name": "Bogdan Rees", "bats": "right", "throws": "right", "primary": "center_field" },
+        { "id": "p.dy.rf", "name": "Lena Ferro", "bats": "switch", "throws": "left", "primary": "right_field" },
+        { "id": "p.dy.u2", "name": "Tom Aldea", "bats": "right", "throws": "right", "primary": "second_base" },
+        { "id": "p.dy.p1", "name": "Kestrel Nash", "bats": "left", "throws": "left", "primary": "pitcher" },
+        { "id": "p.dy.p2", "name": "Ole Sandvik", "bats": "right", "throws": "right", "primary": "pitcher" },
+        { "id": "p.dy.u1", "name": "Pip Harlow", "bats": "right", "throws": "right", "primary": "third_base", "secondary": "first_base" },
+        { "id": "p.dy.c2", "name": "Vera Lindqvist", "bats": "right", "throws": "right", "primary": "catcher" }
+      ]
+    }
+  ]
+}

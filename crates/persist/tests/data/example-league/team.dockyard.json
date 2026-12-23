@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "kind": "team",
+  "id": "t.dockyard",
+  "name": "Dockyard Workers",
+  "players": [
+    { "id": "p.dy.c1", "name": "Rusty Pike", "bats": "right", "throws": "right", "primary": "catcher" },
+    { "id": "p.dy.i1", "name": "Marnie Holt", "bats": "left", "throws": "left", "primary": "first_base" },
+    { "id": "p.dy.i2", "name": "Sy Bramley", "bats": "right", "throws": "right", "primary": "second_base" },
+    { "id": "p.dy.i3", "name": "Dot Mercer", "bats": "switch", "throws": "right", "primary": "third_base" },
+    { "id": "p.dy.ss", "name": "Gil Renfrew", "bats": "right", "throws": "right", "primary": "shortstop" },
+    { "id": "p.dy.lf", "name": "Ada Quill", "bats": "left", "throws": "right", "primary": "left_field" },
+    { "id": "p.dy.cf", "name": "Bogdan Rees", "bats": "right", "throws": "right", "primary": "center_field" },
+    { "id": "p.dy.rf", "name": "Lena Ferro", "bats": "switch", "throws": "left", "primary": "right_field" },
+    { "id": "p.dy.u2", "name": "Tom Aldea", "bats": "right", "throws": "right", "primary": "second_base" },
+    { "id": "p.dy.p1", "name": "Kestrel Nash", "bats": "left", "throws": "left", "primary": "pitcher" },
+    { "id": "p.dy.p2", "name": "Ole Sandvik", "bats": "right", "throws": "right", "primary": "pitcher" },
+    { "id": "p.dy.u1", "name": "Pip Harlow", "bats": "right", "throws": "right", "primary": "third_base", "secondary": "first_base" },
+    { "id": "p.dy.c2", "name": "Vera Lindqvist", "bats": "right", "throws": "right", "primary": "catcher" }
+  ]
+}

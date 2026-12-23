@@ -8,7 +8,12 @@
 # MPL-2.0 tolerated (weak copyleft, file-level); revisit if a shipped dep
 # requires disclosure plumbing.
 allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause",
-         "BSD-3-Clause", "ISC", "Zlib", "MPL-2.0", "Unicode-DFS-2016"]
+         "BSD-3-Clause", "ISC", "Zlib", "MPL-2.0", "Unicode-DFS-2016",
+         # Unicode-3.0 (Unicode License v3, OSI-approved): required by
+         # unicode-ident's (MIT OR Apache-2.0) AND Unicode-3.0 since its
+         # relicensing off Unicode-DFS-2016 — T-164 serde tree arrival,
+         # 2026-12-22. Data-table license; code stays MIT/Apache choice.
+         "Unicode-3.0"]
 private = { ignore = true }
 # rav1e carries the AOM patent grant; record in its audit entry when it arrives.
 
