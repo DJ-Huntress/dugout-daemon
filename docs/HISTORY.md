@@ -96,6 +96,22 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   build reads; `kind`), no `flatten` (serde forbids it with strictness
   — profiles nest), TOML demoted to possible import-time front-end,
   binary packs deferred to T-121 reading through the same DTO seam.
+- **Acceptance recorded (2026-12-22, on-branch, per the WIP ruling):**
+  maintainer `cargo vet trust` output — `[[trusted]]` stanzas for all 11
+  crates (dtolnay ×10, BurntSushi `memchr`), window to 2027-12-23, in
+  `audits.toml` (valid in either record file). `zmij` confirmed
+  dtolnay-published. **First live fire of provenance Rule A caught real
+  drift:** the drafted rationale row named only the tree's headline
+  crates in backticks, so the gate refused until every stanza's crate
+  was ledger-named — the row now enumerates the full tree and marks
+  `ryu` as departed the resolution (`zmij` replaced it; any return
+  re-gates). vet: 12/12 fully vetted. The license gate then caught what
+  no one had noticed: `unicode-ident` relicensed
+  `(MIT OR Apache-2.0) AND Unicode-3.0` — the allow-list knew
+  Unicode-DFS-2016, not Unicode-3.0. Companion proposed for the branch
+  (deny.toml is gated): one-word addition, OSI-approved license,
+  rationale in the row. Gates exist to be surprised once, then write it
+  down.
 - **Small truths found building:** serde's `deny_unknown_fields`
   collides with `#[serde(flatten)]` at compile time (the nested
   `profile` object is that constraint, not style); the workspace

@@ -99,11 +99,11 @@ Agents write the code; the maintainer reviews.
   (T-004 closes) → M2-3 T-008 (+T-140 rides)/009/010 → M2-4 P3+P4 →
   M2-5 P5 → M2-6 feed/seats/tapes (T-165 tag at first schema). League
   format: JSON (006 §4 narrowed → ADR-0030, landed with the slice).
-  **T-164 status (2026-12-22):** full slice — model, loader, example
-  league, ADR-0030 — green locally on `agent/m2-1-library-seed`
-  (unpushed); push awaits the serde acceptance — **stanzas await
-  maintainer `cargo vet trust`** per ADR-0029 (rationale drafted in
-  DEPENDENCIES.md; branch then merges main and ships); rusqlite deferred
+  **T-164 status (2026-12-22):** full slice on **PR #30 (draft)** —
+  serde acceptance recorded on-branch (vet 12/12, stanzas to 2027-12-23,
+  ledger row enumerates the tree per Rule A); outstanding companion:
+  `deny.toml` Unicode-3.0 allowance (gated; proposed in PR body —
+  `unicode-ident` relicensed); rusqlite deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
   sandbox lacks C headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
   ports review-first; two-way players QUEUED in ROADMAP rules-arc
