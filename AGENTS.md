@@ -100,10 +100,11 @@ Agents write the code; the maintainer reviews.
   M2-5 P5 → M2-6 feed/seats/tapes (T-165 tag at first schema). League
   format: JSON (006 §4 narrowed → ADR-0030, landed with the slice).
   **T-164 status (2026-12-22):** full slice on **PR #30 (draft)** —
-  serde acceptance recorded on-branch (vet 12/12, stanzas to 2027-12-23,
-  ledger row enumerates the tree per Rule A); outstanding companion:
-  `deny.toml` Unicode-3.0 allowance (gated; proposed in PR body —
-  `unicode-ident` relicensed); rusqlite deferred
+  serde acceptance + Unicode-3.0 deny allowance both landed on-branch
+  (vet 12/12, licenses ok, all 15 gates green); id-scheme debate closed
+  (default DEFERRED to editor-arc grill, ROADMAP trigger row); awaiting
+  maintainer clicks: ready-for-review + infra-approved label; rusqlite
+  deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
   sandbox lacks C headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
   ports review-first; two-way players QUEUED in ROADMAP rules-arc
