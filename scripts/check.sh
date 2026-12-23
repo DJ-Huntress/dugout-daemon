@@ -96,6 +96,22 @@ echo "== manifest self-test (M1 exit F1: the gate re-runs its own negative batte
 # re-verified mechanically each run (10 negatives + positive control).
 scripts/selftest-manifest.sh
 
+echo "== provenance record gate (ADR-0029: green = recorded, not safe) =="
+# Every [[trusted]] acceptance names its rationale row here; no Tier-1
+# (sim-tree) crate rides publisher trust. Fail-closed on missing record.
+scripts/check-provenance.sh
+
+echo "== provenance self-test (F1 doctrine: the gate re-runs its battery) =="
+scripts/selftest-provenance.sh
+
+echo "== crate-age floor (ADR-0029 decision 6: seven quiet days in the wild) =="
+# No third-party pin younger than 7 days: day-0 releases carry no
+# ecosystem mileage and no advisories. Fail-closed; no exemptions.
+scripts/check-crate-age.sh
+
+echo "== crate-age self-test (F1 doctrine: the gate re-runs its battery) =="
+scripts/selftest-crate-age.sh
+
 echo "== in-cell double-run (TESTING-CI §3: permanent M1 exit criterion) =="
 # Same cell, same seed, TWO process runs of the emitter, byte-compared.
 scripts/double-run.sh

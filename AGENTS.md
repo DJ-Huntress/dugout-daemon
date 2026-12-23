@@ -23,7 +23,7 @@ Agents write the code; the maintainer reviews.
 - Before requesting review, an agent self-reviews its own non-trivial diff
   (correctness vs spec-compliance axes; Rust security checklist for
   memory/unsafe/concurrency-shaped changes). Determinism quarantine
-  (ADR-0020: sim-tree allowlist `{sim, content, libm, std}`) is CI-enforced
+  (ADR-0029: sim-tree allowlist `{sim, content, libm, std}`) is CI-enforced
   from M1.
 - Decision flow: agents propose, maintainer rules; every decision gets a
   dated `docs/HISTORY.md` entry (and an ADR when it clears the ADR bar).
@@ -58,8 +58,11 @@ Agents write the code; the maintainer reviews.
   propose, don't land.
 - **Never edit the README disclaimer block** (between its markers) or any
   prose that claims what a human did. Propose wording in chat.
-- If `cargo vet` fails on a new/updated dependency: stop and ask. Never add
-  an exemption or audit entry to make CI pass.
+- `cargo vet` green means **a current provenance decision is recorded** —
+  audit or dated publisher-acceptance — never "proven safe" (ADR-0029). Red
+  = an unprovenanced crate arrived or a window lapsed: stop and surface it.
+  Never record stanzas/exemptions yourself — trust entries are maintainer-
+  recorded; agents propose rationale + exact command.
 - This repo uses the **SHA-256 git object format**: object ids are 64 hex
   characters. Never assume the 40-char SHA-1 shape in tooling, regexes, or
   comparisons; CI actions pins require checkout >= 6.0.3 accordingly.
@@ -77,12 +80,17 @@ Agents write the code; the maintainer reviews.
   `71364ba`: 10/10 local gates + 9/9 CI contexts + 32/32 tests, both sides.
 - **Now working: M2 first playable (headless-complete)** — build order
   RULED 2026-12-22 (full phase table: HISTORY "M2 build order ruled"):
-  M2-0 F1 manifest self-test ✓ DONE 2026-12-22 (HISTORY "F1 closed";
-  11 local gates; CI step proposed) → **now: M2-1 T-164 (+T-153/T-156
-  ride)** → M2-2 T-007 + checkpoint hash (T-004 closes) → M2-3 T-008
-  (+T-140 rides)/009/010 → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
-  (T-165 tag at first schema). League format: JSON (006 §4 narrowed;
-  ADR with T-164 slice). Carry-in reuse queue (HISTORY 2026-12-19)
+  M2-0 F1 manifest self-test ✓ DONE 2026-12-22 (HISTORY "F1 closed") →
+  **now: M2-1 T-164 (+T-153/T-156 ride)** → M2-2 T-007 + checkpoint hash
+  (T-004 closes) → M2-3 T-008 (+T-140 rides)/009/010 → M2-4 P3+P4 →
+  M2-5 P5 → M2-6 feed/seats/tapes (T-165 tag at first schema). League
+  format: JSON (006 §4 narrowed; ADR with T-164 slice). **T-164 status
+  (2026-12-22):** content-model slice green on `agent/m2-1-library-seed`
+  (unpushed); persist DTO/loader slice waits on the serde acceptance —
+  **stanzas await maintainer `cargo vet trust`** per ADR-0029 (rationale
+  drafted in DEPENDENCIES.md); rusqlite deferred (maintainer: files
+  interim, DB is the user-facing single-file goal; sandbox lacks C
+  headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
   ports review-first; two-way players QUEUED in ROADMAP rules-arc
   kickoff corpus.
 - **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
@@ -96,7 +104,7 @@ Agents write the code; the maintainer reviews.
   zero code dependency (ADR-0016 mannequin-first). Contract must carry:
   face-bone clause, UMPIRE role, palette placeholder, font/glyph coverage
   (ADR-0028). Start trigger: maintainer green-light.
-- **Counters: task IDs from T-168; ADRs from 0029.**
+- **Counters: task IDs from T-168; ADRs from 0030.**
 - **Idea flow:** new ideas → triage via `docs/IDEAS.md` (litmus: touches a
   protocol surface AND late would be expensive → grill now; else park with
   home+trigger). Grill queues live in ROADMAP's trigger table.
@@ -155,7 +163,7 @@ unlockable door, never a silent wall.
 - Working docs map: `docs/ROADMAP.md` (order+triggers) → `docs/specs/NNN-*`
   (what) → `docs/adr/` (why) → `GLOSSARY.md` (words) → `docs/IDEAS.md`
   (parked+triggers) → `docs/HISTORY.md` (narrative) → `docs/DEPENDENCIES.md`
-  (+ deny.toml / supply-chain/, ADR-0020) → `docs/TESTING-CI.md` (test
+  (+ deny.toml / supply-chain/, ADR-0029) → `docs/TESTING-CI.md` (test
   tiers, CI matrix, flake/fuzz policy, M4 release gate, M0 checklist §9).
 
 ## Conventions for future sessions
