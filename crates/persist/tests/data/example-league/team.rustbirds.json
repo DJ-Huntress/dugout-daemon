@@ -12,7 +12,7 @@
     { "id": "p.rb.lf", "name": "Petra Cole", "bats": "left", "throws": "left", "primary": "left_field" },
     { "id": "p.rb.cf", "name": "Sil Marlow", "bats": "switch", "throws": "right", "primary": "center_field" },
     { "id": "p.rb.rf", "name": "Duke Ferren", "bats": "right", "throws": "right", "primary": "right_field" },
-    { "id": "p.rb.dh", "name": "Otto Kranz", "bats": "right", "throws": "right", "primary": "designated_hitter" },
+    { "id": "p.rb.u2", "name": "Otto Kranz", "bats": "right", "throws": "right", "primary": "first_base" },
     { "id": "p.rb.p1", "name": "Iris Vale", "bats": "right", "throws": "left", "primary": "pitcher" },
     { "id": "p.rb.p2", "name": "Hank Soper", "bats": "right", "throws": "right", "primary": "pitcher" },
     { "id": "p.rb.u1", "name": "Wren Aldis", "bats": "switch", "throws": "right", "primary": "second_base", "secondary": "shortstop" },

@@ -14,6 +14,7 @@ pub mod ids;
 pub mod league;
 pub mod profile;
 pub mod roster;
+pub mod team;
 
 use std::fmt;
 

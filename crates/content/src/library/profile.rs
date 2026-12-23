@@ -215,10 +215,22 @@ impl RulesProfile {
                 ),
             ));
         }
-        if self.active_roster_size == 0 {
+        if self.active_roster_size < 9 {
             out.push(ValidationError::new(
                 "profile.active_roster_size",
-                "active roster must be at least 1",
+                format!(
+                    "active roster of {} cannot field a defense: baseball needs 9, and the DH never lowers that bar",
+                    self.active_roster_size
+                ),
+            ));
+        }
+        if self.gameday_roster_size < 9 {
+            out.push(ValidationError::new(
+                "profile.gameday_roster_size",
+                format!(
+                    "game-day roster of {} cannot field a defense: 9 is the floor for any playable day",
+                    self.gameday_roster_size
+                ),
             ));
         }
         if self.regulation_innings == 0 {
@@ -243,7 +255,17 @@ impl RulesProfile {
     }
 }
 
-/// The modern-baseball defaults (ADR-0025's validation yardstick).
+/// The **baseline** defaults (ADR-0025's validation yardstick).
+///
+/// Honest naming matters here (review 2026-12-22): these are the
+/// unimplemented-knob-safe defaults, *not* "modern MLB", which since
+/// 2023 actually uses the auto runner (extra innings), a pitch timer
+/// (15/20s, revised 2024), a 26-man in-season active roster (40-man is
+/// the offseason/off-options tier), and the universal DH. When the
+/// rules arc implements those knobs, a "Modern MLB" data profile ships
+/// as content — with richer knob semantics than today's booleans
+/// (e.g. auto runner off | extra-innings | always). Defaults stay off
+/// because an unimplemented knob must never pretend to be on.
 #[must_use]
 pub fn default_profile() -> RulesProfile {
     RulesProfile {
@@ -318,6 +340,36 @@ mod tests {
         assert!(
             errs.iter().any(|e| e.message.contains("not in this build")),
             "declared-knob finding missing: {errs:?}"
+        );
+    }
+
+    #[test]
+    fn rosters_under_nine_rejected() {
+        // Baseball fields 9; the DH never lowers that bar (review
+        // 2026-12-22: an active roster of 1 could never take a legal
+        // defense, which the old >= 1 rule happily blessed).
+        let mut p = default_profile();
+        p.active_roster_size = 8;
+        p.gameday_roster_size = 8;
+        let errs = p.validate();
+        assert!(
+            errs.iter().any(|e| e.path == "profile.active_roster_size"
+                && e.message.contains("cannot field a defense")),
+            "active floor finding missing: {errs:?}"
+        );
+        assert!(
+            errs.iter().any(|e| e.path == "profile.gameday_roster_size"
+                && e.message.contains("cannot field a defense")),
+            "game-day floor finding missing: {errs:?}"
+        );
+        // 9/9 is exactly legal — a floor, not a quota.
+        let mut ok = default_profile();
+        ok.active_roster_size = 9;
+        ok.gameday_roster_size = 9;
+        assert!(
+            !ok.validate()
+                .iter()
+                .any(|e| e.message.contains("cannot field a defense")),
         );
     }
 

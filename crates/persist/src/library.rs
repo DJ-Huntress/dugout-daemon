@@ -16,9 +16,10 @@
 
 use content::library::ValidationError;
 use content::library::ids::ContentId;
-use content::library::league::{League, Team};
+use content::library::league::League;
 use content::library::profile::{RulesProfile, UmpireMode};
 use content::library::roster::{Bats, Player, Position, Roster, Throws};
+use content::library::team::Team;
 use serde::Deserialize;
 use std::path::Path;
 
@@ -339,7 +340,7 @@ fn roster_from_dtos(players: &[PlayerDto], root: &str, errs: &mut Vec<Validation
             None => {
                 errs.push(ValidationError::new(
                     format!("{path}.primary"),
-                    format!("unknown position {:?} (known: pitcher, catcher, first_base, second_base, third_base, shortstop, left_field, center_field, right_field, designated_hitter)", d.primary),
+                    format!("unknown position {:?} (known: pitcher, catcher, first_base, second_base, third_base, shortstop, left_field, center_field, right_field — defensive positions only; the DH is a lineup slot, not a roster position)", d.primary),
                 ));
                 Position::Pitcher
             }
@@ -380,7 +381,6 @@ fn position_token(tok: &str) -> Option<Position> {
         Position::LeftField,
         Position::CenterField,
         Position::RightField,
-        Position::DesignatedHitter,
     ]
     .into_iter()
     .find(|pos| pos.as_str() == tok)

@@ -32,7 +32,12 @@ pub enum Throws {
     Left,
 }
 
-/// Defensive positions (lineup and sub-legality vocabulary for T-007).
+/// The nine **defensive** positions (lineup and sub-legality vocabulary
+/// for T-007). Deliberately defense-only (maintainer ruling, 2026-12-22
+/// review): the DH is a game-day **lineup slot**, not a position anyone
+/// fields — a pure-hitter player still carries a defensive primary here,
+/// and "is this lineup legal under `universal_dh`?" is a lineup-builder
+/// question (M2-3), never a roster question.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Position {
     /// The pitcher's spot.
@@ -53,8 +58,6 @@ pub enum Position {
     CenterField,
     /// Right field.
     RightField,
-    /// The bat-for-slot; no defense (rule-gated by `universal_dh`).
-    DesignatedHitter,
 }
 
 impl Position {
@@ -71,7 +74,6 @@ impl Position {
             Self::LeftField => "left_field",
             Self::CenterField => "center_field",
             Self::RightField => "right_field",
-            Self::DesignatedHitter => "designated_hitter",
         }
     }
 }

@@ -3,6 +3,20 @@
 //! derived from names, never generated from wall-clock or randomness
 //! (determinism: the same bytes must load to the same ids on every
 //! platform, forever).
+//!
+//! Why authored instead of UUID (maintainer question, 2026-12-22
+//! review): identity here is **content identity** — the byte wall
+//! hashes objects, so an id that regenerates per export (random UUID)
+//! would split one team into many identities across saves; UUIDs also
+//! make review diffs opaque and force a side-car name map anyway. The
+//! in-game editor (T-018) auto-proposes ids from display names, so
+//! "authored" never means "hand-typed at a keyboard".
+//!
+//! Collision policy (the duplicate-import question): two files bearing
+//! one object id in the same library **refuse** (cross-file check in
+//! the loader); 006's "nothing overwrites anything" rules out silent
+//! rename-on-conflict. Resolution is an author action — edit one id or
+//! export one object elsewhere — never a loader decision.
 
 use super::ValidationError;
 

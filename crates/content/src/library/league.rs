@@ -2,23 +2,14 @@
 //! promoting ADR-0009's by-value snapshot to league scale). A loaded
 //! league owns its profile and team copies — editing a library object
 //! can never mutate an existing league; "adopt current version" is a
-//! later editor verb, not a loader behavior.
+//! later editor verb, not a loader behavior. Teams themselves are
+//! standalone objects ([`super::team`]); a league is a bundle of pins,
+//! not an owner.
 
 use super::ValidationError;
 use super::ids::ContentId;
 use super::profile::RulesProfile;
-use super::roster::Roster;
-
-/// A team as pinned by a league: identity, display name, roster copy.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Team {
-    /// Stable library id (pinned alongside its value).
-    pub id: ContentId,
-    /// Mutable display name.
-    pub name: String,
-    /// The roster snapshot this league plays with.
-    pub roster: Roster,
-}
+use super::team::Team;
 
 /// A league: profile + pinned teams, as one validated unit.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -12,7 +12,7 @@
     { "id": "p.dy.lf", "name": "Ada Quill", "bats": "left", "throws": "right", "primary": "left_field" },
     { "id": "p.dy.cf", "name": "Bogdan Rees", "bats": "right", "throws": "right", "primary": "center_field" },
     { "id": "p.dy.rf", "name": "Lena Ferro", "bats": "switch", "throws": "left", "primary": "right_field" },
-    { "id": "p.dy.dh", "name": "Tom Aldea", "bats": "right", "throws": "right", "primary": "designated_hitter" },
+    { "id": "p.dy.u2", "name": "Tom Aldea", "bats": "right", "throws": "right", "primary": "second_base" },
     { "id": "p.dy.p1", "name": "Kestrel Nash", "bats": "left", "throws": "left", "primary": "pitcher" },
     { "id": "p.dy.p2", "name": "Ole Sandvik", "bats": "right", "throws": "right", "primary": "pitcher" },
     { "id": "p.dy.u1", "name": "Pip Harlow", "bats": "right", "throws": "right", "primary": "third_base", "secondary": "first_base" },

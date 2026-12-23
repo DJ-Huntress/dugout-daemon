@@ -2,7 +2,7 @@
   "format_version": 1,
   "kind": "profile",
   "id": "rp.modern",
-  "name": "Modern Baseball (degenerate rosters)",
+  "name": "Baseline defaults (no unimplemented rules on; degenerate roster tiers)",
   "profile": {
     "regulation_innings": 9,
     "auto_runner": false,
