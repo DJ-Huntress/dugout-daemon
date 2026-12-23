@@ -5,18 +5,33 @@
 //! platform, forever).
 //!
 //! Why authored instead of UUID (maintainer question, 2026-12-22
-//! review): identity here is **content identity** — the byte wall
-//! hashes objects, so an id that regenerates per export (random UUID)
-//! would split one team into many identities across saves; UUIDs also
-//! make review diffs opaque and force a side-car name map anyway. The
-//! in-game editor (T-018) auto-proposes ids from display names, so
-//! "authored" never means "hand-typed at a keyboard".
+//! review, second pass — the first answer here overstated): identity
+//! is a **stable reference**, not identity metaphysics. A create-time
+//! UUID would satisfy determinism (the true rule is *never generate ids
+//! at load*; generating once at creation and shipping it in the bytes
+//! is equally legal). Authored-but-readable ids won on ergonomics:
+//! diffs, logs, and hand-authored files stay legible, and the in-game
+//! editor (T-018) auto-proposes ids from display names, so "authored"
+//! never means "hand-typed at a keyboard".
+//!
+//! The stability that matters lives in what references the id
+//! *downstream*: box-score history and tapes (T-121) key stats by id,
+//! so a player's career survives being imported between saves. That is
+//! also why collision resolution is refuse-then-authored, never silent
+//! regenerate-on-import: rewriting ids on conflict would split one
+//! shared player's career across two identities invisibly. The
+//! friction that creates — iterating variants of a team means new ids
+//! per copy — is real, and the answer ruled here is a VERB, not a
+//! policy flip: "duplicate as new" in the editor (fresh ids
+//! auto-generated) and an explicit import copy-mode ("these are mine
+//! now"). Regeneration belongs to author intent, recorded as such.
 //!
 //! Collision policy (the duplicate-import question): two files bearing
 //! one object id in the same library **refuse** (cross-file check in
 //! the loader); 006's "nothing overwrites anything" rules out silent
-//! rename-on-conflict. Resolution is an author action — edit one id or
-//! export one object elsewhere — never a loader decision.
+//! rename-on-conflict. Resolution is an author action — the duplicate
+//! verb, editing one id, or exporting one object elsewhere — never a
+//! loader decision.
 
 use super::ValidationError;
 

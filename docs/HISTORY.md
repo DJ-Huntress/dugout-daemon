@@ -32,6 +32,21 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   implement, with auto-runner as a mode (`off | extra-innings |
   always`) — richer knob semantics parked for the rules arc. Fixture
   and doc naming de-claimed to match.
+- **Id rationale, second pass (same review thread — the first answer
+  was rhetoric, not engineering):** "ids are facts about the content"
+  overstated. The real rules: never *generate* ids at load (byte wall);
+  keep them stable because *downstream references* key on them —
+  box-score history and tapes (T-121) attach careers to ids. A
+  create-time UUID satisfies the determinism rule fine; authored-but-
+  readable won on legibility of diffs/logs/hand-authored files, with
+  the editor auto-proposing ids. The maintainer's export-iteration
+  friction is real and was ruled a GAP, not a refutation: the answer is
+  an explicit duplicate/derive VERB (editor "duplicate as new" with
+  auto-generated fresh ids; import copy-mode "these are mine now"),
+  never silent regenerate-on-collision — the latter splits a shared
+  player's career across two identities invisibly, the worst failure
+  mode of the stats layer. Loader collision policy stays refuse; verb
+  lands with the editor arc (T-018 family).
 
 ### cargo-vet doctrine: the record is the gate (ADR-0029 supersedes ADR-0020)
 - **Trigger:** T-164's serde import turned `cargo vet` red — 11 crates,
