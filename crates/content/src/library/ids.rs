@@ -4,34 +4,32 @@
 //! (determinism: the same bytes must load to the same ids on every
 //! platform, forever).
 //!
-//! Why authored instead of UUID (maintainer question, 2026-12-22
-//! review, second pass — the first answer here overstated): identity
-//! is a **stable reference**, not identity metaphysics. A create-time
-//! UUID would satisfy determinism (the true rule is *never generate ids
-//! at load*; generating once at creation and shipping it in the bytes
-//! is equally legal). Authored-but-readable ids won on ergonomics:
-//! diffs, logs, and hand-authored files stay legible, and the in-game
-//! editor (T-018) auto-proposes ids from display names, so "authored"
-//! never means "hand-typed at a keyboard".
+//! Why authored instead of UUID (settled after maintainer pushback,
+//! 2026-12-22 — earlier passes here overclaimed and are corrected in
+//! place): id format is an **implementation detail with constraints**
+//! — never generate at load (byte wall), stable once shipped in the
+//! bytes, charset-safe. A create-time UUID satisfies every constraint.
+//! Readable ids win only the narrow, honest ground: when the content
+//! grammar grows hand-edited *references* (trade records, pack
+//! manifests, schedule files naming players), hand-authorable refs are
+//! the only place format genuinely bites. Diff- and log-legibility
+//! claims were retired in review — names sit adjacent in every object,
+//! and users don't read our logs.
 //!
-//! The stability that matters lives in what references the id
-//! *downstream*: box-score history and tapes (T-121) key stats by id,
-//! so a player's career survives being imported between saves. That is
-//! also why collision resolution is refuse-then-authored, never silent
-//! regenerate-on-import: rewriting ids on conflict would split one
-//! shared player's career across two identities invisibly. The
-//! friction that creates — iterating variants of a team means new ids
-//! per copy — is real, and the answer ruled here is a VERB, not a
-//! policy flip: "duplicate as new" in the editor (fresh ids
-//! auto-generated) and an explicit import copy-mode ("these are mine
-//! now"). Regeneration belongs to author intent, recorded as such.
-//!
-//! Collision policy (the duplicate-import question): two files bearing
-//! one object id in the same library **refuse** (cross-file check in
-//! the loader); 006's "nothing overwrites anything" rules out silent
-//! rename-on-conflict. Resolution is an author action — the duplicate
-//! verb, editing one id, or exporting one object elsewhere — never a
-//! loader decision.
+//! Collision policy: the LOADER refuses duplicate ids — a parser
+//! doesn't arbitrate authoring intent. What a duplicate may MEAN is
+//! the product's decision, and the ruled answer is two verbs, never a
+//! default (editor/import arc, T-018 family): **update-same-id** (the
+//! export → edit → re-import round-trip: same identity ⇒ stats keep
+//! flowing, pin-by-value means no already-pinned season is rewritten,
+//! confirm on a shown diff) and **duplicate-as-new** (variant
+//! iteration: fresh auto-derived readable ids, e.g. `t.rustbirds.2027`
+//! — which readable format serves *better* than UUIDs here). Both are
+//! explicit author intent; silent regenerate-on-import stays banned,
+//! because box-score history (T-121) keys careers to ids and a silent
+//! rewrite splits a shared player's career invisibly. Note the
+//! round-trip case collides identically under UUIDs — it always was
+//! policy, never format.
 
 use super::ValidationError;
 

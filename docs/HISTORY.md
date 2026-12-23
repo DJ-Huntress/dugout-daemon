@@ -47,6 +47,19 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   player's career across two identities invisibly, the worst failure
   mode of the stats layer. Loader collision policy stays refuse; verb
   lands with the editor arc (T-018 family).
+- **Id debate closed (third pass — maintainer dismantled the diff/log
+  arguments correctly):** stable ids never appear in diffs (names sit
+  adjacent; users don't read logs), and the export → edit → re-import
+  round-trip collides identically under UUIDs — the friction was always
+  POLICY, never format. Final doctrine: format is an implementation
+  detail under three constraints (never generate at load; stable once
+  shipped; charset-safe); readable wins only where hand-authored
+  *references* genuinely bite. Verb family gains its second member:
+  **update-same-id** (round-trip edit: identity preserved ⇒ stats
+  flow; pin-by-value protects already-pinned seasons; confirm on a
+  shown diff), beside duplicate-as-new — which readable format serves
+  better (derived readable variant ids). Docstrings corrected in place
+  rather than left overclaiming.
 
 ### cargo-vet doctrine: the record is the gate (ADR-0029 supersedes ADR-0020)
 - **Trigger:** T-164's serde import turned `cargo vet` red — 11 crates,
