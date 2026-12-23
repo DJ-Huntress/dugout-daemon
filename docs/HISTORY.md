@@ -6,6 +6,33 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-22
 
+### Review round on the T-164 code (maintainer read-through, pre-merge)
+- Seven review questions; five ratified by reasoning, two became fixes.
+  **Ratified:** authored ids over UUIDs (content identity must survive
+  byte round-trips — the byte wall hashes objects; a random id would
+  split one team into many identities across saves, and UUIDs would
+  force side-car name maps anyway; the editor auto-proposes ids, so
+  authored ≠ hand-typed. Duplicate-import policy: refuse, never
+  auto-rename — 006). **Fixed:** (1) `Team` was defined in `league.rs`
+  while the loader loaded team objects standalone — the module graph
+  contradicted the domain; teams are first-class (`team.rs`), a league
+  is a bundle of pins, not an owner. (2) `DesignatedHitter` was in the
+  roster `Position` enum — positions are defensive capability; the DH
+  is a lineup slot under `universal_dh` (M2-3 lineup builder), never a
+  roster fact; corpus players repositioned while v1 is unmerged — the
+  format freeze absorbs it for free, exactly what deferring it bought.
+  (3) roster floors: active AND game-day ≥ 9 (nine field a defense;
+  the DH never lowers the bar) — replacing a placeholder "≥ 1".
+- **Factual corrections logged:** the baseline profile is *not* "modern
+  MLB" — modern MLB runs the extra-innings designated runner (2023), a
+  pitch timer (15/20s, revised 2024), 26-man in-season active (40-man
+  is the offseason/off-options **tier**, not our active cap), and the
+  universal DH. Defaults stay off (unimplemented knobs must never
+  pretend on); "Modern MLB" becomes a *content profile* when the knobs
+  implement, with auto-runner as a mode (`off | extra-innings |
+  always`) — richer knob semantics parked for the rules arc. Fixture
+  and doc naming de-claimed to match.
+
 ### cargo-vet doctrine: the record is the gate (ADR-0029 supersedes ADR-0020)
 - **Trigger:** T-164's serde import turned `cargo vet` red — 11 crates,
   ~161k-line self-audit backlog. Maintainer investigation found the
