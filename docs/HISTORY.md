@@ -39,6 +39,16 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   it answers "enumerate the occupiable bases" (used by the property
   harness), `slot()` answers "which array slot is this base" —
   complementary questions.
+- **Round-2 terminology correction (maintainer, second pass)**: my
+  `universal_dh` defense claimed "universal DH" is the term for both
+  *teams* using the DH — wrong. It is league-scoped: both MLB
+  *leagues* (AL since 1973; NL adopted via the 2022–26 CBA; a
+  one-season exception in 2020 — verified against the MLB glossary
+  entry before rewriting the doc comment). The naming decision stands
+  on its remaining ground: the wire-knob mirror (ADR-0025). Side
+  benefit of rereading the glossary: that entry carries the DH
+  forfeiture/re-entry mechanics we deferred to the rules arc — it is a
+  corpus seed worth citing when that grill convenes.
 - **Checkpoint purpose restated (was implicit)**: the trail is the
   spec §3 drift witness — replay (T-026) and the batch harness assert
   per-half digests so divergence pinpoints a half-inning instead of a

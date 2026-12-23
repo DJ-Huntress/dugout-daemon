@@ -478,8 +478,11 @@ impl GameState {
     /// wire knob `universal_dh` (ADR-0025: profile serialization never
     /// churns, and the machine's field is that knob's engine-side
     /// mirror — one spelling across format, loader, and engine).
-    /// "Universal" is the baseball term of art for both teams using the
-    /// DH (post-2022 rule), not a scope claim beyond this game.
+    /// Borrowed from MLB's "universal DH" — both *leagues* using the DH
+    /// (the NL adopted it under the 2022–26 CBA, after a one-season
+    /// exception in 2020; the AL has had it since 1973). Our knob
+    /// scopes that league-level idea one level down: both clubs bat a
+    /// DH this game.
     #[must_use]
     pub const fn universal_dh(&self) -> bool {
         self.universal_dh
