@@ -4,6 +4,66 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-23
+
+### M2-2: T-007 state machine + half-inning checkpoint (T-004 closes)
+- Slice: `sim::game` — innings/counts/outs/bases/lineups/subs legality
+  driven by **atomic explicit events**; `BSIMCHK1` preimage (replay-
+  encoder discipline: LE ints, magic-is-version, fixed-order pools,
+  no floats anywhere) hashed by the vendored SHA-256 once per completed
+  half-inning. T-004's P2 deferral (HISTORY 2026-12-21) **closes**: the
+  digest is the state as the next half *begins* (bases empty, count
+  clean, order carried); a walk-off's last checkpoint is the last fully
+  played half — the tape's tail carries the final frame.
+- Three rulings (question-tool round, maintainer picked all three
+  recommendations): **(1) T2 engine = vendored-rng harness** — property
+  games drive `sim::rng` over 48 fixed seeds; proptest stays parked
+  (its vet tree would demand trust stanzas for zero benefit in a
+  float-free rules layer; no regressions files because no floating
+  draws). **(2) Event seam = atomic physical facts** — T-008 becomes
+  the pitch-event *producer*, T-009's resolver emits advance/out
+  sequences in lead-runner-first order; event order is tape identity
+  (ADR-0005). Count flow is the machine's own (spec §6 "full count/
+  pitch flow"): the 4th ball IS a walk, the 3rd strike IS an out, foul
+  never ends an at-bat; the loaded-bases force is the one implicit
+  advance (fully deterministic). **(3) Both DH modes now** —
+  `universal_dh` flips Implemented with true AND false enforced at
+  setup legality (DH: pitcher out of the order, ten bodies;
+  no-DH: pitcher is the ninth batter).
+- **Knob flip** (ADR-0025 machinery earning its keep): `regulation_
+  innings`, `universal_dh`, `active_roster_size`, `gameday_roster_size`
+  → Implemented; "flipping a status never touches bytes" verified —
+  format, DTO, schema untouched. The two dual-axis tests migrated
+  honestly (roster 27/28 cases now expect the rule finding ONLY; an
+  implemented knob must stop refusing off-default values — new test
+  proves the flip load-bearing in both directions); `umpire_mode`
+  keeps the declared-knob reject-path demonstration. `knob_status`
+  lost `const` (str equality isn't const-stable); no const callers,
+  noted at the fn.
+- **Substitution model = slot inheritance**: `in` takes `out`'s batting
+  slot, defensive post, and base (if aboard). That single rule yields
+  relief pitching (DH mode: defense-only; no-DH: order slot too),
+  pinch hits, and pinch runs. Named deferred doors, none silent: DH
+  forfeiture/re-entry topologies (rules arc), force-play run
+  nullification + pickoffs + WP/PB advances (T-009), *timing* legality
+  of subs (T-017 validates when a manager may act; the machine accepts
+  a legal sub at any moment), `auto_runner`/`tie_after_innings` (T-157
+  knobs stay declared) — extras run until a winner per spec §6.
+- **Rejection purity is an invariant, not a hope**: every refusal path
+  returns before its first mutation; the property harness probes one
+  always-illegal fact per step and asserts the state digest is
+  byte-identical after. The 48-seed harness checks conservation
+  (independent run accounting), bounds (outs/count can never sit at
+  three), containment (ADR-0024 through substitutions), boundary-trail
+  equality (the third out is exactly a checkpoint), and same-seed
+  replay determinism.
+- **Golden seeded**: top-of-first checkpoint of the canonical
+  three-up-three-down game pinned `e1099f3e…6851363` in
+  `sim/tests/game_rules.rs` — re-blessing it requires a `CHECKPOINT_
+  MAGIC` bump and a HISTORY entry, never a silent test edit.
+- Gates: 15/15 local green on-branch (91 tests, +26; `cargo vet` 12/12
+  — zero new dependencies arrived; double-run witness unmoved).
+
 ## 2026-12-22
 
 ### Review round on the T-164 code (maintainer read-through, pre-merge)

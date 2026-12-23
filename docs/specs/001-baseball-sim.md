@@ -255,13 +255,13 @@ rules profile, Tuning Hash, status), `tapes` (command log per game),
 - [x] T-003 Commit this spec, GLOSSARY.md, ADRs as the repo's decision baseline — DONE 2026-12-19: baseline import commit in the dugout-daemon repo (single public repo, era shift — HISTORY 2026-12-19)
 
 ### P1 — Determinism substrate
-- [x] T-004 Vendored PRNG + seeding API; checkpoint hash per half-inning — DONE M1 (`sim::rng`, pinned B-V vectors); checkpoint hash **deferred to P2**, lands with T-007 state machine (HISTORY 2026-12-21, reaffirmed at exit review 2026-12-22)
+- [x] T-004 Vendored PRNG + seeding API; checkpoint hash per half-inning — DONE M1 (`sim::rng`, pinned B-V vectors); checkpoint hash **deferred to P2**, lands with T-007 state machine (HISTORY 2026-12-21, reaffirmed at exit review 2026-12-22) — **CLOSED M2-2 2026-12-23**: `sim::game::checkpoint`, magic `BSIMCHK1`, per-half digest pinned golden in `sim/tests/game_rules.rs` (HISTORY "M2-2")
 - [x] T-005 Float discipline: `libm` math module; CI grep/clippy gate for std float methods — DONE M1 (sole door `sim::math`; clippy `disallowed-*` primary + grep net; libm `=0.2.6` network-audited pin)
 - [x] T-006 Tuning Hash builder (profile + tables + model version) — DONE 2026-12-21 (#19: `sim::hash` vendored SHA-256 + `content::tuning`; witness `c35ce1a6…638f6e16`)
 
 ### P2 — Rule engine (headless, library-seed rosters)
 - [ ] T-164 Library-seed slice (minimal 006 subset pulled forward, ROADMAP M2): content-library storage + league loader + example-league format + load-time validation. No hardcoded-roster shortcut (ADR-0017 from the first game); full Library UI/editor/packs stay in 006.
-- [ ] T-007 Game state machine: innings, counts, outs, bases, lineups, subs legality
+- [x] T-007 Game state machine: innings, counts, outs, bases, lineups, subs legality — M2-2 2026-12-23: `sim::game`, atomic-event seam for T-008 (producer) / T-009 (resolver); count flow + loaded-bases force owned by the machine; both DH modes; extras-until-winner mechanics included — T-010 keeps the AI-default completion and formats that end tied. Knob flips + deferral doors: HISTORY "M2-2"
 - [ ] T-008 Pitch pipeline §4 with placeholder uniform probabilities
 - [ ] T-009 Base-running/fielding resolution (force plays, DP, throw home, CS)
 - [ ] T-010 Extra innings; full headless game end-to-end, both teams AI-default
