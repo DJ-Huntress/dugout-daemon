@@ -17,6 +17,11 @@ Agents write the code; the maintainer reviews.
 - Flow: work on `agent/*` branches → PR → maintainer reviews/labels → human
   merge (merge commits, not squash — authorship is load-bearing). **Never
   push `main`; never rewrite pushed history.**
+- **WIP PRs are the norm, not an escalation (maintainer ruling 2026-12-22):**
+  a red gate (e.g. `cargo vet` awaiting a trust record) never justifies
+  holding work local — push and open the PR **draft**, say what's red and
+  why; branch protection is the merge gate, CI is information. Provenance
+  records land on the branch that adds the dependency (all one story).
 - Agent commits carry the project GitHub App's bot identity and the
   maintainer's `Co-authored-by:` trailer. That split IS the attribution
   record — do not fake, drop, or "clean up" either identity.
