@@ -22,6 +22,15 @@ Agents write the code; the maintainer reviews.
   holding work local — push and open the PR **draft**, say what's red and
   why; branch protection is the merge gate, CI is information. Provenance
   records land on the branch that adds the dependency (all one story).
+- **Accompanying work ⇒ stay draft until it lands (same ruling):** when a
+  PR needs companion changes to be complete — a gated-file delivery (the
+  agent proposes a patch; the maintainer lands it), a follow-up commit on
+  the same branch, anything outside the agent's write permission — the PR
+  is marked DRAFT until every piece exists, and companions are proposed
+  INTO the same PR/branch whenever the trust model allows, not split into
+  a second PR. Draft is the "don't merge me yet" signal that keeps one
+  story reviewable end to end (lesson of the #28→#29 split: the CI steps
+  belonged inside the doctrine PR's draft, not carried as separate work).
 - Agent commits carry the project GitHub App's bot identity and the
   maintainer's `Co-authored-by:` trailer. That split IS the attribution
   record — do not fake, drop, or "clean up" either identity.
