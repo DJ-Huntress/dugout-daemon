@@ -176,6 +176,11 @@ boundary-truth adjudication, (3) full resolver swap — only (3) is T-029.
   construction legality, extra innings until a winner. Neutral generic park.
 - Deferred (roadmap): balks, infield fly rule, pickoff attempts, catcher's
   interference, spectator interference, shift restrictions, other profiles.
+- **Rule-by-rule coverage: `docs/specs/001-rules-appendix.md`** — the OBR
+  distillation matrix (2026-12-24): every rule area → implemented /
+  planned / named door / deliberately omitted, cited by rule number.
+  The two lists above are summaries; the matrix is the record, and the
+  appendix's T-008 checklist binds the pitch pipeline.
 
 ## 7. Attribute model (moderate, two-way)
 
