@@ -19,21 +19,25 @@
 //! 4. **Same seed, same game** — identical checkpoint trails and final
 //!    state digest, twice in-process (the producer adds RNG
 //!    consumption discipline the machine alone never exercised).
-//! 5. **In-play advances are exactly the uniform mechanical ride** —
-//!    every non-HR hit carries each runner exactly as many bases as
-//!    the batter took (capped at home), lead-runner-first; HR emits
-//!    no advances (the machine's compound fact consumes the bases);
-//!    outs and pitch facts move no runners. Checked against an
-//!    oracle computed in the test from the captured pre-pitch base
-//!    state — deliberately *not* reconstructed from the producer's
-//!    own emitted run (review round 1 fix: the first version was
-//!    circular and could not catch a wrong ride).
-//!    (Any deviation means the T-009 seam has been crossed early.)
+//! 5. **The resolver's discipline holds** — (a) every batter reach on
+//!    a live-ball play carries a classification verdict (deviation 4:
+//!    hit/error/FC/dropped-K typed on the tape, never re-derived);
+//!    (b) once the pitch's third out lands — machine count flow and
+//!    resolver emissions together — no further event of that pitch
+//!    exists on the list (the third-out producer law that keeps
+//!    `drive`'s refusal-is-a-bug contract);
+//!    (c) every advance and runner-out carries its attribution cause,
+//!    and the whole cause/classification vocabulary is reached across
+//!    the corpus (the T-009 mirror of the vocabulary-coverage arm).
 
-use sim::game::{Base, GameEvent, GameSetup, GameState, PlayerRef, Status, TeamIndex, TeamSetup};
+use sim::game::{
+    AdvanceCause, GameEvent, GameSetup, GameState, OutCause, PlayerRef, Status, TeamIndex,
+    TeamSetup,
+};
 use sim::pitch::{
     self, Adjudicated, CallKind, Pipeline, PitchOutcome, PitchTables, UmpireMode, Verdict,
 };
+use sim::play::PlayTables;
 use sim::rng::{Rng, derive_seed};
 
 const SEEDS: [u64; 24] = [
@@ -87,8 +91,12 @@ fn setup(seed: u64) -> GameSetup {
 }
 
 fn canonical_pipeline() -> Pipeline {
-    Pipeline::new(PitchTables::placeholder(), UmpireMode::Canonical)
-        .unwrap_or_else(|e| panic!("canonical must build: {e}"))
+    Pipeline::new(
+        PitchTables::placeholder(),
+        PlayTables::placeholder(),
+        UmpireMode::Canonical,
+    )
+    .unwrap_or_else(|e| panic!("canonical must build: {e}"))
 }
 
 /// Apply one pitch's events with the driver's walk-off discipline
@@ -193,8 +201,58 @@ fn corpus_reaches_every_adjudication_vocabulary_arm() {
         Verdict::Out.as_str(),
         Verdict::Caught.as_str(),
         Verdict::NoCatch.as_str(),
+        // T-009: the PLAY_TYPE roster and the dropped-K composition.
+        // (SAC_BUNT stands declared — no bunt act in the placeholder
+        // contact tree; its absence here is the door, not a gap.)
+        Verdict::HitSingle.as_str(),
+        Verdict::HitDouble.as_str(),
+        Verdict::HitTriple.as_str(),
+        Verdict::Error.as_str(),
+        Verdict::FieldersChoice.as_str(),
+        Verdict::SacFly.as_str(),
+        Verdict::DroppedThirdStrike.as_str(),
     ] {
         assert!(seen.contains(&expected), "arm never reached: {expected}");
+    }
+}
+
+#[test]
+fn resolver_causes_are_all_reached_and_legally_applied() {
+    // The event-level half of deviation 4: every attribution cause in
+    // the vocabulary occurs across the corpus, and — by property 1,
+    // enforced at every `run` — each one applied cleanly to the
+    // machine wherever it rode.
+    let mut causes: Vec<AdvanceCause> = Vec::new();
+    let mut out_causes: Vec<OutCause> = Vec::new();
+    for seed in SEEDS {
+        let (_, outcomes) = run(seed);
+        for o in &outcomes {
+            for e in &o.events {
+                match *e {
+                    GameEvent::RunnerAdvance { cause, .. } if !causes.contains(&cause) => {
+                        causes.push(cause);
+                    }
+                    GameEvent::RunnerPutOut { cause, .. } if !out_causes.contains(&cause) => {
+                        out_causes.push(cause);
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    for c in [
+        AdvanceCause::OnHit,
+        AdvanceCause::OnThrow,
+        AdvanceCause::OnError,
+        AdvanceCause::OnCatch,
+        AdvanceCause::Steal,
+        AdvanceCause::WildPitch,
+        AdvanceCause::PassedBall,
+    ] {
+        assert!(causes.contains(&c), "advance cause never reached: {c:?}");
+    }
+    for c in [OutCause::Force, OutCause::Tag, OutCause::CaughtStealing] {
+        assert!(out_causes.contains(&c), "out cause never reached: {c:?}");
     }
 }
 
@@ -219,12 +277,47 @@ fn same_seed_same_game_twice() {
 }
 
 #[test]
-fn in_play_advances_are_the_uniform_placeholder_ride() {
-    // Property 5 (module docs): replay seeded games pitch by pitch,
-    // snapshot the bases before each pitch, and check the emitted
-    // advances against the uniform-ride oracle computed HERE — every
-    // runner rides exactly the batter's base count, capped at home,
-    // emitted lead-runner-first (descending slots).
+fn batter_reaches_are_always_typed() {
+    // Property 5a: a live-ball BatterSafe never rides the tape
+    // unclassified — deviation 4 means the pitch's adjudications
+    // carry the play's type (hit value, error, choice) or, for the
+    // dropped-K limb, the composition marker. Walks and HBP are the
+    // machine's compound facts and never emit BatterSafe at all.
+    let typed = [
+        Verdict::HitSingle,
+        Verdict::HitDouble,
+        Verdict::HitTriple,
+        Verdict::Error,
+        Verdict::FieldersChoice,
+        Verdict::DroppedThirdStrike,
+    ];
+    for seed in SEEDS {
+        let (_, outcomes) = run(seed);
+        for (i, o) in outcomes.iter().enumerate() {
+            if o.events
+                .iter()
+                .any(|e| matches!(e, GameEvent::BatterSafe { .. }))
+            {
+                assert!(
+                    o.adjudications.iter().any(|a| typed.contains(&a.truth)),
+                    "seed {seed} pitch {i}: unclassified batter reach: {:?}",
+                    o.adjudications
+                        .iter()
+                        .map(|a| a.truth.as_str())
+                        .collect::<Vec<_>>()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn nothing_follows_the_third_out() {
+    // Property 5b: replay pitch by pitch, counting each pitch's outs
+    // from the captured pre-pitch state (count flow + explicit out
+    // facts). Once three are down, the pitch's event list ends — a
+    // trailing event would apply to the NEXT half and is exactly the
+    // producer bug `drive` promises never to emit.
     for seed in SEEDS {
         let mut state = GameState::new(&setup(seed)).unwrap_or_else(|e| panic!("fixture: {e:?}"));
         let pipeline = canonical_pipeline();
@@ -237,43 +330,22 @@ fn in_play_advances_are_the_uniform_placeholder_ride() {
                 break;
             };
             let bat = state.batting_side();
-            let bases = *state.team(bat).bases();
-            // Ride size from the producer's own base assignment…
-            let hit_k: Option<u8> = if o.events.contains(&GameEvent::HomeRun) {
-                None // HR is the machine's compound fact: no advance events.
-            } else {
-                o.events.iter().find_map(|e| match e {
-                    GameEvent::BatterSafe { base } => Some(base.order() + 1),
-                    _ => None,
-                })
-            };
-            // …and the expected ride computed independently here.
-            let mut expected: Vec<(Base, Base)> = Vec::new();
-            if let Some(k) = hit_k {
-                for slot in (0..3).rev() {
-                    if bases[slot].is_some() {
-                        let arrived = slot as u8 + k;
-                        let to = if arrived >= 3 {
-                            Base::Home
-                        } else {
-                            Base::OCCUPIABLE[arrived as usize]
-                        };
-                        expected.push((Base::OCCUPIABLE[slot], to));
-                    }
-                }
+            let pre = state.team(bat);
+            let mut outs = u32::from(pre.outs());
+            let strikes_before = u32::from(pre.strikes());
+            for (pos, ev) in o.events.iter().enumerate() {
+                assert!(
+                    outs < 3,
+                    "seed {seed} pitch {pitch_no}: event {ev:?} trails the third out (pos {pos})"
+                );
+                outs += match *ev {
+                    GameEvent::BatterPutOut | GameEvent::RunnerPutOut { .. } => 1,
+                    // A count strike lands the out only at two
+                    // strikes (the machine's terminal-K arm).
+                    GameEvent::CalledStrike | GameEvent::SwingAndMiss if strikes_before == 2 => 1,
+                    _ => 0,
+                };
             }
-            let advances: Vec<(Base, Base)> = o
-                .events
-                .iter()
-                .filter_map(|e| match e {
-                    GameEvent::RunnerAdvance { from, to } => Some((*from, *to)),
-                    _ => None,
-                })
-                .collect();
-            assert_eq!(
-                advances, expected,
-                "seed {seed} pitch {pitch_no}: ride diverges from the uniform oracle"
-            );
             apply_pitch(
                 &o.events,
                 &mut state,

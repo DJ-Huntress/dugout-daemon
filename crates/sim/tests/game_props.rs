@@ -16,7 +16,10 @@
 //!
 //! Seeded corpus, zero retries: a failure here is a bug, not weather.
 
-use sim::game::{Base, GameEvent, GameSetup, GameState, PlayerRef, Status, TeamIndex, TeamSetup};
+use sim::game::{
+    AdvanceCause, Base, GameEvent, GameSetup, GameState, OutCause, PlayerRef, Status, TeamIndex,
+    TeamSetup,
+};
 use sim::rng::{Rng, derive_seed};
 
 fn team(o: u16, dh: bool) -> TeamSetup {
@@ -81,10 +84,17 @@ fn legal_events(g: &GameState) -> Vec<GameEvent> {
         }
         for to in [Base::Second, Base::Third, Base::Home] {
             if to.order() > from.order() && to.slot().is_none_or(|ts| t.bases()[ts].is_none()) {
-                out.push(GameEvent::RunnerAdvance { from, to });
+                out.push(GameEvent::RunnerAdvance {
+                    from,
+                    to,
+                    cause: AdvanceCause::OnHit,
+                });
             }
         }
-        out.push(GameEvent::RunnerPutOut { runner: from });
+        out.push(GameEvent::RunnerPutOut {
+            runner: from,
+            cause: OutCause::CaughtStealing,
+        });
     }
     // A fresh-body substitution from the batting side, when one exists.
     if let (Some(out_p), Some(fresh)) = (
@@ -115,6 +125,7 @@ fn illegal_event(g: &GameState) -> GameEvent {
         GameEvent::RunnerAdvance {
             from: Base::First,
             to: Base::Home,
+            cause: AdvanceCause::Steal,
         }
     }
 }

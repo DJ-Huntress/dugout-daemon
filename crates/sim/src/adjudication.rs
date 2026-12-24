@@ -19,6 +19,20 @@
 //! — interference/obstruction is a named deferral (spec 001 §6; the
 //! rules-arc ONE-family grill owns its roster).
 //!
+//! # The play-classification family (T-009)
+//!
+//! `PLAY_TYPE` is the seventh family: the **scorer's** classification of
+//! what a completed play *was* (appendix Rule 9: "our sim *is* the
+//! scorer"). Umpiring calls are the six ADR-0021 families; classification
+//! is a distinct adjudicative surface, so it extends the roster rather
+//! than hiding inside one. Deviation 4 makes hit/error/FC/sac the typed
+//! outputs the resolver must emit, never facts a box score re-derives
+//! from raw advances; and like every family it rides [`Adjudicated`],
+//! canonical `call := truth` — a hit scored as an error is exactly a
+//! truth worth a wrong call, so the truth-tag doctrine applies verbatim.
+//! The advance-level half of deviation 4 (WP-vs-PB and friends) rides
+//! the events themselves as [`crate::game::AdvanceCause`].
+//!
 //! # The foul family (appendix cross-cutting deviation 2)
 //!
 //! OBR does not have one "foul" outcome; the rules pass (2026-12-24)
@@ -51,6 +65,12 @@ pub enum CallKind {
     /// produced** at M2-3: the deferral family and its verdict roster
     /// belong to the rules-arc grill (IDEAS, ONE-family).
     Interference,
+    /// The scorer's classification of a completed play (T-009; appendix
+    /// Rule 9 boundary pass — hit vs error vs FC, sac classification,
+    /// the dropped-third-strike live-ball limb). Not an umpire call: the
+    /// sim holds scorer truth the way it holds zone truth, and canonical
+    /// mode makes the classification its own call.
+    PlayType,
 }
 
 impl CallKind {
@@ -64,6 +84,7 @@ impl CallKind {
             Self::FairFoul => "FAIR_FOUL",
             Self::HrBoundary => "HR_BOUNDARY",
             Self::Interference => "INTERFERENCE",
+            Self::PlayType => "PLAY_TYPE",
         }
     }
 }
@@ -127,6 +148,41 @@ pub enum Verdict {
     /// Interference or obstruction occurred; the sub-roster (batter /
     /// runner / spectator / umpire) is the rules-arc grill's to name.
     Interference,
+    // ---- PLAY_TYPE family (T-009: scorer classification, deviation 4) ----
+    /// Batter reached on a clean hit — one base (9.05: value = bases the
+    /// scorer credits the batter's own hit; the resolver's advance table
+    /// and this verdict are one decision).
+    HitSingle,
+    /// A two-base hit (9.06(a): value from the hit, not the game state).
+    HitDouble,
+    /// A three-base hit.
+    HitTriple,
+    /// The play owed its outcome to a misplay (9.12: a play ordinary
+    /// effort — the league-average standard, Ord-Eff def — would have
+    /// made; batter reaches on ERROR, never a hit).
+    Error,
+    /// Batter reached while the defense retired, or attempted to
+    /// retire, a preceding runner (FC def, 9.12). The attempt is the
+    /// play's shape even when the attempt fails — a failed attempt
+    /// with no putout anywhere is scored a hit, and the resolver
+    /// classifies accordingly.
+    FieldersChoice,
+    /// The out that plated a run: fly ball out on which a run scored
+    /// (9.08; the run is credited, the batter has no hit). Sequenced on
+    /// the tape as `RunnerAdvance { cause: OnCatch }` then
+    /// [`GameEvent::BatterPutOut`].
+    SacFly,
+    /// Bunt out advancing a runner (9.08's intent caveat). **Declared,
+    /// not produced**: the placeholder contact tree has no bunt act yet
+    /// (named door, appendix 9.08 row); the variant exists so the
+    /// classification vocabulary never churns when bunts land.
+    SacBunt,
+    /// Third strike not caught (5.05(a)(2), 9.15). The marker that this
+    /// pitch's *machine* facts are a live-ball composition, not the
+    /// terminal count arm: the K itself is still truth on the
+    /// `BALL_STRIKE` verdict beside it; whether the batter reaches is
+    /// the `SAFE_OUT` verdict.
+    DroppedThirdStrike,
 }
 
 impl Verdict {
@@ -147,6 +203,14 @@ impl Verdict {
             Self::Caught | Self::NoCatch => CallKind::CatchNoCatch,
             Self::HomeRun | Self::InPlay => CallKind::HrBoundary,
             Self::NoInterference | Self::Interference => CallKind::Interference,
+            Self::HitSingle
+            | Self::HitDouble
+            | Self::HitTriple
+            | Self::Error
+            | Self::FieldersChoice
+            | Self::SacFly
+            | Self::SacBunt
+            | Self::DroppedThirdStrike => CallKind::PlayType,
         }
     }
 
@@ -197,7 +261,15 @@ impl Verdict {
             | Self::HomeRun
             | Self::InPlay
             | Self::NoInterference
-            | Self::Interference => None,
+            | Self::Interference
+            | Self::HitSingle
+            | Self::HitDouble
+            | Self::HitTriple
+            | Self::Error
+            | Self::FieldersChoice
+            | Self::SacFly
+            | Self::SacBunt
+            | Self::DroppedThirdStrike => None,
         }
     }
 
@@ -223,6 +295,14 @@ impl Verdict {
             Self::InPlay => "IN_PLAY",
             Self::NoInterference => "NO_INTERFERENCE",
             Self::Interference => "INTERFERENCE",
+            Self::HitSingle => "HIT_SINGLE",
+            Self::HitDouble => "HIT_DOUBLE",
+            Self::HitTriple => "HIT_TRIPLE",
+            Self::Error => "ERROR",
+            Self::FieldersChoice => "FIELDERS_CHOICE",
+            Self::SacFly => "SAC_FLY",
+            Self::SacBunt => "SAC_BUNT",
+            Self::DroppedThirdStrike => "DROPPED_THIRD_STRIKE",
         }
     }
 }
@@ -337,6 +417,14 @@ mod tests {
             Verdict::InPlay,
             Verdict::NoInterference,
             Verdict::Interference,
+            Verdict::HitSingle,
+            Verdict::HitDouble,
+            Verdict::HitTriple,
+            Verdict::Error,
+            Verdict::FieldersChoice,
+            Verdict::SacFly,
+            Verdict::SacBunt,
+            Verdict::DroppedThirdStrike,
         ] {
             let expected = match v.kind() {
                 CallKind::BallStrike => matches!(
@@ -361,6 +449,17 @@ mod tests {
                 CallKind::Interference => {
                     matches!(v, Verdict::NoInterference | Verdict::Interference)
                 }
+                CallKind::PlayType => matches!(
+                    v,
+                    Verdict::HitSingle
+                        | Verdict::HitDouble
+                        | Verdict::HitTriple
+                        | Verdict::Error
+                        | Verdict::FieldersChoice
+                        | Verdict::SacFly
+                        | Verdict::SacBunt
+                        | Verdict::DroppedThirdStrike
+                ),
             };
             assert!(expected, "{v:?} misfiled under {:?}", v.kind());
         }

@@ -562,7 +562,7 @@ impl GameState {
                 let t = &mut self.teams[bat.index()];
                 Self::finish_at_bat_out(t);
             }
-            GameEvent::RunnerPutOut { runner } => {
+            GameEvent::RunnerPutOut { runner, .. } => {
                 let Some(slot) = runner.slot() else {
                     return Err(ApplyError::BaseUnoccupied { base: runner });
                 };
@@ -573,7 +573,7 @@ impl GameState {
                 t.bases[slot] = None;
                 Self::record_out(t);
             }
-            GameEvent::RunnerAdvance { from, to } => {
+            GameEvent::RunnerAdvance { from, to, .. } => {
                 self.apply_advance(bat, from, to)?;
             }
             GameEvent::Substitute { out, r#in } => {

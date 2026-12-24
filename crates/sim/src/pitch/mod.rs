@@ -27,22 +27,16 @@
 //! triples, the OBR call-kind splits (foul family, K type), and the
 //! machine-alphabet legality of every emitted event sequence.
 //!
-//! # Ball-in-play arm (the T-009 seam)
+//! # Ball-in-play arm → `crate::play` (the T-009 resolver)
 //!
-//! Step 5 (running & fielding judgment) is T-009's resolver. Until it
-//! exists, the in-play arm runs the **uniform mechanical ride**: every
-//! runner rides exactly as many bases as the batter took, capped at
-//! home — a triple scores everyone, a single carries first→second and
-//! third→home. This is the simplest base-running with correct
-//! *baseball shape* (review round 1, 2026-12-24: an earlier legality-
-//! only vacate left runners standing on first while the batter
-//! doubled — legal occupancy, wrong baseball). Advances stay
-//! lead-runner-first, the order T-009 will keep; every discretionary
-//! act — holding on a throw, tagging up, scoring from second on a
-//! single, advance on the throw — is judgment and arrives with the
-//! resolver. The typed contact class survives on the tape as
-//! adjudication verdicts, which is exactly what T-009 consumes when it
-//! replaces this arm (appendix cross-cutting deviations 3–4).
+//! Step 5 (running & fielding judgment) is the [`crate::play`] module:
+//! every fair-contact resolution (hits with judged rides, errors,
+//! fielder's choice, double plays, sac flies and tag-ups) and every
+//! live-pitch arm (steals, wild pitches/passed balls, the dropped-K
+//! composition, foul-tip jeopardy) lives there, typing each fact per
+//! appendix deviations 3–4. This module produces steps 1–4 and hands
+//! the tree to the resolver the moment contact truth exists; the
+//! placeholder mechanical ride of T-008 is gone.
 //!
 //! # Walk-off mid-play (the driver's truncation rule)
 //!
@@ -60,17 +54,24 @@
 //! (some branches draw nothing): selection (3 `u64` draws), swing
 //! (`f64`), then — for a taken pitch out of the zone — the HBP split;
 //! for a swung pitch: contact, fair/foul, then foul-kind (5-way) or,
-//! for fair balls, contact-type (3-way), fielded/catch result, and for
-//! hits the base assignment (4-way). A stream replays its exact tree;
-//! the ledger is the pitch-side mirror of the replay encoder's
+//! for fair balls, contact-type (3-way) — and the resolver ledger the
+//! rest of the pitch (see [`crate::play`] for its documented order).
+//! The third-strike arms (called or swung) route to the resolver's
+//! handling draw instead of a bare count push; live non-terminal
+//! pitches run the steal/handling arm. A stream replays its exact
+//! tree; the ledger is the pitch-side mirror of the replay encoder's
 //! order-sensitivity contract (ADR-0005).
 
-mod adjudication;
 pub mod reveal;
 
-pub use adjudication::{Adjudicated, CallKind, UmpireMode, Verdict};
+// The adjudication triple's home is the top-level [`crate::adjudication`]
+// module (T-009: play resolution produces `PLAY_TYPE` verdicts beside
+// the pitch calls, so the substrate is tape-wide, not pitch-private).
+// `pitch` keeps a facade re-export — the public path T-008 shipped on.
+pub use crate::adjudication::{Adjudicated, CallKind, UmpireMode, Verdict};
 
-use crate::game::{Base, GameEvent, GameState, PlayerRef, TeamIndex};
+use crate::game::{GameEvent, GameState, TeamIndex};
+use crate::play::{self, PlayTables};
 use crate::rng::Rng;
 
 /// One pitch in the default placeholder arsenal (spec 001 §7's default
@@ -165,13 +166,13 @@ pub struct PitchOutcome {
     pub events: Vec<GameEvent>,
 }
 
-/// The producer's probability table set. Plain data, injectable: P3
+/// The producer's probability table set (pitch-phase only, T-009:
+/// fielding rates live in [`PlayTables`]). Plain data, injectable: P3
 /// replaces the placeholder draw sites with attribute-driven curves
-/// fed by content (T-011); until then every draw consults this. The
-/// Tuning Hash does not cover table *values* yet — sim semver already
-/// witnesses code-level probability changes, and the `ATTR_MODEL`
-/// kind stays pinned-empty until P3 lands the real model (T-006
-/// doctrine).
+/// fed by content (T-011); until then every pitch-phase draw consults
+/// this. The Tuning Hash does not cover table *values* yet — sim semver
+/// already witnesses code-level probability changes, and the
+/// `ATTR_MODEL` kind stays pinned-empty until P3 (T-006 doctrine).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PitchTables {
     /// P(batter swings) — uniform indifference.
@@ -182,12 +183,6 @@ pub struct PitchTables {
     pub fair_rate: f64,
     /// P(a taken pitch outside the zone hits the batter).
     pub hbp_rate: f64,
-    /// P(a fair fly ball is caught for an out).
-    pub fly_caught_rate: f64,
-    /// P(a ground ball retires the batter).
-    pub ground_out_rate: f64,
-    /// P(a batted line drive is caught for an out).
-    pub line_caught_rate: f64,
 }
 
 impl PitchTables {
@@ -203,9 +198,6 @@ impl PitchTables {
             contact_rate: 0.5,
             fair_rate: 0.5,
             hbp_rate: 0.5,
-            fly_caught_rate: 0.5,
-            ground_out_rate: 0.5,
-            line_caught_rate: 0.5,
         }
     }
 }
@@ -235,10 +227,12 @@ impl core::fmt::Display for ModeRefused {
 impl std::error::Error for ModeRefused {}
 
 /// The pitch producer: tables in, events out, umpire regime checked at
-/// the constructor.
+/// the constructor. The resolver's fielding tables ride beside the
+/// pitch's (T-009 seam split).
 #[derive(Debug, Clone)]
 pub struct Pipeline {
     tables: PitchTables,
+    play_tables: PlayTables,
     mode: UmpireMode,
 }
 
@@ -250,9 +244,17 @@ impl Pipeline {
     /// # Errors
     ///
     /// [`ModeRefused`] when `mode` is not [`UmpireMode::Canonical`].
-    pub fn new(tables: PitchTables, mode: UmpireMode) -> Result<Self, ModeRefused> {
+    pub fn new(
+        tables: PitchTables,
+        play_tables: PlayTables,
+        mode: UmpireMode,
+    ) -> Result<Self, ModeRefused> {
         match mode {
-            UmpireMode::Canonical => Ok(Self { tables, mode }),
+            UmpireMode::Canonical => Ok(Self {
+                tables,
+                play_tables,
+                mode,
+            }),
             other => Err(ModeRefused {
                 mode: other,
                 reason: "declared",
@@ -303,33 +305,60 @@ impl Pipeline {
 
         // ---- Step 3: Decision (uniform swing/take) ----
         let swing = rng.next_f64() < self.tables.swing_rate;
+        let bat = state.batting_side();
+        let side = state.team(bat);
+        let outs = side.outs();
+        let two_strikes = side.strikes() == 2;
 
         if !swing {
-            // Taken pitch: called strike in zone; out of zone, the
-            // HBP/ball coin (placeholder indifference — 6.08(b) truth
-            // is a P3 zone-judgment curve).
-            let verdict = if in_zone {
-                Verdict::CalledStrike
-            } else if rng.next_f64() < self.tables.hbp_rate {
+            if in_zone {
+                // The called third strike is the resolver's handling
+                // limb; lesser strikes are plain calls with the live-
+                // pitch arm (steals) behind them.
+                if two_strikes {
+                    self.third_strike(state, bat, rng, &mut out, Verdict::CalledStrike);
+                } else {
+                    push_adjudicated(&mut out, Verdict::CalledStrike);
+                    self.live_pitch(state, bat, rng, &mut out);
+                }
+                return Some(out);
+            }
+            // Out of zone: the HBP/ball coin (placeholder indifference
+            // — 6.08(b) truth is a P3 zone-judgment curve). HBP is
+            // dead; the ball that completes a walk is dead on arrival
+            // (the machine's compound); a live ball short of four runs
+            // the resolver's arm.
+            let verdict = if rng.next_f64() < self.tables.hbp_rate {
                 Verdict::HitByPitch
             } else {
                 Verdict::Ball
             };
             push_adjudicated(&mut out, verdict);
+            if verdict == Verdict::Ball && side.balls() < 3 {
+                self.live_pitch(state, bat, rng, &mut out);
+            }
             return Some(out);
         }
 
-        // ---- Step 4: Contact & outcome ----
+        // ---- Step 4: Contact ----
         if rng.next_f64() >= self.tables.contact_rate {
-            push_adjudicated(&mut out, Verdict::SwingingStrike);
+            if two_strikes {
+                self.third_strike(state, bat, rng, &mut out, Verdict::SwingingStrike);
+            } else {
+                push_adjudicated(&mut out, Verdict::SwingingStrike);
+                self.live_pitch(state, bat, rng, &mut out);
+            }
             return Some(out);
         }
 
         let fair = rng.next_f64() < self.tables.fair_rate;
         if !fair {
-            // Foul family — five-way uniform indifference over the
-            // OBR call kinds (appendix deviation 2; the machine-event
-            // table in adjudication.rs carries each one's semantics).
+            // Foul family — five-way uniform indifference over the OBR
+            // call kinds (appendix deviation 2; the machine-event table
+            // in [`crate::adjudication`] carries each one's semantics).
+            // Two shapes are live-ball after their call: the caught
+            // foul fly (tag-up aftermath) and the caught tip (runner
+            // jeopardy, the named T-009 limb).
             let foul = match rng.next_u64() % 5 {
                 0 => Verdict::FoulGround,
                 1 => Verdict::FoulFlyCaught,
@@ -337,80 +366,88 @@ impl Pipeline {
                 3 => Verdict::FoulTipUncaught,
                 _ => Verdict::BuntFoul,
             };
-            push_adjudicated(&mut out, foul);
+            match foul {
+                Verdict::FoulFlyCaught => {
+                    push_adjudicated(&mut out, foul);
+                    // The catch is a landed out: the walk enters one
+                    // out later, and never runs when it was the third.
+                    if outs < 2 {
+                        after_catch(state, bat, outs + 1, rng, &mut out);
+                    }
+                }
+                Verdict::FoulTipCaught => {
+                    push_adjudicated(&mut out, foul);
+                    let outs_after = u8::from(two_strikes).saturating_add(outs);
+                    if outs_after < 3 {
+                        tip_jeopardy(state, bat, outs_after, rng, &mut out);
+                    }
+                }
+                other => push_adjudicated(&mut out, other),
+            }
             return Some(out);
         }
 
-        // Fair contact: the FAIR_FOUL call precedes the play.
+        // ---- Step 5: fair contact — the resolver owns the play ----
+        // The FAIR_FOUL call precedes the play; everything after it
+        // (valuation, classification, rides, throws) is `crate::play`.
         push_adjudicated(&mut out, Verdict::FairBall);
-
-        // Contact type: ground / line / fly (uniform; spray and type
-        // curves are P3/P4).
-        let bat = state.batting_side();
+        let mut res = play::Resolution::new(outs);
         match rng.next_u64() % 3 {
-            0 => {
-                // Ground ball: retired or reaches.
-                if rng.next_f64() < self.tables.ground_out_rate {
-                    push_adjudicated(&mut out, Verdict::Out);
-                    out.events.push(GameEvent::BatterPutOut);
-                } else {
-                    Self::hit(&mut out, state, bat, rng);
-                }
-            }
-            1 => {
-                // Line drive: caught or drops.
-                if rng.next_f64() < self.tables.line_caught_rate {
-                    push_adjudicated(&mut out, Verdict::Caught);
-                    push_adjudicated(&mut out, Verdict::Out);
-                    out.events.push(GameEvent::BatterPutOut);
-                } else {
-                    push_adjudicated(&mut out, Verdict::NoCatch);
-                    Self::hit(&mut out, state, bat, rng);
-                }
-            }
-            _ => {
-                // Fly ball: caught or drops.
-                if rng.next_f64() < self.tables.fly_caught_rate {
-                    push_adjudicated(&mut out, Verdict::Caught);
-                    push_adjudicated(&mut out, Verdict::Out);
-                    out.events.push(GameEvent::BatterPutOut);
-                } else {
-                    push_adjudicated(&mut out, Verdict::NoCatch);
-                    Self::hit(&mut out, state, bat, rng);
-                }
-            }
+            0 => play::ground_ball(state, bat, &self.play_tables, rng, &mut res),
+            1 => play::line_ball(state, bat, &self.play_tables, rng, &mut res),
+            _ => play::fly_ball(state, bat, &self.play_tables, rng, &mut res),
         }
+        res.merge(&mut out.adjudications, &mut out.events);
         Some(out)
     }
 
-    /// The hit arm: boundary check, then base assignment, then the
-    /// uniform mechanical ride, then the batter's arrival. Placeholder
-    /// semantics: uniform indifference over {single, double, triple,
-    /// home run}; every runner rides the same base count, capped at
-    /// home (T-009 owns every discretionary act).
-    fn hit(out: &mut PitchOutcome, state: &GameState, bat: TeamIndex, rng: &mut Rng) {
-        let base_kind = rng.next_u64() % 4;
-        if base_kind == 3 {
-            // Over the fence: the only event is the machine's compound
-            // scoring fact.
-            push_adjudicated(out, Verdict::HomeRun);
-            push_adjudicated(out, Verdict::Safe);
-            out.events.push(GameEvent::HomeRun);
+    /// The resolver's third-strike limb (held K → the machine's count
+    /// arm; dropped → the live-ball composition, 5.05(a)(2)).
+    fn third_strike(
+        &self,
+        state: &GameState,
+        bat: TeamIndex,
+        rng: &mut Rng,
+        out: &mut PitchOutcome,
+        k: Verdict,
+    ) {
+        let mut res = play::Resolution::new(state.team(bat).outs());
+        play::third_strike(state, bat, &self.play_tables, rng, &mut res, k);
+        res.merge(&mut out.adjudications, &mut out.events);
+    }
+
+    /// The resolver's live-pitch arm (steals, wild/passed handling),
+    /// run only when somebody can use it: an empty diamond consumes no
+    /// draws (ledger law, [`crate::play`]).
+    fn live_pitch(&self, state: &GameState, bat: TeamIndex, rng: &mut Rng, out: &mut PitchOutcome) {
+        if !state.team(bat).bases().iter().any(Option::is_some) {
             return;
         }
-        push_adjudicated(out, Verdict::InPlay);
-        push_adjudicated(out, Verdict::Safe);
-        let (target, bases_taken) = match base_kind {
-            0 => (Base::First, 1u8),
-            1 => (Base::Second, 2),
-            _ => (Base::Third, 3),
-        };
-        // Uniform ride (lead-runner-first, so every destination is
-        // empty when its advance applies), then the batter lands.
-        out.events
-            .extend(mechanical_ride(state.team(bat).bases(), bases_taken));
-        out.events.push(GameEvent::BatterSafe { base: target });
+        let mut res = play::Resolution::new(state.team(bat).outs());
+        play::live_pitch(state, bat, &self.play_tables, rng, &mut res);
+        res.merge(&mut out.adjudications, &mut out.events);
     }
+}
+
+/// Tag-up walk after a caught foul fly (no sac credit — 9.08 names
+/// the fair fly). `outs` carries the catch.
+fn after_catch(state: &GameState, bat: TeamIndex, outs: u8, rng: &mut Rng, out: &mut PitchOutcome) {
+    let mut res = play::Resolution::new(outs);
+    play::after_caught_foul_fly(state, bat, &mut res, rng);
+    res.merge(&mut out.adjudications, &mut out.events);
+}
+
+/// Caught-foul-tip runner jeopardy (2.00 "Foul Tip": live ball).
+fn tip_jeopardy(
+    state: &GameState,
+    bat: TeamIndex,
+    outs: u8,
+    rng: &mut Rng,
+    out: &mut PitchOutcome,
+) {
+    let mut res = play::Resolution::new(outs);
+    play::caught_tip_jeopardy(state, bat, &mut res, rng);
+    res.merge(&mut out.adjudications, &mut out.events);
 }
 
 /// Push an adjudicated fact and its machine event (if the call maps
@@ -421,39 +458,6 @@ fn push_adjudicated(out: &mut PitchOutcome, verdict: Verdict) {
         out.events.push(ev);
     }
     out.adjudications.push(adj);
-}
-
-/// The uniform mechanical ride a hit produces at placeholder semantics:
-/// every runner advances exactly `bases_taken` (`1..=3`) bases, capped
-/// at home (reaching or passing home scores — [`Base::Home`] is the
-/// machine's sink). Emitted **lead-runner-first** (descending slots),
-/// so a runner's destination is always empty when its advance applies:
-/// the mapping `s ↦ s + k` is strictly increasing, and everything
-/// capped is consumed as a run.
-///
-/// This is mechanical *shape*, not judgment: T-009 replaces it with
-/// fielded-ball resolution (hold on the throw, tag-up, advance on the
-/// play).
-fn mechanical_ride(bases: &[Option<PlayerRef>; 3], bases_taken: u8) -> Vec<GameEvent> {
-    let mut evs = Vec::with_capacity(3);
-    for (slot, occupant) in bases.iter().enumerate().rev() {
-        if occupant.is_none() {
-            continue;
-        }
-        // slot < 3, bases_taken <= 3: sum ≤ 5 in usize — no truncation
-        // anywhere in this walk.
-        let arrived = slot + bases_taken as usize;
-        let to = if arrived >= 3 {
-            Base::Home
-        } else {
-            Base::OCCUPIABLE[arrived]
-        };
-        evs.push(GameEvent::RunnerAdvance {
-            from: Base::OCCUPIABLE[slot],
-            to,
-        });
-    }
-    evs
 }
 
 /// Drive a whole game: resolve pitches and apply their calls until the
@@ -556,6 +560,7 @@ impl std::error::Error for DriveStopped {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::game::PlayerRef;
 
     #[test]
     fn zone_core_is_the_middle_square() {
@@ -575,74 +580,14 @@ mod tests {
         );
     }
 
-    #[test]
-    fn mechanical_ride_carries_every_runner_with_the_batter() {
-        use Base::{First, Home, Second, Third};
-        let b = |f, s, t| [f, s, t];
-        let r = |i| Some(PlayerRef(i));
-        // Single with runners on first and third: both ride — third
-        // scores (capped), first takes second. Lead runner first.
-        let evs = mechanical_ride(&b(r(1), None, r(3)), 1);
-        assert_eq!(
-            evs,
-            vec![
-                GameEvent::RunnerAdvance {
-                    from: Third,
-                    to: Home
-                },
-                GameEvent::RunnerAdvance {
-                    from: First,
-                    to: Second
-                },
-            ]
-        );
-        // Double, bases loaded: second and third score (capped), the
-        // first-base runner rides two to third.
-        let evs = mechanical_ride(&b(r(1), r(2), r(3)), 2);
-        assert_eq!(
-            evs,
-            vec![
-                GameEvent::RunnerAdvance {
-                    from: Third,
-                    to: Home
-                },
-                GameEvent::RunnerAdvance {
-                    from: Second,
-                    to: Home
-                },
-                GameEvent::RunnerAdvance {
-                    from: First,
-                    to: Third
-                },
-            ]
-        );
-        // Triple with runners on first and second: everyone scores
-        // (review round 1's named case).
-        let evs = mechanical_ride(&b(r(1), r(2), None), 3);
-        assert_eq!(
-            evs,
-            vec![
-                GameEvent::RunnerAdvance {
-                    from: Second,
-                    to: Home
-                },
-                GameEvent::RunnerAdvance {
-                    from: First,
-                    to: Home
-                },
-            ]
-        );
-        // Bases empty: nobody rides.
-        assert_eq!(
-            mechanical_ride(&b(None, None, None), 2),
-            [] as [GameEvent; 0]
-        );
-    }
+    // The ride's semantics (lead-runner-first, capped at home, judged
+    // over-advances) are owned and tested by `crate::play` since the
+    // T-009 resolver replaced the placeholder ride.
 
     #[test]
     fn non_canonical_umpire_modes_refuse_at_the_front_door() {
         for m in [UmpireMode::Human, UmpireMode::Abs, UmpireMode::Hybrid] {
-            let r = Pipeline::new(PitchTables::placeholder(), m);
+            let r = Pipeline::new(PitchTables::placeholder(), PlayTables::placeholder(), m);
             let Err(refused) = r else {
                 panic!("mode {} must refuse", m.as_str());
             };
@@ -652,7 +597,14 @@ mod tests {
                 "refusal wording: {refused}"
             );
         }
-        assert!(Pipeline::new(PitchTables::placeholder(), UmpireMode::Canonical).is_ok());
+        assert!(
+            Pipeline::new(
+                PitchTables::placeholder(),
+                PlayTables::placeholder(),
+                UmpireMode::Canonical
+            )
+            .is_ok()
+        );
     }
 
     #[test]
@@ -667,8 +619,12 @@ mod tests {
             home: test_team(100),
         };
         let g = GameState::new(&setup).unwrap_or_else(|e| panic!("fixture: {e:?}"));
-        let p = Pipeline::new(PitchTables::placeholder(), UmpireMode::Canonical)
-            .unwrap_or_else(|e| panic!("canonical builds: {e}"));
+        let p = Pipeline::new(
+            PitchTables::placeholder(),
+            PlayTables::placeholder(),
+            UmpireMode::Canonical,
+        )
+        .unwrap_or_else(|e| panic!("canonical builds: {e}"));
         let mut rng = Rng::new(1);
         let out = p.pitch(&g, &mut rng);
         let Some(out) = out else {

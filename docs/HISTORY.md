@@ -6,6 +6,98 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-24
 
+### T-009 play resolver (M2-3) — step 5 lands; deviation 4 becomes fact-level typing
+- **Four seam rulings adopted via question-tool round (maintainer,
+  same day, all recommendations):** (1) scorer typing rides the facts
+  — `RunnerAdvance`/`RunnerPutOut` gain attribution causes
+  (`OnHit/OnThrow/OnError/OnCatch/Steal/WildPitch/PassedBall`;
+  `Force/Tag/CaughtStealing`) and a seventh adjudication family
+  `PLAY_TYPE` (HIT_*/ERROR/FIELDERS_CHOICE/SAC_FLY/SAC_BUNT-declared/
+  DROPPED_THIRD_STRIKE) joins the verdict roster — maximally honest
+  under deviation 4, zero wire cost (Game Events have no byte
+  encoding yet; Game Records will carry the typed form from day one,
+  the T-140 seam-rides-early doctrine repeated); rejected: verdict-
+  only adjacency typing (re-derivation by tape order — what deviation
+  4 forbids) and per-cause variant spelling (spelling explosion for
+  one legality rule); (2) the dropped K is **resolver composition**:
+  the third strike that drops never emits a machine count event —
+  the K and the drop are tape truth, the machine sees only play facts
+  (BatterSafe/BatterPutOut + WP/PB advances); the machine's terminal
+  K stands untouched for every held pitch (round-2 ruling honored to
+  the letter); rejected: teaching the machine a non-terminal third
+  strike (new machine law for zero state benefit — the K is a
+  verdict, the T-027 row already says "box-score data, not state");
+  (3) one branch, WIP-first (one coherent draw-ledger story; split
+  would re-touch the ledger twice); (4) module name `sim::play`.
+- **`adjudication.rs` moved `pitch/` → top level** (play produces
+  verdicts; the substrate is tape-wide), `pitch` keeps its facade
+  re-export — public paths T-008 shipped on never churned.
+  `PLAY_TYPE` truth-bearing → the reveal inventory grows 6→7 (the
+  scored-wrong hit-vs-error is a truth worth a wrong call). **Review
+  question flagged for the merge:** the family extends the ADR-0021
+  six-kind umpiring roster with a scorer family — does an addendum
+  ADR ride, or does the HISTORY ruling suffice?
+- **`sim::play` laws (module docs carry the full text):** lead-runner-
+  first walks over an occupancy snapshot (legality by construction);
+  **third-out discipline** — a `Resolution` counts the outs its play
+  lands and emits nothing after the third, so an unfinished at-bat
+  continues next half exactly as the machine's unmoved `batter_ptr`
+  already encodes; **nullification by non-emission** — force third-
+  out runs (5.08(a) Exceptions), go-around jeopardy, and two-out sac
+  timing resolve to never emitting the dead home advance; the machine
+  stays nullification-agnostic (its T-009 door closed without machine
+  change); deviation 4 typing on every fact.
+- **Scorer laws encoded:** 9.12 attempt-with-no-putout = hit; force =
+  the batter's entitlement chain (first always forced; further bases
+  only while the chain holds; the plate chase read Tag — the
+  run-safe reading, the force-at-the-plate micro-law stays the
+  nullification family's); 9.07 causes ARE the credit law; 9.13 gift
+  re-routes to `OnThrow` once an out precedes the advances; 9.08 sac
+  ships, sac-bunt classification waits for a bunt act (SAC_BUNT
+  declared-not-produced, the Interference precedent).
+- **Placeholder doctrine extended cleanly:** fielding physics rates
+  moved into a sibling `PlayTables` (the injectable-tables ruling's
+  honest seam split — `fly/line/ground` caught-rates were never
+  pitch-phase); every judgment branch is a uniform coin inline, the
+  P3 curve sites documented. Draw ledger (incl. data-dependence laws:
+  steal draws only into open ground, live-pitch arms only with a
+  runner aboard) documented in the module header.
+- **Named simplifications (doors, not walls):** no steal draws on the
+  third strike / dead balls / fourth ball (the caught-stealing-on-K
+  interaction rides the pickoff door — the machine can't order two
+  outs at one instant and neither placeholder pretends it can); no
+  loaded-DP runner compression (one-runner-per-base law); no
+  inside-the-park grounder; caught liners retire without a tag dance.
+- **Development findings (the corpus earning its keep — three real
+  producer bugs caught before review):** FC could target an empty
+  first when the lead stood on second (target is now the lead-most
+  occupied base; force/tag read from the chain); the dropped-K safe
+  limb emitted its reach after a CS had already closed the half
+  (third-out law now guards every emission); a trailing runner's
+  over-advance no-op'd into the base his lead had just taken and
+  left him standing **on the base the batter was arriving at** —
+  the over-advance coin now evaluates against the ordinary ride and
+  falls back to it (the coin never cancels the ride itself).
+- **Dev-order note (sandbox hygiene):** this session mixed `write`
+  and `edit` on one file across a batch once and produced a stray
+  corrupted identifier — caught by the compiler, fixed in one edit;
+  the 2026-12-24 `sed` lesson generalizes: one write path per file
+  per step.
+- **Gates:** `check.sh` all green on-branch (fmt, clippy pedantic -D
+  whole workspace incl. tests, nextest 127 workspace tests +10,
+  vet 12/12 unmoved — zero new dependencies, deny, manifests,
+  provenance, crate-age, double-run identical). Checkpoint goldens
+  byte-identical by construction: the machine's diff is two enum
+  fields and their pass-through patterns; `replay_golden` passes
+  unblessed. Integration corpus (24 seeds × both DH modes) adds:
+  every BatterSafe is typed; nothing trails the third out; the whole
+  cause/classification vocabulary occurs across the corpus and every
+  emission applies legally.
+- **Review-round-1 self-check note:** `Pipeline::pitch` complexity
+  grew (18→24) with the live-arm routing — flagged for the review
+  pass; splitting step-3/4 decision order from the resolver's ledger
+  is a candidate follow-up if the maintainer wants the fn slimmed.
+
 ### Review round 1 (T-008, maintainer) — the ride fix and the ABS question
 - **`vacate_chain` was wrong baseball; replaced by the uniform
   mechanical ride.** The first in-play arm vacated only the occupied

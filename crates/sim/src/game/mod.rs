@@ -31,12 +31,15 @@
 //!
 //! # Deferred (named doors, not silent walls)
 //!
-//! * Force-play run nullification (third out a force → run doesn't
-//!   score): T-009 adjudication detail.
+//! * Force-play run nullification: shipped as **resolver** sequencing
+//!   (T-009, [`crate::play`]) — the machine stays nullification-agnostic
+//!   and simply never receives a dead run's advance.
 //! * DH forfeiture / re-entry / DH-to-field topologies: substitutions
 //!   here are slot-inheritance only (see [`setup`]); the richer DH rule
 //!   book is the rules arc.
-//! * Pickoffs, balks, catcher's interference: spec §6 deferred list.
+//! * Pickoff *attempts* (the pitcher's act), balks, catcher's
+//!   interference: spec §6 deferred list (the caught-stealing *credit*
+//!   shipped T-009 via [`OutCause::CaughtStealing`]).
 //! * `auto_runner` and `tie_after_innings` consumption: declared knobs
 //!   (T-157); extra innings currently run until a winner per spec §6 —
 //!   T-010 adds the formats that can end otherwise.
@@ -49,6 +52,6 @@ pub mod setup;
 pub mod state;
 
 pub use checkpoint::{CHECKPOINT_MAGIC, StateCheckpoint};
-pub use events::{Base, GameEvent};
+pub use events::{AdvanceCause, Base, GameEvent, OutCause};
 pub use setup::{GameSetup, PlayerRef, SetupProblem, TeamSetup};
 pub use state::{ApplyError, Field, FinalResult, GameState, Half, Status, TeamIndex, TeamState};
