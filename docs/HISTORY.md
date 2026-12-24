@@ -6,6 +6,62 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-24
 
+### T-008 pitch pipeline + T-140 adjudication seam (M2-3, seam-rides-early)
+- **Four seam rulings adopted via question-tool round (maintainer, same
+  day):** (1) the `(truth, call, call_kind)` triple lives in an
+  `Adjudicated` **wrapper at the producer seam** — the machine keeps
+  consuming bare atomic `GameEvent`s, so the checkpoint golden
+  `e1099f3e…` survives untouched (canonical mode = zero bytes at the
+  state layer, the seam-rides-early doctrine earning its keep on
+  demand); (2) T-008 ships a **placeholder in-play arm** — uniform
+  batter results with forced-vacate advances only (occupancy
+  legality, lead-runner-first), so whole games run end to end before
+  T-009 replaces the arm with the real resolver; (3) placeholder
+  probabilities are **injectable tables, not a trait** — plain data at
+  the constructor, P3 swaps in curves without a speculative API; the
+  Tuning Hash stays untouched (sim semver witnesses code-level
+  probability change; `ATTR_MODEL` stays pinned-empty until P3);
+  (4) the **full T-140 ticket rides this one branch** (one story).
+- **`sim::pitch`**: §4 steps 1–5 as a fixed decision tree — uniform
+  Selection over the three-pitch default arsenal × 7×7 Zone Grid
+  (3×3 zone core), identity Execution scatter (control error is P3;
+  intended/actual fields exist now so the format never churns),
+  uniform Decision coin, tree-resolved Contact & outcome. The draw
+  ledger is documented order (stream position is tape identity, the
+  ADR-0005 mirror). Rates are **uniform indifference (all 0.5 /
+  n-way uniform)** — deliberately: placeholder league aggregates are
+  farcical by design, P4's calibration bands own realism, and no
+  invented baseball flavor rides the goldens.
+- **Appendix deviations honored:** (1) K truth — `SWINGING_STRIKE` /
+  `CALLED_STRIKE` verdicts carry the K type, `BUNT_FOUL` maps to the
+  strike arm so the two-strike bunt foul IS the third-strike out
+  (5.09(a)(4), K credit per 9.15 — the machine mapping is exactly
+  right at every count); (2) the foul family is **five** distinct
+  verdicts, not one `Foul`: dead foul, caught foul fly (an out,
+  5.09(a)(1)), foul tip caught (live strike via the strike arm),
+  foul tip uncaught (count foul; dropped-K live limb waits for T-009),
+  bunt foul — `machine_event()` is the single collapse point and each
+  collapse carries its deferral note;
+  (3–4) typed contact survives on the tape as verdicts for T-009 to
+  consume; advances never discretionary.
+- **T-140 tail:** sim-side `UmpireMode` mirror (profile knob already
+  declared; non-canonical refuses at the `Pipeline` constructor,
+  "not in this build"), `Adjudicated::canonical` as the ONLY
+  constructor (divergence unrepresentable in canonical builds),
+  `challenge_play` reserved in the new `sim::command` registry with
+  the "not in this mode" reject-path test, audience truth-tag
+  inventory (`TRUTH_BEARING_V1` = whole kind vocabulary) and Reveal
+  Policy stub (default `AfterNextPitch`; seats never, host always)
+  in `pitch::reveal`.
+- **Gates:** `check.sh` all green on-branch; 117 workspace tests (+23:
+  15 unit, 8 integration over a 24-seed corpus — legality, canonical
+  non-divergence, vocabulary-arm coverage, same-seed determinism,
+  mechanical-advance property, replay-to-final equality); zero new
+  dependencies (vet 12/12 unmoved); goldens untouched by construction
+  (additive module — the checkpoint golden never sees the pipeline).
+- Interference kind is declared, never produced (spec §6 named
+  deferral); integration tests assert it stays unproduced.
+
 ### M2-3: OBR rules-PDF distillation pass — the coverage matrix lands
 - Maintainer supplied the 2026 Official Baseball Rules (192 pp, sha256
   `f85860f3…b997859`); full read of rules 1.00–7.00 + Definitions, and a

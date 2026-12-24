@@ -100,11 +100,13 @@ Agents write the code; the maintainer reviews.
   golden digest `e1099f3e…`; four review rounds, rulebook corrections)
   → M2-3 rules pass ✓ (2026-12-24: OBR coverage matrix merged —
   `docs/specs/001-rules-appendix.md`; copyright gate held; new doors
-  registered in IDEAS, others routed to existing tasks/knobs) → **now:
-  T-008 (+T-140 rides)** — the appendix's "cross-cutting deviations"
-  checklist is its spec input (call-kind split: dead foul / live foul
-  tip / two-strike bunt-foul out; dropped-K live aftermath) → T-009/010
-  → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  registered in IDEAS, others routed to existing tasks/knobs) →
+  **T-008 + T-140 ✓ implemented** (2026-12-24: `sim::pitch` uniform-
+  placeholder producer + `Adjudicated` wrapper seam at the producer —
+  golden wall untouched; PR pending review) → **now: T-009/010** —
+  live-ball aftermath (dropped-K, tip jeopardy), WP/PB attribution,
+  force plays/DP, steals/tag-ups; appendix boundary rows bind the
+  resolver outputs → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
   (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
   rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
