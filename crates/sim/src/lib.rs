@@ -14,6 +14,7 @@ pub mod game;
 pub mod hash;
 pub mod math;
 pub mod pitch;
+pub mod play;
 pub mod replay;
 pub mod rng;
 
