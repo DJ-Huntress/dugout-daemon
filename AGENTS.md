@@ -94,20 +94,18 @@ Agents write the code; the maintainer reviews.
   `71364ba`: 10/10 local gates + 9/9 CI contexts + 32/32 tests, both sides.
 - **Now working: M2 first playable (headless-complete)** — build order
   RULED 2026-12-22 (full phase table: HISTORY "M2 build order ruled"):
-  M2-0 ✓ → M2-1 T-164 ✓ (merged `08ae1fc`; serde tree on `main`) →
-  **now: M2-2 T-007 state machine + half-inning checkpoint (T-004
-  CLOSED)** → M2-3 T-008 (+T-140 rides)/009/010 → M2-4 P3+P4 →
-  M2-5 P5 → M2-6 feed/seats/tapes (T-165 tag at first schema). League
-  format: JSON (ADR-0030, merged).
-  **T-007 status (2026-12-23):** slice on branch `agent/m2-2-game-state`
-  → PR pending maintainer review — `sim::game` atomic-event machine,
-  `BSIMCHK1` checkpoints (golden digest pinned), 4 knobs → Implemented
-  (round 3: `universal_dh` renamed `designated_hitter`, ADR-0031),
-  vendored-rng property harness (RULLED: no proptest tree; see HISTORY
-  "M2-2"), both DH modes; 15/15 gates green, 94 tests, vet 12/12 (zero
-  new deps). Review round 1 (rulebook corrections + walk-off-walk fix)
-  on-branch; same round AGREED an OBR rules-PDF distillation pass at
-  M2-3 kickoff (HISTORY "review round 1"). rusqlite stays deferred
+  M2-0 ✓ → M2-1 ✓ (`08ae1fc`) → M2-2 ✓ (merged `ae75885`: `sim::game`
+  T-007 machine, `BSIMCHK1` checkpoints — T-004 CLOSED; knob flip +
+  ADR-0031 rename `designated_hitter`; vendored-rng property harness;
+  golden digest `e1099f3e…`; four review rounds, rulebook corrections)
+  → **now: M2-3 opens with the OBR rules-PDF distillation pass (ruled
+  2026-12-23: maintainer supplies current rulebook; produce
+  implemented/deferred/deliberately-omitted matrix vs spec §6, rule
+  numbers cited, NO copied prose — MLB owns the text; corpus seeds:
+  HISTORY round-2 note re MLB glossary DH entry)** → then T-008
+  (+T-140 rides)/009/010 → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
+  rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
   sandbox lacks C headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
   ports review-first; two-way players QUEUED in ROADMAP rules-arc
