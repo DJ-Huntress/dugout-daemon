@@ -401,7 +401,7 @@ pub struct GameState {
     pub(crate) half: Half,
     pub(crate) status: Status,
     pub(crate) regulation_innings: u32,
-    pub(crate) universal_dh: bool,
+    pub(crate) designated_hitter: bool,
     pub(crate) checkpoints: Vec<super::checkpoint::StateCheckpoint>,
 }
 
@@ -428,7 +428,7 @@ impl GameState {
             half: Half::Top,
             status: Status::Live,
             regulation_innings: u32::from(setup.regulation_innings),
-            universal_dh: setup.universal_dh,
+            designated_hitter: setup.designated_hitter,
             checkpoints: Vec::new(),
         })
     }
@@ -474,18 +474,15 @@ impl GameState {
         &self.checkpoints
     }
 
-    /// Is this a DH game for both sides? Name mirrors the Rules Profile
-    /// wire knob `universal_dh` (ADR-0025: profile serialization never
-    /// churns, and the machine's field is that knob's engine-side
-    /// mirror — one spelling across format, loader, and engine).
-    /// Borrowed from MLB's "universal DH" — both *leagues* using the DH
-    /// (the NL adopted it under the 2022–26 CBA, after a one-season
-    /// exception in 2020; the AL has had it since 1973). Our knob
-    /// scopes that league-level idea one level down: both clubs bat a
-    /// DH this game.
+    /// Does this game's resolved ruleset use the DH (both clubs)? Name
+    /// mirrors the Rules Profile wire knob `designated_hitter` — one
+    /// spelling across format, loader, and engine (ADR-0031, which
+    /// renamed the knob from `universal_dh`; the engine field is that
+    /// knob's game-level mirror and always holds the RESOLVED value —
+    /// per ADR-0025 §4 the home club's profile governs).
     #[must_use]
-    pub const fn universal_dh(&self) -> bool {
-        self.universal_dh
+    pub const fn designated_hitter(&self) -> bool {
+        self.designated_hitter
     }
 
     /// Regulation length (implemented knob, echoed back).

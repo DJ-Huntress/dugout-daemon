@@ -95,7 +95,7 @@ fn preimage(state: &GameState, inning: u32, half_ended: Half) -> Vec<u8> {
         } => 3,
     });
     out.extend_from_slice(&state.regulation_innings.to_le_bytes());
-    out.push(u8::from(state.universal_dh));
+    out.push(u8::from(state.designated_hitter));
     for side in TeamIndex::ALL {
         let t = state.team(side);
         out.extend_from_slice(&u32::from(t.runs).to_le_bytes());

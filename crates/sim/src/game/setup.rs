@@ -49,8 +49,9 @@ pub struct TeamSetup {
 pub struct GameSetup {
     /// Innings before extras (implemented knob — this machine reads it).
     pub regulation_innings: u8,
-    /// Universal DH both sides (implemented knob, T-007 legality).
-    pub universal_dh: bool,
+    /// Designated-hitter ruleset (implemented knob — this machine
+    /// reads it; naming per ADR-0031, T-007 legality).
+    pub designated_hitter: bool,
     /// Visitor.
     pub away: TeamSetup,
     /// Host.
@@ -159,12 +160,12 @@ impl GameSetup {
         // The DH/pitcher relationship (implemented knob semantics).
         let pitcher = t.defense[Field::Pitcher.index()];
         let pitcher_bats = t.batting.contains(&pitcher);
-        if self.universal_dh {
+        if self.designated_hitter {
             if pitcher_bats {
                 out.push(SetupProblem::new(
                     format!("{who}.batting"),
                     format!(
-                        "pitcher {} appears in the batting order while universal_dh is on; \
+                        "pitcher {} appears in the batting order while designated_hitter is on; \
                          the DH bats in the pitcher's place",
                         pitcher.0
                     ),
@@ -184,7 +185,7 @@ impl GameSetup {
             out.push(SetupProblem::new(
                 format!("{who}.batting"),
                 format!(
-                    "pitcher {} is absent from the batting order while universal_dh is off; \
+                    "pitcher {} is absent from the batting order while designated_hitter is off; \
                      without a DH the pitcher is the ninth batter",
                     pitcher.0
                 ),

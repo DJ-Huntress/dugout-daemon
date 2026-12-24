@@ -101,7 +101,8 @@ Agents write the code; the maintainer reviews.
   format: JSON (ADR-0030, merged).
   **T-007 status (2026-12-23):** slice on branch `agent/m2-2-game-state`
   → PR pending maintainer review — `sim::game` atomic-event machine,
-  `BSIMCHK1` checkpoints (golden digest pinned), 4 knobs → Implemented,
+  `BSIMCHK1` checkpoints (golden digest pinned), 4 knobs → Implemented
+  (round 3: `universal_dh` renamed `designated_hitter`, ADR-0031),
   vendored-rng property harness (RULLED: no proptest tree; see HISTORY
   "M2-2"), both DH modes; 15/15 gates green, 94 tests, vet 12/12 (zero
   new deps). Review round 1 (rulebook corrections + walk-off-walk fix)
@@ -122,7 +123,7 @@ Agents write the code; the maintainer reviews.
   zero code dependency (ADR-0016 mannequin-first). Contract must carry:
   face-bone clause, UMPIRE role, palette placeholder, font/glyph coverage
   (ADR-0028). Start trigger: maintainer green-light.
-- **Counters: task IDs from T-168; ADRs from 0031.**
+- **Counters: task IDs from T-168; ADRs from 0032.**
 - **Idea flow:** new ideas → triage via `docs/IDEAS.md` (litmus: touches a
   protocol surface AND late would be expensive → grill now; else park with
   home+trigger). Grill queues live in ROADMAP's trigger table.

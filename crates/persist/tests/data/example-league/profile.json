@@ -10,7 +10,7 @@
     "pitch_clock_secs": null,
     "shift_restriction": false,
     "mound_visit_limit": null,
-    "universal_dh": true,
+    "designated_hitter": true,
     "active_roster_size": 26,
     "gameday_roster_size": 26,
     "umpire_mode": "canonical"

@@ -1,7 +1,8 @@
 # The Rules Profile is an honest superset; home rules govern
 
 Date: 2026-12-17
-Status: Accepted
+Status: Accepted — **amended 2026-12-23 by ADR-0031** (knob `universal_dh`
+renamed `designated_hitter`; every other decision stands)
 Specs: 001 (schema, T-156), 002 (§6A ties, T-157), 005 (clock display), 006 (era presets)
 
 ## Context
@@ -20,7 +21,8 @@ serialization format for years — and profile format is tape format.
 
 1. **Adopt the full harvested field list in one schema step** (001 T-156):
    `regulation_innings`, `auto_runner`, `tie_after_innings`, `pitch_clock`,
-   `shift_restriction`, `mound_visit_limit`, `universal_dh`, two-tier roster
+   `shift_restriction`, `mound_visit_limit`, `designated_hitter` (name per
+   ADR-0031; originally `universal_dh`), two-tier roster
    sizes (ADR-0024), `umpire_mode` (ADR-0021). Every knob carries
    **implemented vs declared** status: declared knobs validate and reject
    non-default values with "not in this build" — the `challenge_play`

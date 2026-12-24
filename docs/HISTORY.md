@@ -6,6 +6,39 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-23
 
+### ADR-0031: `universal_dh` renamed `designated_hitter` (review round 3)
+- Maintainer naming review: with per-conference profile mapping
+  (ADR-0025 §4 — the mechanism that makes AL/NL-era mixed DH pure
+  data), profile-scoped pairs of `universal_dh: true|false` would
+  self-contradict in any league export: "universal DH" is a
+  cross-league claim, and one conference's profile cannot honestly
+  make it while its neighbor denies it. Renamed across schema v1,
+  loader DTO, example league, fixtures, engine mirror
+  (`GameSetup`/`GameState`), specs, and ADR-0025 (annotated, not
+  rewritten). Semantics unchanged: true = both clubs bat a DH, false
+  = pitchers bat; any split lives at the league layer, never in this
+  knob.
+- **Freeze doctrine amended, not broken** (ADR-0031): the one
+  admissible rename — no user profile, save, or league file exists
+  (reversibility ledger ratchet ② uncrossed); post-ratchet the answer
+  is alias-and-version, never rename. Format stays v1: no v1 bytes
+  exist in the wild to distinguish from. The name had reached `main`
+  with the T-164 seed, so the rename rides this branch across the
+  whole surface in one story.
+- **Byte-wall proof by accident**: the `BSIMCHK1` preimage hashes the
+  boolean *value*, never the name — the golden checkpoint digest
+  `e1099f3e…` survived the rename untouched, demonstrating the wall
+  sits below vocabulary. Format-change-sensitive sinks (schema, DTO,
+  strict-envelope loader) are the ones that moved, together.
+- **Adjacent question closed**: fixture home designation is
+  structural — `TeamIndex` is literally Home/Away, so a no-home game
+  is unrepresentable and needs no resolution rule; neutral-venue
+  fixtures pick a governing side as pure data (maintainer ruling).
+- Cleanup caught by the grep: `profile.rs` still documented the knob
+  as "declared until the lineup engine ships" — round 1's flip missed
+  the field comment; rewritten to implemented reality with the
+  era-mapping pointer.
+
 ### M2-2 review round 1 (maintainer re-read) — rule fixes + naming rulings
 - **Force rule corrected to OBR 5.06(b)(3)(B)**: a walk/HBP forces
   *the chain that starts at first* — first-base runner always vacates,

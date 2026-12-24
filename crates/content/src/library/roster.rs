@@ -36,7 +36,7 @@ pub enum Throws {
 /// for T-007). Deliberately defense-only (maintainer ruling, 2026-12-22
 /// review): the DH is a game-day **lineup slot**, not a position anyone
 /// fields — a pure-hitter player still carries a defensive primary here,
-/// and "is this lineup legal under `universal_dh`?" is a lineup-builder
+/// and "is this lineup legal under `designated_hitter`?" is a lineup-builder
 /// question (M2-3), never a roster question.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Position {

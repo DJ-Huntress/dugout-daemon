@@ -88,9 +88,15 @@ pub struct RulesProfile {
     pub shift_restriction: bool,
     /// Mound visits per game before penalty; `None` = no limit (declared).
     pub mound_visit_limit: Option<u8>,
-    /// DH for both sides (declared until the lineup engine ships it with
-    /// T-007's legality checks; the modern default is `true`).
-    pub universal_dh: bool,
+    /// Does this ruleset use a designated hitter? `true`: both clubs
+    /// bat a DH (the DH owns the pitcher's batting slot — T-007 setup
+    /// legality); `false`: pitchers bat. All-or-nothing per profile by
+    /// design; mixed-conference eras are per-conference profiles +
+    /// home-governs (ADR-0025 §4), never a value of this knob.
+    /// Renamed from `universal_dh` (ADR-0031): "universal DH" is a
+    /// cross-league claim a single ruleset cannot honestly make.
+    /// The modern default is `true`.
+    pub designated_hitter: bool,
     /// Full team roster size contracts/drafts/trades operate on
     /// (implemented at setup legality: T-007).
     pub active_roster_size: u16,
@@ -112,7 +118,7 @@ impl RulesProfile {
         "pitch_clock_secs",
         "shift_restriction",
         "mound_visit_limit",
-        "universal_dh",
+        "designated_hitter",
         "active_roster_size",
         "gameday_roster_size",
         "umpire_mode",
@@ -133,7 +139,7 @@ impl RulesProfile {
         // the conservative answer, never on silent trust.
         match name {
             "regulation_innings"
-            | "universal_dh"
+            | "designated_hitter"
             | "active_roster_size"
             | "gameday_roster_size" => KnobStatus::Implemented,
             _ => KnobStatus::Declared,
@@ -187,9 +193,9 @@ impl RulesProfile {
             opt_repr(self.mound_visit_limit),
         );
         check(
-            "universal_dh",
-            self.universal_dh == dflt.universal_dh,
-            self.universal_dh.to_string(),
+            "designated_hitter",
+            self.designated_hitter == dflt.designated_hitter,
+            self.designated_hitter.to_string(),
         );
         check(
             "active_roster_size",
@@ -283,7 +289,7 @@ pub fn default_profile() -> RulesProfile {
         pitch_clock_secs: None,
         shift_restriction: false,
         mound_visit_limit: None,
-        universal_dh: true,
+        designated_hitter: true,
         active_roster_size: 26,
         gameday_roster_size: 26,
         umpire_mode: UmpireMode::Canonical,
@@ -360,7 +366,7 @@ mod tests {
         // profile, a 12/11 day).
         let mut p = default_profile();
         p.regulation_innings = 7;
-        p.universal_dh = false;
+        p.designated_hitter = false;
         p.active_roster_size = 12;
         p.gameday_roster_size = 11;
         assert_clean(&p.validate());

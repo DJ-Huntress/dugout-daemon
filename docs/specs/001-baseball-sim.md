@@ -161,7 +161,8 @@ boundary-truth adjudication, (3) full resolver swap — only (3) is T-029.
   + base), `tie_after_innings`, `pitch_clock` (**declared**: MVP display is a
   005 presentation reading of dead-ball pacing; the expiry-penalty RULE ships
   only with the rules arc), `shift_restriction`, `mound_visit_limit`,
-  `universal_dh`, two-tier roster sizes (ADR-0024), `umpire_mode` (ADR-0021).
+  `designated_hitter` (renamed from `universal_dh`, ADR-0031), two-tier
+  roster sizes (ADR-0024), `umpire_mode` (ADR-0021).
   Knobs carry **implemented vs declared** status; declared knobs validate but
   reject non-default values with "not in this build" (the challenge_play
   reject-path trick). Profile serialization never churns.

@@ -35,7 +35,7 @@ fn team(o: u16, dh: bool) -> TeamSetup {
 fn setup(seed: u64) -> GameSetup {
     GameSetup {
         regulation_innings: if seed.is_multiple_of(3) { 7 } else { 9 },
-        universal_dh: seed.is_multiple_of(2),
+        designated_hitter: seed.is_multiple_of(2),
         away: team(0, seed.is_multiple_of(2)),
         home: team(100, seed.is_multiple_of(2)),
     }

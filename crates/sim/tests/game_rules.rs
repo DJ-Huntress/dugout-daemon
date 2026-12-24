@@ -33,7 +33,7 @@ fn team_no_dh(o: u16) -> TeamSetup {
 fn setup(dh: bool) -> GameSetup {
     GameSetup {
         regulation_innings: 9,
-        universal_dh: dh,
+        designated_hitter: dh,
         away: if dh { team_dh(0) } else { team_no_dh(0) },
         home: if dh { team_dh(100) } else { team_no_dh(100) },
     }
