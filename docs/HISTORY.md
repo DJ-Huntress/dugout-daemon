@@ -4,6 +4,50 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-24
+
+### M2-3: OBR rules-PDF distillation pass — the coverage matrix lands
+- Maintainer supplied the 2026 Official Baseball Rules (192 pp, sha256
+  `f85860f3…b997859`); full read of rules 1.00–7.00 + Definitions, and a
+  BOUNDARY pass over 9.00 (maintainer ruling at session start: matrix
+  primary in a spec appendix, slim §6 pointer, doors → IDEAS; Rule 9
+  distilled only where it binds sim adjudication output, scorer
+  bookkeeping deferred to the stats arc). The PDF stays machine-local
+  (`private/`): MLB owns the text; tracked files carry distilled facts
+  and rule-number citations only (copyright gate held — zero prose).
+- **New doc `docs/specs/001-rules-appendix.md`**: every rule area →
+  ✅ implemented (machine, M2-2) / 🔜 M2-3 planned (spec §6 MVP via
+  T-008/009/010) / 🚪 named door (task, declared knob, or arc) / ✂️
+  deliberately omitted WITH reason. Verdicts verified against code, not
+  memory. Two "by construction" classes made explicit as safety
+  properties: discrete ordered base-running (no missed bases, no passing
+  — hence no appeals referent, no three-foot-lane physics) and
+  machine-driven batting order (batting-out-of-turn inexpressible).
+- **The pass paid for itself in T-008 findings** (appendix "cross-cutting
+  deviations"): (1) third strike must become a count fact with an
+  OPTIONAL live-ball aftermath (OBR 5.05(a)(2)/5.09(a)(3) — dropped
+  third strike; machine's terminal K was a fine M2-2 simplification,
+  T-140 `call_kind` carries the split); (2) `Foul` silently fuses three
+  OBR call kinds — dead foul (fine), FOUL TIP (live strike, runners at
+  jeopardy), and two-strike bunt foul (AN OUT, 5.09(a)(4)) — the pitch
+  pipeline must distinguish all three; (3) hit/error/FC/sac/WP-vs-PB are
+  typed adjudication outputs, not later derivations from raw advances.
+- **Doors registered** (none invented silently — every one routes to a
+  task/knob/arc): NEW IDEAS entries — mound-visit budgets (5.10(l,m)),
+  interference/obstruction ONE-family grill (6.01(a–j), absorbing the
+  spec's scattered deferrals), rare-physical family, scorer-bookkeeping/
+  stat-qualifications family (9.06/9.09–9.11/9.16–9.23). Existing homes
+  confirmed for: balks, IFR, appeals, auto-IBB, three-batter min,
+  two-way/5.11(b) starter-as-own-DH, walk-off truncation, pickoffs +
+  force nullification + WP/PB advances (T-009), sub timing (T-017),
+  `auto_runner`/`shift_restriction` (declared knobs), weather/suspended
+  games (IDEAS + M4 grill). Protests (7.04): none exist — nothing to build.
+- Open question carried to review: handoff named a door "APAL" that
+  appears in no tracked doc — maintainer to name its meaning or drop it.
+- Counters unchanged (no new T-IDs, no ADR — shape was a maintainer
+  ruling, not a new stance). AGENTS active state bumped; ROADMAP
+  rules-arc grill row now points at the matrix.
+
 ## 2026-12-23
 
 ### Review round 4 — the scoring-force invariant moved to its source

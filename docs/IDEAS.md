@@ -341,6 +341,37 @@ ascending cost:
   own calibration bands, never early.
 - **Promote when:** a watched game makes you *want* a bad night from Dave.
 
+### OBR matrix doors (registered by the 2026-12-24 rules-PDF pass)
+The full verdict matrix is `docs/specs/001-rules-appendix.md`; entries it
+names as NEW doors land here (doors it routes to existing tasks/knobs/grill
+rows need no new entry).
+- **Mound-visit budgets** — Home: T-017 command legality × 002 manager
+  strategy (visits are a manager decision before they are a rule).
+  Joints: Rules Profile param (visits-per-game, ADR-0025 declare style);
+  no tape fields until a visit is an event. Why parked: OBR 5.10(l,m) is
+  pure pacing/administration; nothing consumes it headless.
+  Promote when: Manager AI gets mound-management motives.
+- **Interference/obstruction family** — Home: rules arc as ONE grill
+  (penalty ladder: who's out, ball status, award) covering OBR 6.01(a–j):
+  catcher's & spectator interference (spec §6 deferrals), obstruction
+  T1/T2, home-plate collision, bona-fide slide, dropped-K hindrance.
+  Why parked: every limb changes run environments; half-family fixes
+  would skew calibration. Promote when: rules-arc kickoff grills the
+  first IF/O variant (appendix 6.00 row is the item list).
+- **Rare-physical rulebook family** — Home: variant menu (rules-arc
+  architecture, hook+adjudication-variant shape). Members: batted ball
+  striking batter/runner/umpire, double bat contact, runner touched by
+  fair batted, intentionally-dropped fly. Why parked: need play geometry
+  the headless model never carries; no variant asks yet. Promote when:
+  a variant corpus item requests one (grill row).
+- **Scorer bookkeeping & stat qualifications** — Home: 002 stats ledger
+  + box-score feed (M2-6+): putouts/assists/DP bookkeeping (9.09–9.11),
+  earned-run reconstruction (9.16), W/L/save/shutout qualifications &
+  title minimums (9.17–9.23), hit-value & walk-off truncation (9.06),
+  auto-runner earned-run caveat (7.01(b)(2)(C)). Why parked: projections
+  over the tape, not tape facts — raw advances already carry everything.
+  Promote when: box-score arc opens; appendix 9.00 rows are the spec input.
+
 ### Review & challenge mechanics (flags, windows, overturns, ABS-challenge variant)
 - **Home:** spec 001 rules arc, behind the rulebook items it already defers.
 - **Joints:** implements reserved `challenge_play` (registry entry EXISTS);

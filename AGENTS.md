@@ -84,7 +84,7 @@ Agents write the code; the maintainer reviews.
   guard working. Stop and report it; do not route around it with another
   tool, account, or transport.
 
-## Active state (2026-12-23)
+## Active state (2026-12-24)
 - **M0 COMPLETE** (2026-12-20): workspace spine merged (`4e357b2`), green
   5-cell spine on `main`, branch protection = all nine contexts required.
 - **M1 COMPLETE** (2026-12-22 exit review, PASS): spec 001 P1 closed —
@@ -98,12 +98,13 @@ Agents write the code; the maintainer reviews.
   T-007 machine, `BSIMCHK1` checkpoints — T-004 CLOSED; knob flip +
   ADR-0031 rename `designated_hitter`; vendored-rng property harness;
   golden digest `e1099f3e…`; four review rounds, rulebook corrections)
-  → **now: M2-3 opens with the OBR rules-PDF distillation pass (ruled
-  2026-12-23: maintainer supplies current rulebook; produce
-  implemented/deferred/deliberately-omitted matrix vs spec §6, rule
-  numbers cited, NO copied prose — MLB owns the text; corpus seeds:
-  HISTORY round-2 note re MLB glossary DH entry)** → then T-008
-  (+T-140 rides)/009/010 → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  → M2-3 rules pass ✓ (2026-12-24: OBR coverage matrix merged —
+  `docs/specs/001-rules-appendix.md`; copyright gate held; new doors
+  registered in IDEAS, others routed to existing tasks/knobs) → **now:
+  T-008 (+T-140 rides)** — the appendix's "cross-cutting deviations"
+  checklist is its spec input (call-kind split: dead foul / live foul
+  tip / two-strike bunt-foul out; dropped-K live aftermath) → T-009/010
+  → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
   (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
   rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
