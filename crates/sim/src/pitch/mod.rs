@@ -30,13 +30,29 @@
 //! # Ball-in-play arm (the T-009 seam)
 //!
 //! Step 5 (running & fielding judgment) is T-009's resolver. Until it
-//! exists, the in-play arm emits *mechanical* events only: hits vacate
-//! the batter's target base by the forced chain (the same lead-runner-
-//! first order T-009 will use — an occupied destination is a refusal,
-//! so the vacate is legality, not baseball judgment), and no discretionary
-//! advance ever happens. The typed contact class survives on the tape as
+//! exists, the in-play arm runs the **uniform mechanical ride**: every
+//! runner rides exactly as many bases as the batter took, capped at
+//! home — a triple scores everyone, a single carries first→second and
+//! third→home. This is the simplest base-running with correct
+//! *baseball shape* (review round 1, 2026-12-24: an earlier legality-
+//! only vacate left runners standing on first while the batter
+//! doubled — legal occupancy, wrong baseball). Advances stay
+//! lead-runner-first, the order T-009 will keep; every discretionary
+//! act — holding on a throw, tagging up, scoring from second on a
+//! single, advance on the throw — is judgment and arrives with the
+//! resolver. The typed contact class survives on the tape as
 //! adjudication verdicts, which is exactly what T-009 consumes when it
 //! replaces this arm (appendix cross-cutting deviations 3–4).
+//!
+//! # Walk-off mid-play (the driver's truncation rule)
+//!
+//! A pitch's event list is applied through [`drive`] (or a loop with
+//! the same discipline): when a ride advance scores the winning run
+//! the machine ends the game *between* the pitch's events, and the
+//! remaining calls — the batter's arrival at the base he was running
+//! to — fall outside the record. Rejection purity (M2-2) keeps the
+//! machine refusing post-final events; the truncation is the driver's
+//! job, never a producer rule-semantics duplication.
 //!
 //! # Draw ledger (determinism identity)
 //!
@@ -368,10 +384,10 @@ impl Pipeline {
     }
 
     /// The hit arm: boundary check, then base assignment, then the
-    /// forced-vacate chain and the batter's arrival. Placeholder
+    /// uniform mechanical ride, then the batter's arrival. Placeholder
     /// semantics: uniform indifference over {single, double, triple,
-    /// home run}; the vacate chain only satisfies occupancy legality
-    /// (T-009 owns every discretionary advance).
+    /// home run}; every runner rides the same base count, capped at
+    /// home (T-009 owns every discretionary act).
     fn hit(out: &mut PitchOutcome, state: &GameState, bat: TeamIndex, rng: &mut Rng) {
         let base_kind = rng.next_u64() % 4;
         if base_kind == 3 {
@@ -384,15 +400,15 @@ impl Pipeline {
         }
         push_adjudicated(out, Verdict::InPlay);
         push_adjudicated(out, Verdict::Safe);
-        let target = match base_kind {
-            0 => Base::First,
-            1 => Base::Second,
-            _ => Base::Third,
+        let (target, bases_taken) = match base_kind {
+            0 => (Base::First, 1u8),
+            1 => (Base::Second, 2),
+            _ => (Base::Third, 3),
         };
-        // Mechanical forced vacate (legality, lead-runner-first), then
-        // the batter's arrival at the target.
+        // Uniform ride (lead-runner-first, so every destination is
+        // empty when its advance applies), then the batter lands.
         out.events
-            .extend(vacate_chain(state.team(bat).bases(), target));
+            .extend(mechanical_ride(state.team(bat).bases(), bases_taken));
         out.events.push(GameEvent::BatterSafe { base: target });
     }
 }
@@ -407,34 +423,35 @@ fn push_adjudicated(out: &mut PitchOutcome, verdict: Verdict) {
     out.adjudications.push(adj);
 }
 
-/// The forced vacate a hit to `target` needs before the batter lands:
-/// every run of occupied bases starting at `target`'s slot moves up
-/// one base, lead-runner-first (a runner reaching home scores). This
-/// is the machine's occupancy legality (an occupied destination is an
-/// [`ApplyError`](crate::game::ApplyError)), expressed as events —
-/// not runner judgment, which is T-009's.
-fn vacate_chain(bases: &[Option<PlayerRef>; 3], target: Base) -> Vec<GameEvent> {
-    let Some(t) = target.slot() else {
-        return Vec::new(); // Home runs arrive via GameEvent::HomeRun.
-    };
-    // How far the occupied run starting at t extends.
-    let mut end = t;
-    while end < 3 && bases[end].is_some() {
-        end += 1;
-    }
-    // Emit lead-runner-first: highest occupied slot in the run moves
-    // first, so each destination is empty when its advance applies.
-    let mut evs = Vec::with_capacity(end - t);
-    let mut s = end;
-    while s > t {
-        s -= 1;
-        let from = Base::OCCUPIABLE[s];
-        let to = if s + 1 == 3 {
+/// The uniform mechanical ride a hit produces at placeholder semantics:
+/// every runner advances exactly `bases_taken` (`1..=3`) bases, capped
+/// at home (reaching or passing home scores — [`Base::Home`] is the
+/// machine's sink). Emitted **lead-runner-first** (descending slots),
+/// so a runner's destination is always empty when its advance applies:
+/// the mapping `s ↦ s + k` is strictly increasing, and everything
+/// capped is consumed as a run.
+///
+/// This is mechanical *shape*, not judgment: T-009 replaces it with
+/// fielded-ball resolution (hold on the throw, tag-up, advance on the
+/// play).
+fn mechanical_ride(bases: &[Option<PlayerRef>; 3], bases_taken: u8) -> Vec<GameEvent> {
+    let mut evs = Vec::with_capacity(3);
+    for (slot, occupant) in bases.iter().enumerate().rev() {
+        if occupant.is_none() {
+            continue;
+        }
+        // slot < 3, bases_taken <= 3: sum ≤ 5 in usize — no truncation
+        // anywhere in this walk.
+        let arrived = slot + bases_taken as usize;
+        let to = if arrived >= 3 {
             Base::Home
         } else {
-            Base::OCCUPIABLE[s + 1]
+            Base::OCCUPIABLE[arrived]
         };
-        evs.push(GameEvent::RunnerAdvance { from, to });
+        evs.push(GameEvent::RunnerAdvance {
+            from: Base::OCCUPIABLE[slot],
+            to,
+        });
     }
     evs
 }
@@ -443,12 +460,24 @@ fn vacate_chain(bases: &[Option<PlayerRef>; 3], target: Base) -> Vec<GameEvent> 
 /// machine ends the game, or a runaway guard trips. The pitch-loop the
 /// property harness (and later T-010's headless game) drives.
 ///
+/// Walk-off semantics (review round 1, 2026-12-24): a play can score
+/// the winning run *mid-list* (a ride advance homes the go-ahead run,
+/// then the pitch's `BatterSafe` would follow). The machine ends the
+/// game the instant that run scores and — by M2-2 rejection purity —
+/// refuses every later event. That is baseball truth, not a producer
+/// bug: the record stops at the winning run, so the driver stops
+/// applying the pitch's remaining calls and reports the game Final.
+/// A producer that pre-trimmed its own lists would duplicate the
+/// machine's walk-off law upstream; truncation lives here, at the
+/// apply seam.
+///
 /// # Errors
 ///
 /// Returns [`DriveStopped::Machine`] if the machine refuses any emitted
-/// event — a producer bug (the pipeline must only emit legal
-/// sequences; refusal is a bug report, never a retry), or
-/// [`DriveStopped::Runaway`] if `max_pitches` elapses without a final.
+/// event while the game was still live — a producer bug (the pipeline
+/// must otherwise only emit legal sequences; refusal is a bug report,
+/// never a retry), or [`DriveStopped::Runaway`] if `max_pitches`
+/// elapses without a final.
 pub fn drive(
     state: &mut GameState,
     pipeline: &Pipeline,
@@ -468,6 +497,13 @@ pub fn drive(
             return Ok(DriveReport { pitches });
         };
         for ev in outcome.events {
+            if state.status() != crate::game::Status::Live {
+                // Walk-off scored mid-play: the remaining calls of
+                // this pitch are outside the record (see docs).
+                return Ok(DriveReport {
+                    pitches: pitches + 1,
+                });
+            }
             state.apply(ev).map_err(|e| DriveStopped::Machine {
                 event: ev,
                 reason: e,
@@ -540,26 +576,29 @@ mod tests {
     }
 
     #[test]
-    fn vacate_chain_is_lead_runner_first_and_only_moves_the_forced_run() {
+    fn mechanical_ride_carries_every_runner_with_the_batter() {
         use Base::{First, Home, Second, Third};
         let b = |f, s, t| [f, s, t];
-        // Batter to first with runners on first and third: the forced
-        // run from first is 1B→2B only — the third-base runner stays
-        // (legality vacates, judgment stays in T-009).
-        let evs = vacate_chain(&b(Some(PlayerRef(1)), None, Some(PlayerRef(3))), First);
+        let r = |i| Some(PlayerRef(i));
+        // Single with runners on first and third: both ride — third
+        // scores (capped), first takes second. Lead runner first.
+        let evs = mechanical_ride(&b(r(1), None, r(3)), 1);
         assert_eq!(
             evs,
-            vec![GameEvent::RunnerAdvance {
-                from: First,
-                to: Second
-            }]
+            vec![
+                GameEvent::RunnerAdvance {
+                    from: Third,
+                    to: Home
+                },
+                GameEvent::RunnerAdvance {
+                    from: First,
+                    to: Second
+                },
+            ]
         );
-        // Batter to second with runners on second and third: lead
-        // runner (third) scores first, then second moves up.
-        let evs = vacate_chain(
-            &b(Some(PlayerRef(1)), Some(PlayerRef(2)), Some(PlayerRef(3))),
-            Second,
-        );
+        // Double, bases loaded: second and third score (capped), the
+        // first-base runner rides two to third.
+        let evs = mechanical_ride(&b(r(1), r(2), r(3)), 2);
         assert_eq!(
             evs,
             vec![
@@ -569,13 +608,33 @@ mod tests {
                 },
                 GameEvent::RunnerAdvance {
                     from: Second,
+                    to: Home
+                },
+                GameEvent::RunnerAdvance {
+                    from: First,
                     to: Third
                 },
             ]
         );
-        // Batter to first, bases empty: no advances.
+        // Triple with runners on first and second: everyone scores
+        // (review round 1's named case).
+        let evs = mechanical_ride(&b(r(1), r(2), None), 3);
         assert_eq!(
-            vacate_chain(&b(None, None, None), First),
+            evs,
+            vec![
+                GameEvent::RunnerAdvance {
+                    from: Second,
+                    to: Home
+                },
+                GameEvent::RunnerAdvance {
+                    from: First,
+                    to: Home
+                },
+            ]
+        );
+        // Bases empty: nobody rides.
+        assert_eq!(
+            mechanical_ride(&b(None, None, None), 2),
             [] as [GameEvent; 0]
         );
     }

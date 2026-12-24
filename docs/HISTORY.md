@@ -6,6 +6,43 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-24
 
+### Review round 1 (T-008, maintainer) — the ride fix and the ABS question
+- **`vacate_chain` was wrong baseball; replaced by the uniform
+  mechanical ride.** The first in-play arm vacated only the occupied
+  run starting at the batter's destination (legality-first design).
+  Maintainer review caught what it implied: a triple scored only the
+  runner from third; **a double left a runner standing on first**.
+  Legal occupancy, wrong baseball — a placeholder may defer judgment,
+  not semantics. Now: every runner rides exactly the batter's base
+  count, capped at home, lead-runner-first; the unit test names the
+  triple case explicitly.
+- **The covering test was circular** — it reconstructed its
+  expectation from the producer's own emitted run, so it could not
+  catch a wrong ride. Replaced by an oracle computed test-side from
+  the captured pre-pitch base state (replay driver), asserting the
+  full per-pitch advance mapping. Lesson recorded: a property test
+  that reads its expected value out of the production is a tautology
+  with an assert in it.
+- **The fix surfaced a genuine latent bug** (the old corpus never hit
+  it): a walk-off run scoring on a ride advance ends the game
+  **mid-pitch**, and the pitch's later `BatterSafe` then meets
+  rejection purity and refuses. Correct seam answer: the machine
+  stands (baseball truth — the record ends at the winning run); the
+  **driver** stops applying the pitch's remaining calls
+  (`drive` + a shared test helper; documented as truncation-at-the-
+  apply-seam). Rejected alternative: producer-side list trimming —
+  that duplicates the walk-off law upstream of the machine.
+- **ABS ≠ canonical, clarified in code docs** (maintainer question):
+  canonical has no call generator (`call := truth`, zero variance by
+  construction); ABS generates the call from a *noisy measurement* of
+  truth — tracking precision and zone-edge margin make near-pitch
+  divergence possible, error smaller than `human` but nonzero; ball/
+  strike-kind-scoped with challenge-window economics tied to
+  `challenge_play`. Error functions + calibration bands stay a future
+  grill's (spec §4 step 6 unchanged).
+- Gates: 72 sim tests + workspace suite green on-branch; clippy
+  pedantic clean; goldens untouched.
+
 ### T-008 pitch pipeline + T-140 adjudication seam (M2-3, seam-rides-early)
 - **Four seam rulings adopted via question-tool round (maintainer, same
   day):** (1) the `(truth, call, call_kind)` triple lives in an
@@ -14,8 +51,8 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   `e1099f3e…` survives untouched (canonical mode = zero bytes at the
   state layer, the seam-rides-early doctrine earning its keep on
   demand); (2) T-008 ships a **placeholder in-play arm** — uniform
-  batter results with forced-vacate advances only (occupancy
-  legality, lead-runner-first), so whole games run end to end before
+  batter results with mechanical runner rides (final form after
+  review round 1, below), so whole games run end to end before
   T-009 replaces the arm with the real resolver; (3) placeholder
   probabilities are **injectable tables, not a trait** — plain data at
   the constructor, P3 swaps in curves without a speculative API; the

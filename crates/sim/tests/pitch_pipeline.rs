@@ -19,12 +19,16 @@
 //! 4. **Same seed, same game** — identical checkpoint trails and final
 //!    state digest, twice in-process (the producer adds RNG
 //!    consumption discipline the machine alone never exercised).
-//! 5. **In-play events are mechanical only** — every non-HR hit's
-//!    advance sequence is exactly the forced vacate: advances occur
-//!    only as a contiguous run from the batter's destination, in
-//!    lead-runner-first order, one base each, never past it.
-//!    (Discretionary advances are T-009; if this property breaks, the
-//!    T-009 seam has been crossed early.)
+//! 5. **In-play advances are exactly the uniform mechanical ride** —
+//!    every non-HR hit carries each runner exactly as many bases as
+//!    the batter took (capped at home), lead-runner-first; HR emits
+//!    no advances (the machine's compound fact consumes the bases);
+//!    outs and pitch facts move no runners. Checked against an
+//!    oracle computed in the test from the captured pre-pitch base
+//!    state — deliberately *not* reconstructed from the producer's
+//!    own emitted run (review round 1 fix: the first version was
+//!    circular and could not catch a wrong ride).
+//!    (Any deviation means the T-009 seam has been crossed early.)
 
 use sim::game::{Base, GameEvent, GameSetup, GameState, PlayerRef, Status, TeamIndex, TeamSetup};
 use sim::pitch::{
@@ -87,6 +91,21 @@ fn canonical_pipeline() -> Pipeline {
         .unwrap_or_else(|e| panic!("canonical must build: {e}"))
 }
 
+/// Apply one pitch's events with the driver's walk-off discipline
+/// (`pitch::drive` docs): once the game ends mid-list — the walk-off
+/// run scoring on a ride advance — the pitch's remaining calls are
+/// outside the record, and applying them would be a spurious refusal.
+fn apply_pitch(events: &[GameEvent], state: &mut GameState, ctx: impl std::fmt::Display) {
+    for ev in events {
+        if state.status() != Status::Live {
+            break;
+        }
+        state
+            .apply(*ev)
+            .unwrap_or_else(|e| panic!("{ctx}: producer emitted an illegal event {ev:?}: {e}"));
+    }
+}
+
 /// Drive a seeded game, recording every pitch outcome for inspection.
 fn run(seed: u64) -> (GameState, Vec<PitchOutcome>) {
     let mut state = GameState::new(&setup(seed)).unwrap_or_else(|e| panic!("fixture: {e:?}"));
@@ -99,11 +118,7 @@ fn run(seed: u64) -> (GameState, Vec<PitchOutcome>) {
         let Some(outcome) = pipeline.pitch(&state, &mut rng) else {
             break;
         };
-        for ev in &outcome.events {
-            state.apply(*ev).unwrap_or_else(|e| {
-                panic!("seed {seed}: producer emitted an illegal event {ev:?}: {e}")
-            });
-        }
+        apply_pitch(&outcome.events, &mut state, format!("seed {seed}"));
         outcomes.push(outcome);
         pitches += 1;
         if state.status() != Status::Live {
@@ -204,67 +219,72 @@ fn same_seed_same_game_twice() {
 }
 
 #[test]
-fn in_play_advances_are_only_the_forced_vacate() {
-    // Property 5 (see module docs): reconstruct occupancy per pitch
-    // from the emitted events alone; every advance must be part of the
-    // one-base contiguous run starting at the BatterSafe target.
+fn in_play_advances_are_the_uniform_placeholder_ride() {
+    // Property 5 (module docs): replay seeded games pitch by pitch,
+    // snapshot the bases before each pitch, and check the emitted
+    // advances against the uniform-ride oracle computed HERE — every
+    // runner rides exactly the batter's base count, capped at home,
+    // emitted lead-runner-first (descending slots).
     for seed in SEEDS {
-        let (_, outcomes) = run(seed);
-        for o in &outcomes {
-            check_mechanical(seed, o);
+        let mut state = GameState::new(&setup(seed)).unwrap_or_else(|e| panic!("fixture: {e:?}"));
+        let pipeline = canonical_pipeline();
+        let mut rng = Rng::new(derive_seed(seed, 0x0048));
+        let mut pitch_no = 0u32;
+        loop {
+            pitch_no += 1;
+            assert!(pitch_no < 200_000, "seed {seed}: runaway game");
+            let Some(o) = pipeline.pitch(&state, &mut rng) else {
+                break;
+            };
+            let bat = state.batting_side();
+            let bases = *state.team(bat).bases();
+            // Ride size from the producer's own base assignment…
+            let hit_k: Option<u8> = if o.events.contains(&GameEvent::HomeRun) {
+                None // HR is the machine's compound fact: no advance events.
+            } else {
+                o.events.iter().find_map(|e| match e {
+                    GameEvent::BatterSafe { base } => Some(base.order() + 1),
+                    _ => None,
+                })
+            };
+            // …and the expected ride computed independently here.
+            let mut expected: Vec<(Base, Base)> = Vec::new();
+            if let Some(k) = hit_k {
+                for slot in (0..3).rev() {
+                    if bases[slot].is_some() {
+                        let arrived = slot as u8 + k;
+                        let to = if arrived >= 3 {
+                            Base::Home
+                        } else {
+                            Base::OCCUPIABLE[arrived as usize]
+                        };
+                        expected.push((Base::OCCUPIABLE[slot], to));
+                    }
+                }
+            }
+            let advances: Vec<(Base, Base)> = o
+                .events
+                .iter()
+                .filter_map(|e| match e {
+                    GameEvent::RunnerAdvance { from, to } => Some((*from, *to)),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(
+                advances, expected,
+                "seed {seed} pitch {pitch_no}: ride diverges from the uniform oracle"
+            );
+            apply_pitch(
+                &o.events,
+                &mut state,
+                format!("seed {seed} pitch {pitch_no}"),
+            );
+            if state.status() != Status::Live {
+                break;
+            }
         }
+        assert!(matches!(state.status(), Status::Final { .. }));
     }
-}
-
-fn check_mechanical(seed: u64, o: &PitchOutcome) {
-    let advances: Vec<(Base, Base)> = o
-        .events
-        .iter()
-        .filter_map(|e| match e {
-            GameEvent::RunnerAdvance { from, to } => Some((*from, *to)),
-            _ => None,
-        })
-        .collect();
-    let safe_target = o.events.iter().find_map(|e| match e {
-        GameEvent::BatterSafe { base } => Some(*base),
-        _ => None,
-    });
-    if o.events.contains(&GameEvent::HomeRun) {
-        assert!(
-            advances.is_empty(),
-            "seed {seed}: HR composes with advances"
-        );
-        assert!(safe_target.is_none(), "seed {seed}: HR plus BatterSafe");
-        return;
-    }
-    let Some(target) = safe_target else {
-        assert!(
-            advances.is_empty(),
-            "seed {seed}: advances without BatterSafe"
-        );
-        return;
-    };
-    let Some(t) = target.slot() else {
-        panic!("seed {seed}: BatterSafe to Home is not a producer shape");
-    };
-    // Lead-runner-first, one base each, contiguous run from target:
-    // the emitted pairs must be exactly the vacate run (empty is
-    // legal — a target base with no occupant needs nothing vacated).
-    let mut expect_from = Vec::new();
-    let run_len = advances.len();
-    for s in (t..t + run_len).rev() {
-        let from = Base::OCCUPIABLE[s];
-        let to = if s + 1 == 3 {
-            Base::Home
-        } else {
-            Base::OCCUPIABLE[s + 1]
-        };
-        expect_from.push((from, to));
-    }
-    assert_eq!(
-        advances, expect_from,
-        "seed {seed}: non-mechanical advance sequence"
-    );
 }
 
 #[test]
@@ -288,11 +308,11 @@ fn two_strike_bunt_foul_ends_the_at_bat() {
                 .adjudications
                 .iter()
                 .any(|a| a.call == Verdict::BuntFoul && a.kind == CallKind::FairFoul);
-            for ev in &o.events {
-                state
-                    .apply(*ev)
-                    .unwrap_or_else(|e| panic!("seed {seed} replay pitch {i}: {e}"));
-            }
+            apply_pitch(
+                &o.events,
+                &mut state,
+                format!("seed {seed} replay pitch {i}"),
+            );
             let half_same = (state.inning(), state.half()) == half_before;
             if bunt_foul && strikes_before == 2 && state.status() == Status::Live && half_same {
                 let post = state.team(bat_before);

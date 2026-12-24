@@ -274,6 +274,16 @@ pub enum UmpireMode {
     /// Human-umpire error model: declared, "not in this build".
     Human,
     /// ABS/robot-umpire error model: declared, "not in this build".
+    /// **Not** the same as [`UmpireMode::Canonical`]: canonical has no
+    /// call generator at all (`call := truth`, zero variance by
+    /// construction), while ABS *generates* the call from a noisy
+    /// measurement of the engine's truth — tracking precision and
+    /// margin at the zone edge make near-pitch divergence possible
+    /// (truth = strike, measured hair off → ball), just with a smaller
+    /// error function than `human`. Ball/strike-kind-scoped, with
+    /// challenge-window economics riding the rules arc's
+    /// `challenge_play`. Error functions and their calibration bands
+    /// are a future grill's to author (spec 001 §4 step 6).
     Abs,
     /// Mixed human/ABS model: declared, "not in this build".
     Hybrid,
