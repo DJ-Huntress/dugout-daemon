@@ -52,27 +52,27 @@ granularity.
 | Batting order fixed; substitute inherits slot; next-inning batter | 5.04(a) | ✅ |
 | Walk: fourth ball → batter to first; forced chain vacates from first | 5.05(b)(1), 5.06(b)(2)(B) | ✅ golden-pinned force chain |
 | HBP: batter to first, same chain; ball dead | 5.05(b)(2), 5.06(c)(1) | ✅ fact layer + pipeline truth (T-008: `HIT_BY_PITCH` verdict on the `BALL_STRIKE` kind, drawn dead-ball-distinct from `BALL`); zone/avoidance *curves* are P3 |
-| **Dropped third strike**: live K; batter may run unless 1B occupied w/ <2 outs | 5.05(a)(2), 5.09(a)(3), 9.15(a) | 🔜 T-009 (live-ball limb only): the T-140 triple shipped with T-008 — K type (`SWINGING`/`CALLED`) and dropped shapes (`FOUL_TIP_UNCAUGHT`) are tape truth today; machine's third strike stays terminal (round-2 ruling) until the resolver extends it |
+| **Dropped third strike**: live K; batter may run unless 1B occupied w/ <2 outs | 5.05(a)(2), 5.09(a)(3), 9.15(a) | ✅ T-009 (2026-12-24 amendment): the live-ball limb ships as resolver **composition** — the dropped K never emits a machine count event (K truth + `DROPPED_THIRD_STRIKE` + safe/out ride the tape; 9.15 credit via verdicts); must-try case (1B occupied, <2 out) retires the batter on the play. Machine third strike stays terminal (round-2 ruling) for every held pitch |
 | Ground pitch through zone = ball; dirt-ball swing interplay | 5.05(a)(3) | 🔜 P3 pitch-data detail: the geometric Zone Grid + verdict substrate shipped (T-008); ground-pitch truth rides pitch-type attributes, which are P3 content |
 | Batted ball strikes umpire/runner | 5.05(a)(4), 5.06(c)(6) | 🚪 rules arc (rare-physical family) |
 | Force entitles following runner; preceding out on tag | 5.06(b)(2) | ✅ |
 | Base occupancy: one runner per base; occupancy order | 5.06(a) | ✅ refusal-checked occupancy |
 | Base-touching physics (missed bases, retouch, reverse order) | 5.06(b)(1), 5.09(c), 5.09(d) | ✂️ **by construction** — advances are discrete transitions; nobody can miss a base. Consequence: appeal machinery has no referent (see appeals row) |
-| Tag-up/retouch after a catch (score-affecting) | 5.09(b)(5) | 🔜 T-009 (MVP "tag-ups": advance *eligibility* in the resolver, not an appeal) |
-| Force removal after a preceding force out (force→tag flip) | 5.09(b)(6) + Force-play Comment | 🔜 T-009 — decides run-nullification on go-around DPs |
+| Tag-up/retouch after a catch (score-affecting) | 5.09(b)(5) | ✅ T-009 (2026-12-24 amendment): advance *eligibility* is resolver judgment (`AdvanceCause::OnCatch` walks after every catch; sac run gated at <2 outs per 5.08(a)) — still no appeal referent (5.06(b)(1) row above) |
+| Force removal after a preceding force out (force→tag flip) | 5.09(b)(6) + Force-play Comment | ✅ T-009 (2026-12-24 amendment): run nullification resolves by **non-emission** — the resolver never emits a home advance the third-out law would kill (force legs, go-around jeopardy, sac timing). The machine stays nullification-agnostic; `OutCause::{Force, Tag}` carries the distinction the reasoning reads |
 | Balk advance | 5.06(b)(3)(A), 6.02(a) | 🚪 rules arc (spec §6 defers; grill row: balk-penalty ladder incl. balkless era) |
 | Award ladders: catch-then-dugout, glove/cap thrown, overthrows (1B/2B, first-play rule), lodged ball | 5.06(b)(3)(C)(E), 5.06(b)(4)(A–I), 5.12(b)(6) | 🚪 rules arc (award family; needs play-geometry the sim doesn't model) |
 | Foul = dead, runners return | 5.06(c)(5) | ✅ trivially (foul is a pure count fact) |
-| Pitching mechanics: windup/set, step-before-throw, quick pitch, disengaging | 5.07(a,d,e) | ✂️ delivery is not modeled; pickoff throws 🚪→T-009 (see steals) |
+| Pitching mechanics: windup/set, step-before-throw, quick pitch, disengaging | 5.07(a,d,e) | ✂️ delivery is not modeled; pickoff *throws* remain 🚪 (spec §6 deferral — no pitcher act exists; the 9.07 CS-credit shape they'd feed shipped T-009 via `OutCause::CaughtStealing`) |
 | Warm-ups, 12/20-second clocks, pitcher delays | 5.07(b,c), 6.02(a)(8) | ✂️ pacing; `pitch_clock` declared-knob home |
 | Ambidextrous pitching legality | 5.07(f) | 🚪 rules arc (throws-hand legality with two-way corpus) |
 | Run scores on touching all bases before third out | 5.08(a) | ✅ |
-| **Run nullification**: third out is force / batter-runner pre-first / preceding-runner-missed | 5.08(a) Exceptions, 5.09(d) | 🔜 T-009 (HISTORY-named door "force-play run nullification"; missed-base limb ✂️ by construction above) |
+| **Run nullification**: third out is force / batter-runner pre-first / preceding-runner-missed | 5.08(a) Exceptions, 5.09(d) | ✅ T-009 (2026-12-24 amendment): force and batter-runner limbs are resolver sequencing law (`crates/sim/src/play` — "a run that must not count is a run never emitted"); missed-base limb ✂️ by construction (row above). RBI/earned-run valuation of these plays stays the stats-arc door (9.04/9.16) |
 | Walk-off: force play must be completed (runner home + batter first) | 5.08(b) | ✅ round-4 self-check |
 | Walk-off HR exception: all run it out | 7.01(e)(3) EXCEPTION | ✅ (HomeRun scores the board) |
 | Fly catch / groundout / lineout / tag | 5.09(a)(1), (a)(10), (b)(4) | ✅ via `BatterPutOut`/`RunnerPutOut` (resolver sequences) |
 | Foul-bunt third strike: two-strike bunt foul is an out | 5.09(a)(4), Strike def (d), 9.15(a)(4) | ✅ pipeline (T-008): `BUNT_FOUL` verdict maps to the machine's strike arm — strike below two strikes, third-strike out at two (exact at every count); K credit reads the verdict truth (9.15) |
-| **Foul tip**: caught = live-ball strike (runners at jeopardy); not the dead foul | Foul-tip def, Strike def (g) | ✅ call-kind split shipped (T-008): `FOUL_TIP_CAUGHT` rides the strike arm (live strike; third strike retires), `FOUL_TIP_UNCAUGHT` is a count foul; runner jeopardy at a tip is the resolver's live-ball limb (T-009) |
+| **Foul tip**: caught = live-ball strike (runners at jeopardy); not the dead foul | Foul-tip def, Strike def (g) | ✅ call-kind split shipped (T-008), jeopardy limb shipped (T-009, 2026-12-24 amendment): caught tips run per-runner jeopardy after the strike call — advances credit `OnCatch`, cut-down attempts score `CaughtStealing` (9.07's live-ball shape); third-strike tips count the strike through the machine arm, jeopardy enters one out later, and nothing emits after a third out |
 | Infield fly (+ intentional-drop interlock) | 5.09(a)(5), (a)(12) | 🚪 rules arc (spec §6 defers; grill trio IFR/IBB/dropped-K) |
 | Batter/bat struck by batted ball; double bat contact; three-foot lane | 5.09(a)(7)(8)(11) | 🚪 rare-physical family |
 | Runner interference (DP-breakdown, hinder fielder/thrown ball) | 5.09(a)(13), (b)(3), 6.01(a)(5–7), 6.01(j) | 🚪 IF/O family (see 6.00) |
@@ -129,12 +129,12 @@ box score is reconstructible. Our sim *is* the scorer — these are
 adjudication-output constraints on T-008/T-009/T-012.
 | Boundary | Cites | Binding |
 |---|---|---|
-| Hit vs error vs fielder's choice: batter benefit of the doubt; force-out (or would-be) kills the hit; FC on attempted preceding-retire | 9.05, 9.12, FC def | 🔜 T-009 outputs must be *typed* (hit / error / FC), not just outcomes |
+| Hit vs error vs fielder's choice: batter benefit of the doubt; force-out (or would-be) kills the hit; FC on attempted preceding-retire | 9.05, 9.12, FC def | ✅ T-009 (2026-12-24 amendment): `PLAY_TYPE` verdicts classify at resolution time (`HIT_SINGLE/DOUBLE/TRIPLE`, `ERROR`, `FIELDERS_CHOICE`); the 9.12 attempt-with-no-putout is scored a hit by the resolver's branch law; benefit-of-the-doubt calibration (error rate vs fielder curves) is P3 |
 | Hit value: over-slide truncation; preceding-runner attempts; walk-off truncation (hit = bases to winning run; HR never truncated) | 9.06(c–g) | 🚪 box-score arc (tape keeps raw advances; valuation is a projection) |
 | RBI: earned by scoring plays unaided by error; never on force/reverse-force DP; bases-loaded award = RBI | 9.04 | 🚪 stats ledger (002); the *fact basis* is T-009 sequencing |
-| Sac fly (run scores on/out of a catchable fly, <2 outs) & sac bunt (intent caveat) | 9.08 | 🔜 resolver classification (MVP "sac flies"); intent resolves deterministically in-sim: bunt out + runner advance ⇒ sac |
-| Stolen base: unaided by hit/out/error/WP/PB/balk; CS includes picked-off-then-advancing; indifferent line = FC not SB; muffed-throw no-credit | 9.07 | 🔜 T-009 (MVP steals/CS) |
-| WP vs PB: wild = uncatchable by ordinary effort (or ground pitch not held); PB = catcher misplay of holdable pitch; both credited *also* on walks/Ks when extra bases follow; neither when an out precedes all advances (rest = FC) | 9.13, 9.12(e,f), WP/PB defs | 🔜 T-008/T-009 (MVP "WP/PB"): advance facts need an attribution kind |
+| Sac fly (run scores on/out of a catchable fly, <2 outs) & sac bunt (intent caveat) | 9.08 | ✅ sac fly ships (T-009, 2026-12-24 amendment): `SAC_FLY` verdict rides the `OnCatch` home advance + `BatterPutOut` pair, two-out run suppressed (5.08(a)). 🚪 sac bunt awaits a bunt act in the contact tree — the `SAC_BUNT` verdict stands declared-not-produced (placeholder simplification, play module docs) |
+| Stolen base: unaided by hit/out/error/WP/PB/balk; CS includes picked-off-then-advancing; indifferent line = FC not SB; muffed-throw no-credit | 9.07 | ✅ T-009 (2026-12-24 amendment): the causes ARE the credit law — `Steal` is by construction the unaided advance (aided shapes are their own causes), CS incl. the picked-off-then-advancing shape is `OutCause::CaughtStealing` on the out fact; indifferent/FC advances carry `OnThrow`, error-aided `OnError` (no SB). Steal-attempt *tendencies* (runner speed vs catcher arm) are P3 curves |
+| WP vs PB: wild = uncatchable by ordinary effort (or ground pitch not held); PB = catcher misplay of holdable pitch; both credited *also* on walks/Ks when extra bases follow; neither when an out precedes all advances (rest = FC) | 9.13, 9.12(e,f), WP/PB defs | ✅ T-009 (2026-12-24 amendment): every advance carries its attribution kind (`WildPitch`/`PassedBall` causes); the out-precedes rule re-routes the gift to `OnThrow` inside the arm. Ordinary-effort calibration is P3's; the wild-fourth-ball shape is a named placeholder simplification (the walk is the machine's compound — see play module docs) |
 | K scoring: strikeout always charged when third strike is reached, caught or not, batter reaches or not; bunt-foul third strike = K; 2-strike partial PA follows the original batter | 9.15 | 🚧 K truth complete at T-008 (third strike always strikes out — machine terminal-K across every arm incl. `BUNT_FOUL`; swinging/called/bunt-foul type on the tape); partial-PA bookkeeping rides the box-score arc |
 | Walk vs HBP split (fourth ball touching batter = HBP); IBB by manager signal scores as IBB | 9.14 | ✅ BB/HBP split ships at the verdict layer (T-008: `HIT_BY_PITCH` distinct from `BALL`, box-score-readable); 🚪 auto-IBB = grill row |
 | Putouts/assists/DP bookkeeping | 9.09–9.11 | 🚪 box-score arc; DP "no error between" noted for T-009 sequencing sanity |
@@ -157,9 +157,19 @@ adjudication-output constraints on T-008/T-009/T-012.
    raw advances, where OBR judgment is outcome-affecting.
 
 *Checklist status, T-008 landing (2026-12-24): item 1 — triple + K-type
-ships, live-ball limb still rides T-009; item 2 — split ships as five
-verdicts (caught foul fly, 5.09(a)(1), joins the trio); items 3–4 bind
-the T-009 resolver next.*
+ships, live-ball limb shipped later the same day (T-009, amendment
+above); item 2 — split ships as five verdicts (caught foul fly,
+5.09(a)(1), joins the trio); items 3–4 — shipped with the T-009
+resolver (2026-12-24): advances stay discrete and ordered, and every
+classification/attribution is typed on its fact (`PLAY_TYPE` verdicts,
+`AdvanceCause`/`OutCause`).*
+
+*Amendment 2026-12-24 (T-009 resolver pass): every 🔜 T-009 row above
+updated as the arms shipped; the seventh adjudication family
+(`PLAY_TYPE`) extends the ADR-0021 roster as the scorer family — the
+sim is the scorer (Rule 9 boundary pass); review question open
+whether a superseding/addendum ADR rides the merge. HISTORY
+"T-009 play resolver".*
 
 *Re-bless doctrine unaffected: this appendix documents; it never changes
 bytes. Matrix amendments ride on rule passes, dated, with a HISTORY line.*
