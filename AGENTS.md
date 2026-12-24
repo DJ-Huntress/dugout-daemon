@@ -106,12 +106,12 @@ Agents write the code; the maintainer reviews.
   force + go-around DP, nullification by non-emission, sac flies,
   tag-ups, steals/CS, WP/PB attribution, dropped-K composition, tip
   jeopardy; `PLAY_TYPE` verdict family + event causes = deviation 4;
-  scorer family recorded ADR-0032)** → **T-010 grill RULED,
-  implementing (2026-12-24):** extras-until-winner + full headless game
-  + golden walls; tie/auto_runner consumption **rides T-157** (not
-  T-010); zero-decision AI-default (Manager AI = T-018); thin
-  `sim::headless` wraps `pitch::drive`; replay-byte walls via bless
-  harness + inline fixtures + game-scale double-run** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  scorer family recorded ADR-0032)** → **T-010 ✓ implemented
+  (2026-12-24, grill-RULED scope; PR pending): extras-until-winner +
+  `sim::headless::play_game` (zero-decision AI-default) + golden game
+  walls (`DUGWALL1` test-local, manifest schema 2 `gamewall` kind) +
+  game-channel double-run; tie/auto_runner **ride T-157** — corrected
+  comment included; ADR-0032 records the scorer family** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
   (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
   rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
