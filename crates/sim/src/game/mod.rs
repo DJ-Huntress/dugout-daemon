@@ -49,6 +49,6 @@ pub mod setup;
 pub mod state;
 
 pub use checkpoint::{CHECKPOINT_MAGIC, StateCheckpoint};
-pub use events::{Base, GameEvent};
+pub use events::{AdvanceCause, Base, GameEvent, OutCause};
 pub use setup::{GameSetup, PlayerRef, SetupProblem, TeamSetup};
 pub use state::{ApplyError, Field, FinalResult, GameState, Half, Status, TeamIndex, TeamState};

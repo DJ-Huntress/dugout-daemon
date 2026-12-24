@@ -266,7 +266,7 @@ fn in_play_advances_are_the_uniform_placeholder_ride() {
                 .events
                 .iter()
                 .filter_map(|e| match e {
-                    GameEvent::RunnerAdvance { from, to } => Some((*from, *to)),
+                    GameEvent::RunnerAdvance { from, to, .. } => Some((*from, *to)),
                     _ => None,
                 })
                 .collect();

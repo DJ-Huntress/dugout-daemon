@@ -451,6 +451,7 @@ fn mechanical_ride(bases: &[Option<PlayerRef>; 3], bases_taken: u8) -> Vec<GameE
         evs.push(GameEvent::RunnerAdvance {
             from: Base::OCCUPIABLE[slot],
             to,
+            cause: crate::game::AdvanceCause::OnHit,
         });
     }
     evs
@@ -588,11 +589,13 @@ mod tests {
             vec![
                 GameEvent::RunnerAdvance {
                     from: Third,
-                    to: Home
+                    to: Home,
+                    cause: crate::game::AdvanceCause::OnHit
                 },
                 GameEvent::RunnerAdvance {
                     from: First,
-                    to: Second
+                    to: Second,
+                    cause: crate::game::AdvanceCause::OnHit
                 },
             ]
         );
@@ -604,15 +607,18 @@ mod tests {
             vec![
                 GameEvent::RunnerAdvance {
                     from: Third,
-                    to: Home
+                    to: Home,
+                    cause: crate::game::AdvanceCause::OnHit
                 },
                 GameEvent::RunnerAdvance {
                     from: Second,
-                    to: Home
+                    to: Home,
+                    cause: crate::game::AdvanceCause::OnHit
                 },
                 GameEvent::RunnerAdvance {
                     from: First,
-                    to: Third
+                    to: Third,
+                    cause: crate::game::AdvanceCause::OnHit
                 },
             ]
         );
@@ -624,11 +630,13 @@ mod tests {
             vec![
                 GameEvent::RunnerAdvance {
                     from: Second,
-                    to: Home
+                    to: Home,
+                    cause: crate::game::AdvanceCause::OnHit
                 },
                 GameEvent::RunnerAdvance {
                     from: First,
-                    to: Home
+                    to: Home,
+                    cause: crate::game::AdvanceCause::OnHit
                 },
             ]
         );

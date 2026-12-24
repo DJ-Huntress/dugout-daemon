@@ -8,8 +8,8 @@
 //! `o+10`/`o+11` (no-DH).
 
 use sim::game::{
-    ApplyError, Base, Field, FinalResult, GameEvent, GameSetup, GameState, Half, PlayerRef, Status,
-    TeamIndex, TeamSetup,
+    AdvanceCause, ApplyError, Base, Field, FinalResult, GameEvent, GameSetup, GameState, Half,
+    OutCause, PlayerRef, Status, TeamIndex, TeamSetup,
 };
 
 fn team_dh(o: u16) -> TeamSetup {
@@ -242,6 +242,7 @@ fn advance_legality_matrix() {
         GameEvent::RunnerAdvance {
             from: Base::First,
             to: Base::First,
+            cause: AdvanceCause::OnHit,
         },
     );
     assert!(matches!(err, ApplyError::AdvanceBackward { .. }), "{err}");
@@ -251,6 +252,7 @@ fn advance_legality_matrix() {
         GameEvent::RunnerAdvance {
             from: Base::Third,
             to: Base::Home,
+            cause: AdvanceCause::Steal,
         },
     );
     assert!(matches!(err, ApplyError::BaseUnoccupied { .. }), "{err}");
@@ -266,9 +268,11 @@ fn advance_legality_matrix() {
     let err = refused(&mut g, GameEvent::BatterSafe { base: Base::Home });
     assert!(matches!(err, ApplyError::AdvanceSkipsHome), "{err}");
     // first to second: legal, first empties as second was empty
+    // (legality never consults the cause — Steal applies the same here)
     g.apply(GameEvent::RunnerAdvance {
         from: Base::First,
         to: Base::Second,
+        cause: AdvanceCause::Steal,
     })
     .unwrap_or_else(|e| panic!("rules fixture: {e}"));
 }
@@ -284,10 +288,12 @@ fn caught_stealing_is_an_out_and_the_bat_continues() {
     g.apply(GameEvent::RunnerAdvance {
         from: Base::First,
         to: Base::Second,
+        cause: AdvanceCause::Steal,
     })
     .unwrap_or_else(|e| panic!("rules fixture: {e}"));
     g.apply(GameEvent::RunnerPutOut {
         runner: Base::Second,
+        cause: OutCause::CaughtStealing,
     })
     .unwrap_or_else(|e| panic!("rules fixture: {e}"));
     let t = g.team(TeamIndex::Away);
