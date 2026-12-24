@@ -84,7 +84,7 @@ Agents write the code; the maintainer reviews.
   guard working. Stop and report it; do not route around it with another
   tool, account, or transport.
 
-## Active state (2026-12-22)
+## Active state (2026-12-23)
 - **M0 COMPLETE** (2026-12-20): workspace spine merged (`4e357b2`), green
   5-cell spine on `main`, branch protection = all nine contexts required.
 - **M1 COMPLETE** (2026-12-22 exit review, PASS): spec 001 P1 closed —
@@ -94,17 +94,20 @@ Agents write the code; the maintainer reviews.
   `71364ba`: 10/10 local gates + 9/9 CI contexts + 32/32 tests, both sides.
 - **Now working: M2 first playable (headless-complete)** — build order
   RULED 2026-12-22 (full phase table: HISTORY "M2 build order ruled"):
-  M2-0 F1 manifest self-test ✓ DONE 2026-12-22 (HISTORY "F1 closed") →
-  **now: M2-1 T-164 (+T-153/T-156 ride)** → M2-2 T-007 + checkpoint hash
-  (T-004 closes) → M2-3 T-008 (+T-140 rides)/009/010 → M2-4 P3+P4 →
+  M2-0 ✓ → M2-1 T-164 ✓ (merged `08ae1fc`; serde tree on `main`) →
+  **now: M2-2 T-007 state machine + half-inning checkpoint (T-004
+  CLOSED)** → M2-3 T-008 (+T-140 rides)/009/010 → M2-4 P3+P4 →
   M2-5 P5 → M2-6 feed/seats/tapes (T-165 tag at first schema). League
-  format: JSON (006 §4 narrowed → ADR-0030, landed with the slice).
-  **T-164 status (2026-12-22):** full slice on **PR #30 (draft)** —
-  serde acceptance + Unicode-3.0 deny allowance both landed on-branch
-  (vet 12/12, licenses ok, all 15 gates green); id-scheme debate closed
-  (default DEFERRED to editor-arc grill, ROADMAP trigger row); awaiting
-  maintainer clicks: ready-for-review + infra-approved label; rusqlite
-  deferred
+  format: JSON (ADR-0030, merged).
+  **T-007 status (2026-12-23):** slice on branch `agent/m2-2-game-state`
+  → PR pending maintainer review — `sim::game` atomic-event machine,
+  `BSIMCHK1` checkpoints (golden digest pinned), 4 knobs → Implemented
+  (round 3: `universal_dh` renamed `designated_hitter`, ADR-0031),
+  vendored-rng property harness (RULLED: no proptest tree; see HISTORY
+  "M2-2"), both DH modes; 15/15 gates green, 94 tests, vet 12/12 (zero
+  new deps). Review round 1 (rulebook corrections + walk-off-walk fix)
+  on-branch; same round AGREED an OBR rules-PDF distillation pass at
+  M2-3 kickoff (HISTORY "review round 1"). rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
   sandbox lacks C headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
   ports review-first; two-way players QUEUED in ROADMAP rules-arc
@@ -120,7 +123,7 @@ Agents write the code; the maintainer reviews.
   zero code dependency (ADR-0016 mannequin-first). Contract must carry:
   face-bone clause, UMPIRE role, palette placeholder, font/glyph coverage
   (ADR-0028). Start trigger: maintainer green-light.
-- **Counters: task IDs from T-168; ADRs from 0031.**
+- **Counters: task IDs from T-168; ADRs from 0032.**
 - **Idea flow:** new ideas → triage via `docs/IDEAS.md` (litmus: touches a
   protocol surface AND late would be expensive → grill now; else park with
   home+trigger). Grill queues live in ROADMAP's trigger table.

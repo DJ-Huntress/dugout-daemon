@@ -88,9 +88,15 @@ pub struct RulesProfile {
     pub shift_restriction: bool,
     /// Mound visits per game before penalty; `None` = no limit (declared).
     pub mound_visit_limit: Option<u8>,
-    /// DH for both sides (declared until the lineup engine ships it with
-    /// T-007's legality checks; the modern default is `true`).
-    pub universal_dh: bool,
+    /// Does this ruleset use a designated hitter? `true`: both clubs
+    /// bat a DH (the DH owns the pitcher's batting slot — T-007 setup
+    /// legality); `false`: pitchers bat. All-or-nothing per profile by
+    /// design; mixed-conference eras are per-conference profiles +
+    /// home-governs (ADR-0025 §4), never a value of this knob.
+    /// Renamed from `universal_dh` (ADR-0031): "universal DH" is a
+    /// cross-league claim a single ruleset cannot honestly make.
+    /// The modern default is `true`.
+    pub designated_hitter: bool,
     /// Full team roster size contracts/drafts/trades operate on
     /// (implemented at setup legality: T-007).
     pub active_roster_size: u16,
@@ -112,7 +118,7 @@ impl RulesProfile {
         "pitch_clock_secs",
         "shift_restriction",
         "mound_visit_limit",
-        "universal_dh",
+        "designated_hitter",
         "active_roster_size",
         "gameday_roster_size",
         "umpire_mode",
@@ -123,13 +129,21 @@ impl RulesProfile {
     /// conservative answer: unknown means unimplemented, never silently
     /// trusted.
     #[must_use]
-    pub const fn knob_status(name: &str) -> KnobStatus {
-        // Every knob is Declared today. T-007 (M2-2) flips
-        // regulation_innings and the two roster sizes to Implemented
-        // here as the state machine starts consuming them; unknown names
-        // land on the conservative answer, never on silent trust.
-        let _ = name;
-        KnobStatus::Declared
+    // (Not `const`: `str` equality is not const-stable; no caller
+    // needs a compile-time answer — ADR-0025 asks only for one table.)
+    pub fn knob_status(name: &str) -> KnobStatus {
+        // T-007 (M2-2) flipped the knobs its state machine consumes:
+        // regulation length, the DH relationship, and both roster-tier
+        // sizes are enforced at setup legality now. The remaining four
+        // stay declared until their slices land; unknown names land on
+        // the conservative answer, never on silent trust.
+        match name {
+            "regulation_innings"
+            | "designated_hitter"
+            | "active_roster_size"
+            | "gameday_roster_size" => KnobStatus::Implemented,
+            _ => KnobStatus::Declared,
+        }
     }
 
     /// Reject non-default values on every declared knob with
@@ -179,9 +193,9 @@ impl RulesProfile {
             opt_repr(self.mound_visit_limit),
         );
         check(
-            "universal_dh",
-            self.universal_dh == dflt.universal_dh,
-            self.universal_dh.to_string(),
+            "designated_hitter",
+            self.designated_hitter == dflt.designated_hitter,
+            self.designated_hitter.to_string(),
         );
         check(
             "active_roster_size",
@@ -275,7 +289,7 @@ pub fn default_profile() -> RulesProfile {
         pitch_clock_secs: None,
         shift_restriction: false,
         mound_visit_limit: None,
-        universal_dh: true,
+        designated_hitter: true,
         active_roster_size: 26,
         gameday_roster_size: 26,
         umpire_mode: UmpireMode::Canonical,
@@ -326,9 +340,10 @@ mod tests {
 
     #[test]
     fn gameday_above_active_rejected() {
-        // 27 trips BOTH axes and both must appear together: the
-        // legality rule (gameday <= active) and the honest-superset
-        // rule (declared knob off its default = "not in this build").
+        // 27 trips the legality rule (gameday <= active). It used to
+        // trip the declared-knob axis too; the roster sizes became
+        // implemented with T-007, so only the rule fires — and the
+        // declared axis is demonstrated by `umpire_mode` below.
         let mut p = default_profile();
         p.gameday_roster_size = 27;
         let errs = p.validate();
@@ -338,9 +353,23 @@ mod tests {
             "legality finding missing: {errs:?}"
         );
         assert!(
-            errs.iter().any(|e| e.message.contains("not in this build")),
-            "declared-knob finding missing: {errs:?}"
+            !errs.iter().any(|e| e.message.contains("not in this build")),
+            "implemented knobs must stop refusing off-default values: {errs:?}"
         );
+    }
+
+    #[test]
+    fn implemented_knobs_accept_off_default_values() {
+        // The flip is load-bearing in BOTH directions: T-007 consumed
+        // these four, so non-default values that are legal by rule must
+        // now validate clean (a 7-inning doubleheader, a no-DH era
+        // profile, a 12/11 day).
+        let mut p = default_profile();
+        p.regulation_innings = 7;
+        p.designated_hitter = false;
+        p.active_roster_size = 12;
+        p.gameday_roster_size = 11;
+        assert_clean(&p.validate());
     }
 
     #[test]

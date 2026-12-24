@@ -4,6 +4,163 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-23
+
+### Review round 4 — the scoring-force invariant moved to its source
+- `force_to_first` no longer returns "a run scored" for callers to act
+  on; it checks `maybe_walk_off` itself when the full-house chain
+  scores. The only callers used the bool for exactly that, and an
+  invariant carried as a return value is one every future caller
+  (catcher's interference, T-009 award paths) must remember — placed
+  at the site that establishes it, like `apply_home_run` already does,
+  it becomes un-forgettable. Behavior identical; golden untouched.
+
+### ADR-0031: `universal_dh` renamed `designated_hitter` (review round 3)
+- Maintainer naming review: with per-conference profile mapping
+  (ADR-0025 §4 — the mechanism that makes AL/NL-era mixed DH pure
+  data), profile-scoped pairs of `universal_dh: true|false` would
+  self-contradict in any league export: "universal DH" is a
+  cross-league claim, and one conference's profile cannot honestly
+  make it while its neighbor denies it. Renamed across schema v1,
+  loader DTO, example league, fixtures, engine mirror
+  (`GameSetup`/`GameState`), specs, and ADR-0025 (annotated, not
+  rewritten). Semantics unchanged: true = both clubs bat a DH, false
+  = pitchers bat; any split lives at the league layer, never in this
+  knob.
+- **Freeze doctrine amended, not broken** (ADR-0031): the one
+  admissible rename — no user profile, save, or league file exists
+  (reversibility ledger ratchet ② uncrossed); post-ratchet the answer
+  is alias-and-version, never rename. Format stays v1: no v1 bytes
+  exist in the wild to distinguish from. The name had reached `main`
+  with the T-164 seed, so the rename rides this branch across the
+  whole surface in one story.
+- **Byte-wall proof by accident**: the `BSIMCHK1` preimage hashes the
+  boolean *value*, never the name — the golden checkpoint digest
+  `e1099f3e…` survived the rename untouched, demonstrating the wall
+  sits below vocabulary. Format-change-sensitive sinks (schema, DTO,
+  strict-envelope loader) are the ones that moved, together.
+- **Adjacent question closed**: fixture home designation is
+  structural — `TeamIndex` is literally Home/Away, so a no-home game
+  is unrepresentable and needs no resolution rule; neutral-venue
+  fixtures pick a governing side as pure data (maintainer ruling).
+- Cleanup caught by the grep: `profile.rs` still documented the knob
+  as "declared until the lineup engine ships" — round 1's flip missed
+  the field comment; rewritten to implemented reality with the
+  era-mapping pointer.
+
+### M2-2 review round 1 (maintainer re-read) — rule fixes + naming rulings
+- **Force rule corrected to OBR 5.06(b)(3)(B)**: a walk/HBP forces
+  *the chain that starts at first* — first-base runner always vacates,
+  further runners only while the chain behind them holds (runner on
+  third with empty second stays put). My earlier model (loaded-or-
+  reject) was wrong: the cascade is total, so `force_to_first` is now
+  infallible and `ApplyError::ForceConflict` is deleted — the rejected
+  case it refused is *legal baseball*. Rejection purity stands as an
+  invariant elsewhere (advance/substitution refusals still proven pure;
+  the property harness still probes purity every step). The invalidated
+  `walk_with_runner_aboard_not_loaded_is_a_contradictory_tape` test is
+  replaced by two chain tests (chain-of-one-with-runner-holding-third,
+  chain-of-two).
+- **The force fix surfaced a real hole**: full-house walks score, so
+  they can score the winning run — the **walk-off walk** now ends the
+  game (`maybe_walk_off` armed from the force path; test added).
+- **Home team with a lead does not bat the final frame** (maintainer
+  catch): game ends after the top of the last regulation inning when
+  home leads. The old bottom-edge check's home-win arm was unreachable
+  (walk-off or this rule fires first) and is removed; bottom edge now
+  ends games only on an away lead.
+- **Nits landed**: `0..8` → `0..=8` doc fixes (both batting fields);
+  `Field::PITCHER_INDEX` folded into `Field::Pitcher.index()` (one
+  spelling of the index); `finish_at_bat` uses `(ptr + 1) % 9`.
+- **Naming kept with rationale (pushback accepted)**:
+  `universal_dh` mirrors the Rules Profile **wire knob name** —
+  ADR-0025 says profile serialization never churns, so engine field,
+  loader knob, and format share one spelling; "universal DH" is
+  moreover the baseball term of art for *both teams* using the DH
+  (post-2022 rule), and the doc now says so. `Base::OCCUPIABLE` stays:
+  it answers "enumerate the occupiable bases" (used by the property
+  harness), `slot()` answers "which array slot is this base" —
+  complementary questions.
+- **Round-2 terminology correction (maintainer, second pass)**: my
+  `universal_dh` defense claimed "universal DH" is the term for both
+  *teams* using the DH — wrong. It is league-scoped: both MLB
+  *leagues* (AL since 1973; NL adopted via the 2022–26 CBA; a
+  one-season exception in 2020 — verified against the MLB glossary
+  entry before rewriting the doc comment). The naming decision stands
+  on its remaining ground: the wire-knob mirror (ADR-0025). Side
+  benefit of rereading the glossary: that entry carries the DH
+  forfeiture/re-entry mechanics we deferred to the rules arc — it is a
+  corpus seed worth citing when that grill convenes.
+- **Checkpoint purpose restated (was implicit)**: the trail is the
+  spec §3 drift witness — replay (T-026) and the batch harness assert
+  per-half digests so divergence pinpoints a half-inning instead of a
+  whole-game diff; it is an assertion output, never an input — saves
+  remain tape-plus-restart by replay (ADR-0005), no checkpoint is ever
+  fed back into the machine.
+- **Rules-PDF pass AGREED for the M2-3 kickoff** (maintainer offer):
+  read the current OBR through, produce an *implemented / deferred /
+  deliberately-omitted* matrix against spec §6, cite rule numbers as
+  references only — the rulebook's text is MLB's, we distill facts,
+  never copy prose, into the spec appendix and the rules-arc corpus.
+
+### M2-2: T-007 state machine + half-inning checkpoint (T-004 closes)
+- Slice: `sim::game` — innings/counts/outs/bases/lineups/subs legality
+  driven by **atomic explicit events**; `BSIMCHK1` preimage (replay-
+  encoder discipline: LE ints, magic-is-version, fixed-order pools,
+  no floats anywhere) hashed by the vendored SHA-256 once per completed
+  half-inning. T-004's P2 deferral (HISTORY 2026-12-21) **closes**: the
+  digest is the state as the next half *begins* (bases empty, count
+  clean, order carried); a walk-off's last checkpoint is the last fully
+  played half — the tape's tail carries the final frame.
+- Three rulings (question-tool round, maintainer picked all three
+  recommendations): **(1) T2 engine = vendored-rng harness** — property
+  games drive `sim::rng` over 48 fixed seeds; proptest stays parked
+  (its vet tree would demand trust stanzas for zero benefit in a
+  float-free rules layer; no regressions files because no floating
+  draws). **(2) Event seam = atomic physical facts** — T-008 becomes
+  the pitch-event *producer*, T-009's resolver emits advance/out
+  sequences in lead-runner-first order; event order is tape identity
+  (ADR-0005). Count flow is the machine's own (spec §6 "full count/
+  pitch flow"): the 4th ball IS a walk, the 3rd strike IS an out, foul
+  never ends an at-bat; the loaded-bases force is the one implicit
+  advance (fully deterministic). **(3) Both DH modes now** —
+  `universal_dh` flips Implemented with true AND false enforced at
+  setup legality (DH: pitcher out of the order, ten bodies;
+  no-DH: pitcher is the ninth batter).
+- **Knob flip** (ADR-0025 machinery earning its keep): `regulation_
+  innings`, `universal_dh`, `active_roster_size`, `gameday_roster_size`
+  → Implemented; "flipping a status never touches bytes" verified —
+  format, DTO, schema untouched. The two dual-axis tests migrated
+  honestly (roster 27/28 cases now expect the rule finding ONLY; an
+  implemented knob must stop refusing off-default values — new test
+  proves the flip load-bearing in both directions); `umpire_mode`
+  keeps the declared-knob reject-path demonstration. `knob_status`
+  lost `const` (str equality isn't const-stable); no const callers,
+  noted at the fn.
+- **Substitution model = slot inheritance**: `in` takes `out`'s batting
+  slot, defensive post, and base (if aboard). That single rule yields
+  relief pitching (DH mode: defense-only; no-DH: order slot too),
+  pinch hits, and pinch runs. Named deferred doors, none silent: DH
+  forfeiture/re-entry topologies (rules arc), force-play run
+  nullification + pickoffs + WP/PB advances (T-009), *timing* legality
+  of subs (T-017 validates when a manager may act; the machine accepts
+  a legal sub at any moment), `auto_runner`/`tie_after_innings` (T-157
+  knobs stay declared) — extras run until a winner per spec §6.
+- **Rejection purity is an invariant, not a hope**: every refusal path
+  returns before its first mutation; the property harness probes one
+  always-illegal fact per step and asserts the state digest is
+  byte-identical after. The 48-seed harness checks conservation
+  (independent run accounting), bounds (outs/count can never sit at
+  three), containment (ADR-0024 through substitutions), boundary-trail
+  equality (the third out is exactly a checkpoint), and same-seed
+  replay determinism.
+- **Golden seeded**: top-of-first checkpoint of the canonical
+  three-up-three-down game pinned `e1099f3e…6851363` in
+  `sim/tests/game_rules.rs` — re-blessing it requires a `CHECKPOINT_
+  MAGIC` bump and a HISTORY entry, never a silent test edit.
+- Gates: 15/15 local green on-branch (91 tests, +26; `cargo vet` 12/12
+  — zero new dependencies arrived; double-run witness unmoved).
+
 ## 2026-12-22
 
 ### Review round on the T-164 code (maintainer read-through, pre-merge)

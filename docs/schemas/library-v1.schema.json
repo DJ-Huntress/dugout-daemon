@@ -42,7 +42,7 @@
       "required": [
         "regulation_innings", "auto_runner", "tie_after_innings",
         "pitch_clock_secs", "shift_restriction", "mound_visit_limit",
-        "universal_dh", "active_roster_size", "gameday_roster_size",
+        "designated_hitter", "active_roster_size", "gameday_roster_size",
         "umpire_mode"
       ],
       "properties": {
@@ -52,7 +52,7 @@
         "pitch_clock_secs": { "type": ["integer", "null"], "minimum": 1 },
         "shift_restriction": { "type": "boolean" },
         "mound_visit_limit": { "type": ["integer", "null"], "minimum": 0 },
-        "universal_dh": { "type": "boolean" },
+        "designated_hitter": { "type": "boolean" },
         "active_roster_size": { "type": "integer", "minimum": 9, "maximum": 512 },
         "gameday_roster_size": { "type": "integer", "minimum": 9, "maximum": 512 },
         "umpire_mode": { "enum": ["canonical", "human", "abs", "hybrid"] }

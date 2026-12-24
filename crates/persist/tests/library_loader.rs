@@ -247,10 +247,12 @@ fn gameday_above_active_refuses_with_path() {
         h.contains("profile.gameday_roster_size"),
         "path rooted at the author's file: {h}"
     );
-    // 28 is ALSO a declared-knob deviation — collect-all means both show.
+    // Roster sizes became implemented knobs with T-007 (M2-2), so 28
+    // trips only the gameday <= active rule now — the declared-knob
+    // axis is exercised honestly by the umpire_mode test below.
     assert!(
-        h.contains("not in this build"),
-        "declared-knob finding also present: {h}"
+        !h.contains("not in this build"),
+        "implemented knobs must not refuse off-default values: {h}"
     );
 }
 
