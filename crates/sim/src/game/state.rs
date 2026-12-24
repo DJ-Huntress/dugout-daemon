@@ -518,19 +518,10 @@ impl GameState {
         let other = bat.other();
         match ev {
             GameEvent::Ball => {
-                let walked = {
-                    let t = &mut self.teams[bat.index()];
-                    if t.balls >= 3 {
-                        Self::force_to_first(t)
-                    } else {
-                        t.balls += 1;
-                        false
-                    }
-                };
-                // A full-house walk can score — including the winning
-                // run: the walk-off walk is real baseball.
-                if walked {
-                    self.maybe_walk_off();
+                if self.teams[bat.index()].balls >= 3 {
+                    self.force_to_first(bat);
+                } else {
+                    self.teams[bat.index()].balls += 1;
                 }
             }
             GameEvent::CalledStrike | GameEvent::SwingAndMiss => {
@@ -548,13 +539,7 @@ impl GameState {
                 }
             }
             GameEvent::HitByPitch => {
-                let scored = {
-                    let t = &mut self.teams[bat.index()];
-                    Self::force_to_first(t)
-                };
-                if scored {
-                    self.maybe_walk_off();
-                }
+                self.force_to_first(bat);
             }
             GameEvent::BatterSafe { base } => {
                 let Some(slot) = base.slot() else {
@@ -716,25 +701,35 @@ impl GameState {
     /// base runner always vacates, and each further runner vacates only
     /// while the base behind him was also occupied. A third-base runner
     /// with an empty second behind him stays put; a full house sends
-    /// the run home. Infallible: the cascade always finds room. Returns
-    /// whether a run scored (the full-house chain only).
-    fn force_to_first(t: &mut TeamState) -> bool {
+    /// the run home. Infallible: the cascade always finds room.
+    ///
+    /// When the full-house chain scores, the walk-off check rides along
+    /// *inside* — the invariant "a scoring force may end the game"
+    /// lives at the site that establishes it (as in
+    /// [`GameState::apply_home_run`]), so no future caller (catcher's
+    /// interference, a T-009 award path) can forget it.
+    fn force_to_first(&mut self, bat: TeamIndex) {
         let mut scored = false;
-        if t.bases[0].is_some() {
-            if t.bases[1].is_some() {
-                if t.bases[2].is_some() {
-                    t.bases[2] = None;
-                    t.runs = t.runs.saturating_add(1);
-                    scored = true;
+        {
+            let t = &mut self.teams[bat.index()];
+            if t.bases[0].is_some() {
+                if t.bases[1].is_some() {
+                    if t.bases[2].is_some() {
+                        t.bases[2] = None;
+                        t.runs = t.runs.saturating_add(1);
+                        scored = true;
+                    }
+                    t.bases[2] = t.bases[1].take();
                 }
-                t.bases[2] = t.bases[1].take();
+                t.bases[1] = t.bases[0].take();
             }
-            t.bases[1] = t.bases[0].take();
+            let batter = t.batting[usize::from(t.batter_ptr)];
+            t.bases[0] = Some(batter);
+            Self::finish_at_bat(t);
         }
-        let batter = t.batting[usize::from(t.batter_ptr)];
-        t.bases[0] = Some(batter);
-        Self::finish_at_bat(t);
-        scored
+        if scored {
+            self.maybe_walk_off();
+        }
     }
 
     /// At-bat over, batter reached: reset the count, advance the order.

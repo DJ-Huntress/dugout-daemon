@@ -6,6 +6,15 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-23
 
+### Review round 4 — the scoring-force invariant moved to its source
+- `force_to_first` no longer returns "a run scored" for callers to act
+  on; it checks `maybe_walk_off` itself when the full-house chain
+  scores. The only callers used the bool for exactly that, and an
+  invariant carried as a return value is one every future caller
+  (catcher's interference, T-009 award paths) must remember — placed
+  at the site that establishes it, like `apply_home_run` already does,
+  it becomes un-forgettable. Behavior identical; golden untouched.
+
 ### ADR-0031: `universal_dh` renamed `designated_hitter` (review round 3)
 - Maintainer naming review: with per-conference profile mapping
   (ADR-0025 §4 — the mechanism that makes AL/NL-era mixed DH pure
