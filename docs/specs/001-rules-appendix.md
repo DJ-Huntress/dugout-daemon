@@ -8,7 +8,8 @@ of 9.00 (2026-12-24 session, per HISTORY). Rule numbers are cited as
 references only; every statement below is our own distillation.
 
 **Verdicts:**
-- ✅ **IMPL** — enforced by the shipped `sim::game` machine (M2-2).
+- ✅ **IMPL** — enforced by the shipped `sim::game` machine (M2-2) and,
+  for pitch-level truths, the T-008 `sim::pitch` pipeline.
 - 🔜 **M2-3** — inside the T-008/T-009/T-010 spec-§6 MVP scope; this pass
   sharpens *what* those tasks must adjudicate.
 - 🚪 **DOOR → home** — deferred with a named door (task, knob, or arc);
@@ -50,9 +51,9 @@ granularity.
 | Batter's-box rule, refusal strikes, positioning ceremony | 5.04(b)(2)–(5) | ✂️ no pacing model; pace timers ride the declared `pitch_clock` knob |
 | Batting order fixed; substitute inherits slot; next-inning batter | 5.04(a) | ✅ |
 | Walk: fourth ball → batter to first; forced chain vacates from first | 5.05(b)(1), 5.06(b)(2)(B) | ✅ golden-pinned force chain |
-| HBP: batter to first, same chain; ball dead | 5.05(b)(2), 5.06(c)(1) | ✅ fact layer; zone/avoidance judgment rides upstream (T-008 truth) |
-| **Dropped third strike**: live K; batter may run unless 1B occupied w/ <2 outs | 5.05(a)(2), 5.09(a)(3), 9.15(a) | 🔜 **T-008/T-009**: machine's third strike is terminal (round-2 ruling); the live-ball aftermath extends `GameEvent` via T-140 (truth, call, call_kind) — the planned spec touch |
-| Ground pitch through zone = ball; dirt-ball swing interplay | 5.05(a)(3) | 🔜 T-008 pitch-truth detail (call_kind) |
+| HBP: batter to first, same chain; ball dead | 5.05(b)(2), 5.06(c)(1) | ✅ fact layer + pipeline truth (T-008: `HIT_BY_PITCH` verdict on the `BALL_STRIKE` kind, drawn dead-ball-distinct from `BALL`); zone/avoidance *curves* are P3 |
+| **Dropped third strike**: live K; batter may run unless 1B occupied w/ <2 outs | 5.05(a)(2), 5.09(a)(3), 9.15(a) | 🔜 T-009 (live-ball limb only): the T-140 triple shipped with T-008 — K type (`SWINGING`/`CALLED`) and dropped shapes (`FOUL_TIP_UNCAUGHT`) are tape truth today; machine's third strike stays terminal (round-2 ruling) until the resolver extends it |
+| Ground pitch through zone = ball; dirt-ball swing interplay | 5.05(a)(3) | 🔜 P3 pitch-data detail: the geometric Zone Grid + verdict substrate shipped (T-008); ground-pitch truth rides pitch-type attributes, which are P3 content |
 | Batted ball strikes umpire/runner | 5.05(a)(4), 5.06(c)(6) | 🚪 rules arc (rare-physical family) |
 | Force entitles following runner; preceding out on tag | 5.06(b)(2) | ✅ |
 | Base occupancy: one runner per base; occupancy order | 5.06(a) | ✅ refusal-checked occupancy |
@@ -70,8 +71,8 @@ granularity.
 | Walk-off: force play must be completed (runner home + batter first) | 5.08(b) | ✅ round-4 self-check |
 | Walk-off HR exception: all run it out | 7.01(e)(3) EXCEPTION | ✅ (HomeRun scores the board) |
 | Fly catch / groundout / lineout / tag | 5.09(a)(1), (a)(10), (b)(4) | ✅ via `BatterPutOut`/`RunnerPutOut` (resolver sequences) |
-| Foul-bunt third strike: two-strike bunt foul is an out | 5.09(a)(4), Strike def (d), 9.15(a)(4) | 🔜 **T-008**: machine `Foul` never ends an at-bat (round-2 ruling) — bunt-vs-swing `call_kind` must let the pipeline emit this as a third-strike fact |
-| **Foul tip**: caught = live-ball strike (runners at jeopardy); not the dead foul | Foul-tip def, Strike def (g) | 🔜 **T-008**: `Foul` models dead fouls; a tipped-in-play out is a resolver play, so tip must be distinguishable in call truth |
+| Foul-bunt third strike: two-strike bunt foul is an out | 5.09(a)(4), Strike def (d), 9.15(a)(4) | ✅ pipeline (T-008): `BUNT_FOUL` verdict maps to the machine's strike arm — strike below two strikes, third-strike out at two (exact at every count); K credit reads the verdict truth (9.15) |
+| **Foul tip**: caught = live-ball strike (runners at jeopardy); not the dead foul | Foul-tip def, Strike def (g) | ✅ call-kind split shipped (T-008): `FOUL_TIP_CAUGHT` rides the strike arm (live strike; third strike retires), `FOUL_TIP_UNCAUGHT` is a count foul; runner jeopardy at a tip is the resolver's live-ball limb (T-009) |
 | Infield fly (+ intentional-drop interlock) | 5.09(a)(5), (a)(12) | 🚪 rules arc (spec §6 defers; grill trio IFR/IBB/dropped-K) |
 | Batter/bat struck by batted ball; double bat contact; three-foot lane | 5.09(a)(7)(8)(11) | 🚪 rare-physical family |
 | Runner interference (DP-breakdown, hinder fielder/thrown ball) | 5.09(a)(13), (b)(3), 6.01(a)(5–7), 6.01(j) | 🚪 IF/O family (see 6.00) |
@@ -134,8 +135,8 @@ adjudication-output constraints on T-008/T-009/T-012.
 | Sac fly (run scores on/out of a catchable fly, <2 outs) & sac bunt (intent caveat) | 9.08 | 🔜 resolver classification (MVP "sac flies"); intent resolves deterministically in-sim: bunt out + runner advance ⇒ sac |
 | Stolen base: unaided by hit/out/error/WP/PB/balk; CS includes picked-off-then-advancing; indifferent line = FC not SB; muffed-throw no-credit | 9.07 | 🔜 T-009 (MVP steals/CS) |
 | WP vs PB: wild = uncatchable by ordinary effort (or ground pitch not held); PB = catcher misplay of holdable pitch; both credited *also* on walks/Ks when extra bases follow; neither when an out precedes all advances (rest = FC) | 9.13, 9.12(e,f), WP/PB defs | 🔜 T-008/T-009 (MVP "WP/PB"): advance facts need an attribution kind |
-| K scoring: strikeout always charged when third strike is reached, caught or not, batter reaches or not; bunt-foul third strike = K; 2-strike partial PA follows the original batter | 9.15 | 🔜 T-008/T-009 + T-017 |
-| Walk vs HBP split (fourth ball touching batter = HBP); IBB by manager signal scores as IBB | 9.14 | 🚪 auto-IBB = grill row; split itself trivial at T-008 |
+| K scoring: strikeout always charged when third strike is reached, caught or not, batter reaches or not; bunt-foul third strike = K; 2-strike partial PA follows the original batter | 9.15 | 🚧 K truth complete at T-008 (third strike always strikes out — machine terminal-K across every arm incl. `BUNT_FOUL`; swinging/called/bunt-foul type on the tape); partial-PA bookkeeping rides the box-score arc |
+| Walk vs HBP split (fourth ball touching batter = HBP); IBB by manager signal scores as IBB | 9.14 | ✅ BB/HBP split ships at the verdict layer (T-008: `HIT_BY_PITCH` distinct from `BALL`, box-score-readable); 🚪 auto-IBB = grill row |
 | Putouts/assists/DP bookkeeping | 9.09–9.11 | 🚪 box-score arc; DP "no error between" noted for T-009 sequencing sanity |
 | Earned-run reconstruction (rebuild inning w/o errors; what-if third outs) | 9.16 | 🚪 stats ledger (002); rides with auto-runner earned-run caveat 7.01(b)(2)(C) |
 | W/L, saves, shutouts, title minimums, cumulative records | 9.17–9.23 | 🚪 season/stats arc (002) |
@@ -155,5 +156,16 @@ adjudication-output constraints on T-008/T-009/T-012.
 4. **Hit/error/FC/sac/WP/PB are *typed* outputs**, not derived later from
    raw advances, where OBR judgment is outcome-affecting.
 
+*Checklist status, T-008 landing (2026-12-24): item 1 — triple + K-type
+ships, live-ball limb still rides T-009; item 2 — split ships as five
+verdicts (caught foul fly, 5.09(a)(1), joins the trio); items 3–4 bind
+the T-009 resolver next.*
+
 *Re-bless doctrine unaffected: this appendix documents; it never changes
 bytes. Matrix amendments ride on rule passes, dated, with a HISTORY line.*
+
+*Amendment 2026-12-24 (T-008 pitch pipeline pass): pitch-truth rows for
+5.05(a)(2–3), 5.05(b)(2)/5.06(c)(1), 5.09(a)(4), Foul-tip def, 9.14
+split, 9.15 updated as the pitch arms shipped; HISTORY "T-008 pitch
+pipeline". Remaining 🔜 rows on those lines name what still rides
+T-009/P3.*

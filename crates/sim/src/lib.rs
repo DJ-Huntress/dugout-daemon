@@ -8,9 +8,11 @@
 // so app/persist stay off it (ADR-0002 scope = sim tree).
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
+pub mod command;
 pub mod game;
 pub mod hash;
 pub mod math;
+pub mod pitch;
 pub mod replay;
 pub mod rng;
 
