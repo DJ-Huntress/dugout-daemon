@@ -2,10 +2,16 @@
 # CI verifies: scripts/check-manifest.sh (mirror in the gates job).
 # Humans bless, two-step and loud (CI never sets either trigger):
 #   1) SIM_BLESS_GOLDEN=1 cargo test -p sim --test replay_golden -- --nocapture
+#      SIM_BLESS_GOLDEN=1 cargo test -p sim --test game_golden -- --nocapture
 #   2) scripts/bless-manifest.sh
 # A bless commit carries a justification line; the diff is the review.
-#schema=1
-#record: <kind> <name> <sha256>   kinds(v1): replay -> <name>.replay
+# schema=2 (T-010, 2026-12-24): adds kind gamewall (game-scale walls);
+# schema 1 corpora refuse that kind CLOSED, so the bump is honest opt-in.
+#schema=2
+#record: <kind> <name> <sha256>   kinds(v2): replay -> <name>.replay, gamewall -> <name>.gamewall
+gamewall away_finish 693edfb47c962154bb8e93113f3de89a98a78782d33286e5e30f89a1d5b505f4
+gamewall extras 9de9a3bc58edf7f2d55c062e4c656287c728b2cea90064bfc0479daa4f075733
+gamewall walkoff 60c1437ffd3e5f4b7888d612760275131077d96d97c7c8d6b085d2ff96ef7de4
 replay empty_streams b0e675d437cc1b74c7d2b8e4b906c8cad491ef9b138f4759fc3461d924fee02c
 replay inning_tree 4a08459a963cc545397e1c7fa372c607b3c417a6d87edbabbbd79c4d7c1c08b9
 replay max_seed_mixed d63f30bb0a4bb3056c8cdf3b283b4c5157b383eed9777315c5589b3155b37b69

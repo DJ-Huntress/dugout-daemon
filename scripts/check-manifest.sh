@@ -4,16 +4,19 @@
 # check prints its verdict, and NOTHING degrades — a missing tool, missing
 # manifest, or unknown schema fails CLOSED, never "checked-as-absent".
 #
-# Manifest schema v1:
+# Manifest schema law (v2, T-010):
 #   - comments start with '#'; blank lines ignored
-#   - exactly one header record: '#schema=N' — this verifier knows N=1 only;
-#     a newer schema must fail CLOSED (its kinds are invisible to us)
+#   - exactly one header record: '#schema=N' — this verifier knows N=1 and
+#     N=2; a newer schema must fail CLOSED (its kinds are invisible to us)
 #   - records: '<kind> <name> <sha256lowercase64>'
 #     kinds(v1): replay -> sibling file '<name>.replay'
+#     kinds(v2): + gamewall -> sibling file '<name>.gamewall' (T-010
+#       golden game walls; schema 1 refuses the kind CLOSED)
 #   - unknown kinds fail CLOSED: a kind this verifier cannot hash-check must
 #     never pass unchecked
-#   - coverage: every '*.replay' file in a manifest's directory must appear
-#     in that manifest (no silent gaps in the byte wall)
+#   - coverage: every '*.replay' and every '*.gamewall' file in a manifest's
+#     directory must appear in that manifest (no silent gaps in the byte
+#     wall); an unrecordable gamewall under schema 1 is itself a gap
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -34,8 +37,8 @@ for manifest in $manifests; do
     echo "FAIL: $manifest has no '#schema=N' header"
     exit 1
   fi
-  if [ "$schema" != "1" ]; then
-    echo "FAIL: $manifest declares schema=$schema — this verifier validates schema 1 only (fail closed; upgrade the verifier, never the trust)"
+  if [ "$schema" != "1" ] && [ "$schema" != "2" ]; then
+    echo "FAIL: $manifest declares schema=$schema — this verifier validates schema 1 or 2 only (fail closed; upgrade the verifier, never the trust)"
     exit 1
   fi
 
@@ -57,12 +60,18 @@ for manifest in $manifests; do
       echo "FAIL: $manifest:$lineno digest is not 64 lowercase hex: $digest"
       exit 1
     fi
-    if [ "$kind" != "replay" ]; then
-      echo "FAIL: $manifest:$lineno unknown kind '$kind' — v1 verifier cannot validate it; refusing to pass it unchecked"
-      exit 1
-    fi
-
-    target="$dir/$name.replay"
+    case "$kind:$schema" in
+      replay:1 | replay:2 | gamewall:2) ;;
+      *)
+        echo "FAIL: $manifest:$lineno unknown kind '$kind' for schema $schema — this verifier cannot validate it; refusing to pass it unchecked"
+        exit 1
+        ;;
+    esac
+    case "$kind" in
+      replay) target="$dir/$name.replay" ;;
+      gamewall) target="$dir/$name.gamewall" ;;
+      *) target="" ;; # unreachable past the CLOSED guard above
+    esac
     if [ ! -f "$target" ]; then
       echo "FAIL: $manifest:$lineno golden '$name' is listed but the file is missing: $target"
       exit 1
@@ -93,6 +102,17 @@ for manifest in $manifests; do
     if ! grep -qx "replay $name" "$seen_file"; then
       echo "FAIL: golden on disk is NOT in the manifest (wall gap): $f"
       echo "      Add it via scripts/bless-manifest.sh — never by hand-editing trust."
+      exit 1
+    fi
+  done
+  # Game walls ride the same law (T-010). Under schema 1 an on-disk
+  # gamewall cannot even be recorded — still a gap, still CLOSED; the
+  # corpus schema must rise with its contents, never below them.
+  for f in $(find "$dir" -maxdepth 1 -name '*.gamewall' | LC_ALL=C sort); do
+    name=$(basename "$f" .gamewall)
+    if ! grep -qx "gamewall $name" "$seen_file"; then
+      echo "FAIL: golden on disk is NOT in the manifest (wall gap): $f"
+      echo "      Add it via scripts/bless-manifest.sh (schema 2) — never by hand-editing trust."
       exit 1
     fi
   done

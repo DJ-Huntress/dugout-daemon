@@ -3,11 +3,16 @@
 # ruling 2026-12-22: the gate's own regression protection must be mechanical,
 # not prose — gates-untested-are-no-gates).
 #
-# Mechanically re-runs the ×9 negative battery preserved in HISTORY
-# 2026-12-22 (tamper, delete, sneak-in, unknown kind, no header, schema=2,
-# bad hex, duplicate, manifest-absent), plus one added negative (malformed
-# record) and a positive control. The gate is invoked VERBATIM as a
-# subprocess against a disposable scratch mini-repo per case.
+# Mechanically re-runs the negative battery preserved in HISTORY
+# 2026-12-22 (tamper, delete, sneak-in, unknown kind, no header, too-new
+# schema, bad hex, duplicate, manifest-absent), plus one added negative
+# (malformed record) and a positive control. The gate is invoked VERBATIM
+# as a subprocess against a disposable scratch mini-repo per case.
+#
+# Schema v2 (T-010, gamewall kind) extends the battery, it does not
+# soften it: the too-new-schema sentinel moved 2->3 (schema 2 is now
+# legitimate law), and four gamewall cases guard the new kind — CLOSED
+# refusal under schema 1, a v2 positive control, v2 tamper, v2 sneak-in.
 #
 # Verdict discipline (mirrors the gate family's fail-closed doctrine):
 # a case passes only when the verifier refuses AND prints the expected
@@ -26,18 +31,29 @@ mkdir -p target
 root=$(mktemp -d "target/manifest-selftest.XXXXXX")
 trap 'rm -rf "$root"' EXIT
 
-# fresh_repo <name>: a scratch mini-repo the gate accepts — schema v1, one
-# replay golden. Every case mutates its own copy, so cases stay isolated.
+# fresh_repo <name> [schema]: a scratch mini-repo the gate accepts — one
+# replay golden under the requested schema. Every case mutates its own
+# copy, so cases stay isolated.
 fresh_repo() {
   local r="$root/$1"
+  local schema="${2:-1}"
   mkdir -p "$r/scripts" "$r/target" "$r/crates/x/tests/golden"
   cp "$verifier" "$r/scripts/check-manifest.sh"
   printf 'golden-bytes\n' > "$r/crates/x/tests/golden/ok.replay"
   {
-    printf '#schema=1\n'
+    printf '#schema=%s\n' "$schema"
     printf 'replay ok %s\n' "$(sha256sum "$r/crates/x/tests/golden/ok.replay" | cut -d' ' -f1)"
   } > "$r/crates/x/tests/golden/MANIFEST.sha256"
   printf '%s' "$r"
+}
+
+# add_gamewall <repo>: a manifested gamewall the verifier will accept
+# (repo must already declare schema 2).
+add_gamewall() {
+  local r="$1"
+  printf 'wall-text\n' > "$r/crates/x/tests/golden/wall.gamewall"
+  printf 'gamewall wall %s\n' "$(sha256sum "$r/crates/x/tests/golden/wall.gamewall" | cut -d' ' -f1)" \
+    >> "$r/crates/x/tests/golden/MANIFEST.sha256"
 }
 
 # expect_fail <case> <expected-verdict-substring> <repo>
@@ -97,10 +113,12 @@ grep -v '^#schema=' "$repo/crates/x/tests/golden/MANIFEST.sha256" \
   mv "$repo/crates/x/tests/golden/m.tmp" "$repo/crates/x/tests/golden/MANIFEST.sha256"
 expect_fail "no-header" "has no '#schema=N' header" "$repo"
 
-# 6 schema=2: newer schema must fail CLOSED, never silently trusted.
-repo=$(fresh_repo schema2)
-sed -i 's/^#schema=1/#schema=2/' "$repo/crates/x/tests/golden/MANIFEST.sha256"
-expect_fail "schema-2" "declares schema=2" "$repo"
+# 6 too-new schema: newer schema must fail CLOSED, never silently
+# trusted. (The sentinel was schema=2 until T-010 made that schema real;
+# it now guards at 3, exactly one ahead of the verifier's own law.)
+repo=$(fresh_repo schema3)
+sed -i 's/^#schema=1/#schema=3/' "$repo/crates/x/tests/golden/MANIFEST.sha256"
+expect_fail "too-new-schema" "declares schema=3" "$repo"
 
 # 7 bad hex: digest that is not 64 lowercase hex.
 repo=$(fresh_repo badhex)
@@ -123,4 +141,34 @@ repo=$(fresh_repo malformed)
 printf '#schema=1\nreplay onlyname\n' > "$repo/crates/x/tests/golden/MANIFEST.sha256"
 expect_fail "malformed-record" "malformed record" "$repo"
 
-echo "manifest self-test: ok (10 negatives + positive control)"
+# 11 gamewall under schema 1: a kind that schema cannot record refuses
+# CLOSED with the unknown-kind verdict (v2 is opt-in per corpus).
+repo=$(fresh_repo gwv1)
+printf 'gamewall wall %064d\n' 0 >> "$repo/crates/x/tests/golden/MANIFEST.sha256"
+expect_fail "gamewall-under-v1" "unknown kind" "$repo"
+
+# 12 v2 positive control: replay + gamewall under schema 2 must PASS —
+# negatives alone cannot tell a v2-literate verifier from a broken one.
+repo=$(fresh_repo v2control 2)
+add_gamewall "$repo"
+if out=$(bash "$repo/scripts/check-manifest.sh" 2>&1) && grep -qF 'manifest: ok' <<<"$out"; then
+  echo "  ok: v2-control (replay+gamewall corpus passes)"
+else
+  echo "FAIL [v2-control]: verifier will not pass a valid schema-2 corpus"
+  printf '  output: %s\n' "$out"
+  exit 1
+fi
+
+# 13 v2 tamper: the new kind is drift-checked like the old one.
+repo=$(fresh_repo v2tamper 2)
+add_gamewall "$repo"
+printf 'tampered\n' >> "$repo/crates/x/tests/golden/wall.gamewall"
+expect_fail "v2-gamewall-tamper" "manifest drift" "$repo"
+
+# 14 v2 sneak-in: an unlisted gamewall is a wall gap, same law as replay.
+repo=$(fresh_repo v2sneak 2)
+add_gamewall "$repo"
+printf 'sneak\n' > "$repo/crates/x/tests/golden/extra.gamewall"
+expect_fail "v2-gamewall-sneak" "NOT in the manifest (wall gap)" "$repo"
+
+echo "manifest self-test: ok (14 negatives + 2 positive controls)"

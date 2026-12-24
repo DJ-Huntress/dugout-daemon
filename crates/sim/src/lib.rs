@@ -12,6 +12,7 @@ pub mod adjudication;
 pub mod command;
 pub mod game;
 pub mod hash;
+pub mod headless;
 pub mod math;
 pub mod pitch;
 pub mod play;
