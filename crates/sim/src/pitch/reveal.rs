@@ -11,7 +11,7 @@
 //! never see live truth (challenge integrity); the host/technical
 //! audience always does.
 
-use super::CallKind;
+use crate::adjudication::CallKind;
 
 /// Who is looking. The names are spec 003's audience tags
 /// (`BROADCAST, HOME_DUGOUT, AWAY_DUGOUT, HOST`), mirrored here in the
@@ -83,19 +83,21 @@ impl CallKind {
             | Self::CatchNoCatch
             | Self::FairFoul
             | Self::HrBoundary
-            | Self::Interference => true,
+            | Self::Interference
+            | Self::PlayType => true,
         }
     }
 
     /// The whole truth-bearing inventory, fixed order (the artifact
     /// the 003 fan-out pass cross-checks its per-event tags against).
-    pub const TRUTH_BEARING_V1: [CallKind; 6] = [
+    pub const TRUTH_BEARING_V1: [CallKind; 7] = [
         Self::BallStrike,
         Self::SafeOut,
         Self::CatchNoCatch,
         Self::FairFoul,
         Self::HrBoundary,
         Self::Interference,
+        Self::PlayType,
     ];
 }
 

@@ -65,10 +65,13 @@
 //! the ledger is the pitch-side mirror of the replay encoder's
 //! order-sensitivity contract (ADR-0005).
 
-mod adjudication;
 pub mod reveal;
 
-pub use adjudication::{Adjudicated, CallKind, UmpireMode, Verdict};
+// The adjudication triple's home is the top-level [`crate::adjudication`]
+// module (T-009: play resolution produces `PLAY_TYPE` verdicts beside
+// the pitch calls, so the substrate is tape-wide, not pitch-private).
+// `pitch` keeps a facade re-export — the public path T-008 shipped on.
+pub use crate::adjudication::{Adjudicated, CallKind, UmpireMode, Verdict};
 
 use crate::game::{Base, GameEvent, GameState, PlayerRef, TeamIndex};
 use crate::rng::Rng;
