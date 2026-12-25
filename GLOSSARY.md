@@ -88,9 +88,34 @@ _Avoid_: sign (that's the manager's)
 A pitcher's data-defined list of pitches, each with velocity, movement, and
 command components.
 
+**Arsenal Entry**:
+One pitch in a pitcher's **Arsenal**: the pitch kind plus its velo,
+movement, and command components (0–100).
+
 **Plate Discipline**:
 A batter attribute cluster governing swing/take: swingeability, chase by
 zone, two-strike approach.
+
+**Attribute Model**:
+The versioned definition of player skill: 0–100 integer fields — eight
+hitter attributes, four pitcher globals, plus the per-pitch
+**Arsenal** (spec 001 §7 is v1). The version rides the **Tuning Hash**;
+era presets add **Curve** tables, never new fields (ADR-0006).
+
+**Curve Table**:
+A data-defined probability surface: **Breakpoint** knots per input axis
+plus row-major values in [0, 1]; multilinear between knots, flat-clamped
+outside the domain. The versioned curve data ADR-0006 hashes when
+wired (ADR-0033).
+_Avoid_: lookup (it interpolates)
+
+**Curve Set**:
+The full bundle of **Curve Table**s, at most one per curve slot; the
+shipped product state is empty until curves are live (ADR-0033).
+
+**Breakpoint**:
+One knot on a curve axis — an input value with a declared probability;
+evaluation at a breakpoint returns the table value exactly.
 
 **Calibration Preset**:
 A named, data-defined set of league-aggregate target bands (runs/game, K%,
