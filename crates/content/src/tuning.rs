@@ -61,9 +61,13 @@ use sim::hash::sha256;
 pub const TUNING_MAGIC: &[u8; 8] = b"BSIMTUN1";
 
 /// The attribute-model version input, before any attribute model exists
-/// (spec 001 §3 input; P3 lands the model). `0` is RESERVED to mean "no
-/// model yet" — P3 starts real models at 1 and MUST bump this constant.
-/// The bump changes every witness built before it; that is the point.
+/// (spec 001 §3 input; the model *shape* landed with T-011 as
+/// `content::attr` — v1 = spec 001 §7). `0` is RESERVED to mean "no
+/// model *shaping games* yet" — the T-011 ruling (ADR-0033): the
+/// constant bumps to 1 at the curve-live moment (T-016), together with
+/// the `CurveTables` slot fill, so one re-bless moves every witness
+/// once, loudly, when digests start meaning something. The bump changes
+/// every witness built before it; that is the point.
 pub const ATTRIBUTE_MODEL_VERSION: u32 = 0;
 
 /// The v1 input registry: exactly the spec 001 §3 set in spec order.
@@ -75,7 +79,10 @@ pub enum Kind {
     /// Canonical rules-profile bytes (ADR-0006). Named-empty until the
     /// profile is data (P2+).
     RulesProfile,
-    /// Probability-curve table bytes. Named-empty until T-011 (P3).
+    /// Probability-curve table bytes. Named-empty until curves *feed
+    /// draws* (ADR-0033): the v1 format and machinery land unwitnessed
+    /// at T-011; the slot fills at the curve-live moment (T-016) so a
+    /// witness keeps meaning "what shaped this game".
     CurveTables,
     /// Attribute-model version, always present as a 4-byte LE `u32` —
     /// the slot shape never changes ([`ATTRIBUTE_MODEL_VERSION`]).
