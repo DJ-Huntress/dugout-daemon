@@ -26,11 +26,16 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   pre-emption).
 - **ADR-0032 (new):** records the scorer-family ruling — `PLAY_TYPE`
   is the seventh adjudication family, expressly not an umpiring one;
-  the six ADR-0021 families stand; the triple doctrine applies verbatim
-  (a hit scored an error is exactly a truth worth a wrong call); the
-  family/cause boundary is durable: "what play was it" is a family,
-  "what carried this runner" is an event-borne cause. GLOSSARY
-  "Call Kind" roster → seven tokens, scorer family marked.
+  the six ADR-0021 families stand; the triple doctrine applies, with
+  scorer-layer `call := truth` an **identity, not a deferral** — the
+  sim *is* the scorer, a mis-score is a bug (wrong truth), never a
+  divergence (wording corrected same day in the ADR review: the first
+  draft's "worth a wrong call" framing wrongly implied a possible
+  scorer-error mode; a seat-side scoring regime remains the named
+  future door, its own ADR); the family/cause boundary is durable:
+  "what play was it" is a family, "what carried this runner" is an
+  event-borne cause. GLOSSARY "Call Kind" roster → seven tokens,
+  scorer family marked.
 - **drive() trail (T-010):** `DriveReport.trail` carries each pitch's
   full verdict set plus a `truncated` flag — the producer's story and
   the apply seam's story per pitch (tape is truth; the record is the
@@ -96,6 +101,13 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   question flagged for the merge:** the family extends the ADR-0021
   six-kind umpiring roster with a scorer family — does an addendum
   ADR ride, or does the HISTORY ruling suffice?
+  *(Dated correction 2026-12-24, ADR-0032 review — two repairs to
+  this record, the text above kept verbatim as archaeology: (a) the
+  "worth a wrong call" rationale is wrong at the scorer layer — call
+  IS truth there (identity, not deferral); the tag rides for tape
+  uniformity and reveals as a no-op; (b) the flagged question was
+  never actually raised — PR #35 merged with an empty body — and the
+  addendum ADR landed as ADR-0032 on PR #36.)*
 - **`sim::play` laws (module docs carry the full text):** lead-runner-
   first walks over an occupancy snapshot (legality by construction);
   **third-out discipline** — a `Resolution` counts the outs its play

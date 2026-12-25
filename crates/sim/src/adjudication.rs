@@ -28,10 +28,13 @@
 //! than hiding inside one. Deviation 4 makes hit/error/FC/sac the typed
 //! outputs the resolver must emit, never facts a box score re-derives
 //! from raw advances; and like every family it rides [`Adjudicated`],
-//! canonical `call := truth` — a hit scored as an error is exactly a
-//! truth worth a wrong call, so the truth-tag doctrine applies verbatim.
-//! The advance-level half of deviation 4 (WP-vs-PB and friends) rides
-//! the events themselves as [`crate::game::AdvanceCause`].
+//! canonical `call := truth` — on this layer an **identity, not a
+//! deferral** (ADR-0032): the sim *is* the scorer, so there is no
+//! observational gap a scoring call could miss; a scoring mistake is a
+//! sim bug (wrong truth), never a truth/call divergence. The triple's
+//! shape is kept because every tape consumer speaks it. The advance-
+//! level half of deviation 4 (WP-vs-PB and friends) rides the events
+//! themselves as [`crate::game::AdvanceCause`].
 //!
 //! # The foul family (appendix cross-cutting deviation 2)
 //!

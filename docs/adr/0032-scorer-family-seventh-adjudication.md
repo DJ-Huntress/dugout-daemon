@@ -29,10 +29,20 @@ vocabulary decision, so it gets a ruling, not just a code comment.
    the roster now reads six umpiring + one scorer, and the distinction
    lives in the family's documentation, not in a new type or a forked
    channel.
-2. **The triple doctrine applies verbatim.** PLAY_TYPE rides
-   `Adjudicated` like everything else, canonical `call := truth` — a hit
-   scored as an error is exactly a truth worth a wrong call, which is
-   why the classification belongs on the adjudication surface at all.
+2. **The triple doctrine applies, but on the scorer layer it is an
+   identity, not a deferral.** PLAY_TYPE rides `Adjudicated` like
+   everything else — and canonical `call := truth` here does **not**
+   stand in for a future scorer-error model the way it does for the
+   umpiring six: the sim *is* the scorer, so the scorer layer has no
+   observational channel that could hold a fact its call missed. A
+   scoring mistake is a sim **bug** (wrong truth), never a truth/call
+   divergence. The classification rides the adjudication surface for
+   tape uniformity — every consumer (tape, replay, reveal tiers, box
+   score) already speaks `Adjudicated` — not because a scorer could
+   one day call its own truth wrong. Reveal consequence: the truth tag
+   exists and carries nothing beyond the public call, so reveal
+   filtering is a no-op for this family (see GLOSSARY "Truth", whose
+   hiding rationale is an umpiring-layer property).
 3. **Advance-level attribution stays outside the family.** WP-vs-PB and
    out-precedes attribution ride the facts as
    [`AdvanceCause`]/[`OutCause`] — event-borne *causes*, not an
@@ -43,8 +53,9 @@ vocabulary decision, so it gets a ruling, not just a code comment.
 
 ## Considered Options
 - Classify inside `SAFE_OUT`/`CATCH_NO_CATCH` verdicts — rejected: it
-  conflates contest calls with the scoring record, and the first
-  scorer-error story would have to fork the very verdicts umpiring
+  conflates contest calls with the scoring record, and the first story
+  that made scoring and contest calls diverge (a seat-side scorer —
+  see Consequences) would have to fork the very verdicts umpiring
   semantics lean on.
 - Re-derive classification from advances at box-score time — rejected
   outright by appendix deviation 4: the record is adjudicated output,
@@ -58,14 +69,21 @@ vocabulary decision, so it gets a ruling, not just a code comment.
 
 ## Consequences
 - The six umpiring families keep their ADR-0021 meanings untouched. A
-  future Umpire Mode statement is a statement about the six; whether an
-  official-scorer mode would ever govern `PLAY_TYPE` is a rules-arc
-  question this addendum does not pre-empt — the structural point is
-  only that the truth-tag doctrine already fits it.
+  future Umpire Mode statement is a statement about the six. A
+  *sim-side* scorer-error mode is ruled **incoherent, not deferred**:
+  identity admits no error function (Decision 2) — there is no fact
+  for the sim's scoring to misobserve. The door that stays open names a
+  different *actor*, not a different regime: a future seat-side
+  scoring decision (a human official scorer, an Assistant assist)
+  would adjudicate against the sim's resolution, and there truth and
+  call can genuinely differ — the triple already fits it, which is
+  half of why the classification rides this surface. Such a regime is
+  its own ADR when a seat needs one.
 - **Format-freeze note:** the roster grew by one token *before* the
   first wire schema (T-165 tags at first schema), so the growth costs
   zero wire change — seam-rides-early working as designed, not a
   standing license for an eighth family after schemas exist.
-- ADR-0011 tiering carries `PLAY_TYPE` truths like any other: manager
-  seats never receive live truth; spectator reveal policy and tape
-  behave as already ruled.
+- ADR-0011 tiering carries `PLAY_TYPE` truths like any other tag: the
+  tape and technical audiences always carry them. Hiding is vacuous
+  for this family while identity holds (truth = the public call); the
+  tag rides so the 003 filter never special-cases a kind.
