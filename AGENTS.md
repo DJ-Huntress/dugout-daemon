@@ -84,7 +84,7 @@ Agents write the code; the maintainer reviews.
   guard working. Stop and report it; do not route around it with another
   tool, account, or transport.
 
-## Active state (2026-12-24)
+## Active state (2026-12-25)
 - **M0 COMPLETE** (2026-12-20): workspace spine merged (`4e357b2`), green
   5-cell spine on `main`, branch protection = all nine contexts required.
 - **M1 COMPLETE** (2026-12-22 exit review, PASS): spec 001 P1 closed —
@@ -106,12 +106,15 @@ Agents write the code; the maintainer reviews.
   force + go-around DP, nullification by non-emission, sac flies,
   tag-ups, steals/CS, WP/PB attribution, dropped-K composition, tip
   jeopardy; `PLAY_TYPE` verdict family + event causes = deviation 4;
-  scorer family recorded ADR-0032)** → **T-010 ✓ implemented
-  (2026-12-24, grill-RULED scope; PR pending): extras-until-winner +
-  `sim::headless::play_game` (zero-decision AI-default) + golden game
-  walls (`DUGWALL1` test-local, manifest schema 2 `gamewall` kind) +
-  game-channel double-run; tie/auto_runner **ride T-157** — corrected
-  comment included; ADR-0032 records the scorer family** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  scorer family recorded ADR-0032)** → **T-010 ✓ MERGED (PR #36,
+  `97ee018`: extras-until-winner + `sim::headless::play_game`
+  (zero-decision AI-default), golden game walls (`DUGWALL1` test-local,
+  manifest schema 2), game-channel double-run; ADR-0032; tie/auto_runner
+  **ride T-157**)** → **T-011 ✓ implemented (2026-12-25, grill-RULED;
+  PR pending): `content::attr` §7 model v1 + `content::curves` (clamped
+  multilinear, closed seam-mirroring slot registry, canonical
+  `CURVE_TABLES` bytes) — **unwitnessed** per ADR-0033: hash slots,
+  wiring, and first taste all ride T-016** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
   (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
   rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
@@ -129,7 +132,7 @@ Agents write the code; the maintainer reviews.
   zero code dependency (ADR-0016 mannequin-first). Contract must carry:
   face-bone clause, UMPIRE role, palette placeholder, font/glyph coverage
   (ADR-0028). Start trigger: maintainer green-light.
-- **Counters: task IDs from T-168; ADRs from 0033.**
+- **Counters: task IDs from T-168; ADRs from 0034.**
 - **Idea flow:** new ideas → triage via `docs/IDEAS.md` (litmus: touches a
   protocol surface AND late would be expensive → grill now; else park with
   home+trigger). Grill queues live in ROADMAP's trigger table.
