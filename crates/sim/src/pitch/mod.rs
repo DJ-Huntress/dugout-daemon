@@ -475,6 +475,13 @@ fn push_adjudicated(out: &mut PitchOutcome, verdict: Verdict) {
 /// machine's walk-off law upstream; truncation lives here, at the
 /// apply seam.
 ///
+/// The drive also carries the tape-side witness: every pitch's full
+/// verdict set rides out in [`DriveReport::trail`] (T-010 — the golden
+/// game walls pin it), including pitches the walk-off cut mid-list:
+/// the trail records what the producer decided, `truncated` records
+/// where the apply seam stopped applying it. Tape is truth; the
+/// record is the machine; the trail tells both stories per pitch.
+///
 /// # Errors
 ///
 /// Returns [`DriveStopped::Machine`] if the machine refuses any emitted
@@ -489,39 +496,68 @@ pub fn drive(
     max_pitches: u32,
 ) -> Result<DriveReport, DriveStopped> {
     let mut pitches = 0u32;
+    let mut trail: Vec<PitchTrail> = Vec::new();
     loop {
         if state.status() != crate::game::Status::Live {
-            return Ok(DriveReport { pitches });
+            return Ok(DriveReport { pitches, trail });
         }
         if pitches >= max_pitches {
             return Err(DriveStopped::Runaway { max_pitches });
         }
         let Some(outcome) = pipeline.pitch(state, rng) else {
             // drive checked already; None here means a final landed.
-            return Ok(DriveReport { pitches });
+            return Ok(DriveReport { pitches, trail });
         };
-        for ev in outcome.events {
+        let PitchOutcome {
+            plan: _,
+            adjudications,
+            events,
+        } = outcome;
+        let mut applied_all = true;
+        for ev in events {
             if state.status() != crate::game::Status::Live {
                 // Walk-off scored mid-play: the remaining calls of
                 // this pitch are outside the record (see docs).
-                return Ok(DriveReport {
-                    pitches: pitches + 1,
-                });
+                applied_all = false;
+                break;
             }
             state.apply(ev).map_err(|e| DriveStopped::Machine {
                 event: ev,
                 reason: e,
             })?;
         }
+        trail.push(PitchTrail {
+            adjudications,
+            truncated: !applied_all,
+        });
         pitches += 1;
+        if !applied_all {
+            return Ok(DriveReport { pitches, trail });
+        }
     }
 }
 
-/// A completed drive: how many pitches were resolved.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// One produced pitch as the trail records it (T-010 wall payload).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PitchTrail {
+    /// The pitch's full verdict set in emission (tape) order — the
+    /// producer's whole story, even when the walk-off left part of it
+    /// outside the machine's record.
+    pub adjudications: Vec<Adjudicated>,
+    /// Set when a walk-off cut this pitch's remaining events: every
+    /// call after the winning run scored is outside the record.
+    pub truncated: bool,
+}
+
+/// A completed drive: how many pitches were resolved, and the trail
+/// those pitches left behind.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DriveReport {
-    /// Pitches resolved and applied.
+    /// Pitches resolved and applied (a walk-off pitch counts once,
+    /// even when its tail was truncated).
     pub pitches: u32,
+    /// Per-pitch verdict trail in play order (see [`PitchTrail`]).
+    pub trail: Vec<PitchTrail>,
 }
 
 /// Why a drive stopped short of a final.

@@ -6,6 +6,70 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-24
 
+### T-010 headless games + golden game walls (M2-3); ADR-0032 records the scorer family; manifest schema 2
+- **Grill rulings (question-tool round, maintainer, all
+  recommendations adopted):** (1) T-010's scope is what its title says —
+  extras-until-winner proven end-to-end + full headless game + walls;
+  **tie_after_innings/auto_runner consumption rides T-157** (S-A),
+  rejecting the merged T-009 code comment's claim that "T-010 adds the
+  formats" — the comment was corrected in-branch and the task ledger
+  keeps semantics ownership; `FinalResult::Tie` stays declared-honest;
+  (2) the one-call entry point is a thin `sim::headless` module
+  (play_game → GameResult) wrapping the existing `pitch::drive` seam —
+  no loop duplication, no walk-off-law re-implementation; (3) walls are
+  bless-flow committed witnesses (manifest law), rosters are inline sim
+  fixtures — league content stays out of the byte wall (the
+  league→GameSetup bridge waits for the consumer that needs it,
+  M2-4/M2-6); (4) AI-default = **zero in-game decisions** (starter
+  pitches the complete game; steals occur only where the placeholder
+  draw emits them; Manager AI is T-018, no "default strategy"
+  pre-emption).
+- **ADR-0032 (new):** records the scorer-family ruling — `PLAY_TYPE`
+  is the seventh adjudication family, expressly not an umpiring one;
+  the six ADR-0021 families stand; the triple doctrine applies, with
+  scorer-layer `call := truth` an **identity, not a deferral** — the
+  sim *is* the scorer, a mis-score is a bug (wrong truth), never a
+  divergence (wording corrected same day in the ADR review: the first
+  draft's "worth a wrong call" framing wrongly implied a possible
+  scorer-error mode; a seat-side scoring regime remains the named
+  future door, its own ADR); the family/cause boundary is durable:
+  "what play was it" is a family, "what carried this runner" is an
+  event-borne cause. GLOSSARY "Call Kind" roster → seven tokens,
+  scorer family marked.
+- **drive() trail (T-010):** `DriveReport.trail` carries each pitch's
+  full verdict set plus a `truncated` flag — the producer's story and
+  the apply seam's story per pitch (tape is truth; the record is the
+  machine). The walk-off pitch counts once. Trail is the wall payload;
+  the wall therefore witnesses truncation as a first-class fact.
+- **DUGWALL1 wall format is TEST-LOCAL scaffolding, not wire:** the
+  tape encoding stays T-026's decision; walls freeze behavior (every
+  pitch of every pinned game) before P3 moves probabilities — exactly
+  the M2 ruling's intent. Seeds pinned by a capture-only survey (the
+  libm-witness pattern): walk-off 30, away finish 0, extras 4 — the
+  extras game ends on a bottom-of-the-tenth walk-off, so the trail's
+  truncated flag rides a real extras wall too. Role assertions run
+  every test pass: a seed that drifts out of role fails loudly before
+  any bless.
+- **Gate family (reviewed as a unit, all ungated files):** manifest
+  schema 2 adds kind `gamewall` (schema-1 corpora refuse it CLOSED;
+  the too-new sentinel moved 2→3); selftest battery 10→14 negatives +
+  2 positive controls (v2 control included — negatives alone cannot
+  tell a v2-literate verifier from a broken one); bless flow re-hashes
+  every kind its schema knows; `double-run.sh` byte-compares TWO
+  channels now — `dump-replay` (floor 1000) and the new `dump-games`
+  (three full headless games, floor 200). Encoder goldens: zero
+  re-blesses, unchanged bytes, the schema bump is additive law.
+- **Workspace-lint learnings (all pre-existing law, newly touched):**
+  expect/unwrap/print_stdout are denied workspace-wide INCLUDING tests
+  — the unreachable pipeline refusal became a value
+  (`HeadlessError::Mode`, ModeRefused), bless noise moved to stderr
+  (the replay_golden precedent), and the assert_is_empty × len_zero ×
+  needless_first squeeze lands on clippy's own
+  `assert_ne!(v, [] as [T; 0])` shape.
+- **Gates:** check.sh all green (both double-run channels identical,
+  7 goldens verified, 14+2 battery green); nextest 132 run / 132 pass
+  / 2 skipped (survey + libm witness ignored by design).
+
 ### T-009 play resolver (M2-3) — step 5 lands; deviation 4 becomes fact-level typing
 - **Four seam rulings adopted via question-tool round (maintainer,
   same day, all recommendations):** (1) scorer typing rides the facts
@@ -37,6 +101,13 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   question flagged for the merge:** the family extends the ADR-0021
   six-kind umpiring roster with a scorer family — does an addendum
   ADR ride, or does the HISTORY ruling suffice?
+  *(Dated correction 2026-12-24, ADR-0032 review — two repairs to
+  this record, the text above kept verbatim as archaeology: (a) the
+  "worth a wrong call" rationale is wrong at the scorer layer — call
+  IS truth there (identity, not deferral); the tag rides for tape
+  uniformity and reveals as a no-op; (b) the flagged question was
+  never actually raised — PR #35 merged with an empty body — and the
+  addendum ADR landed as ADR-0032 on PR #36.)*
 - **`sim::play` laws (module docs carry the full text):** lead-runner-
   first walks over an occupancy snapshot (legality by construction);
   **third-out discipline** — a `Resolution` counts the outs its play

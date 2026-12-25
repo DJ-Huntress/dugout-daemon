@@ -66,13 +66,17 @@ pub const fn truth_visible(audience: Audience, pitches_ago: u32, policy: RevealP
 
 impl CallKind {
     /// The truth-tag inventory (003 T-061's rule, exercised early at
-    /// the source): **every** adjudication kind carries hidden truth —
-    /// a truth worth a wrong call is exactly the ADR-0021 definition,
-    /// so all six kinds are truth-bearing, and the inventory is the
-    /// kind vocabulary itself. Non-adjudicated facts (a runner
-    /// advance, a substitution) are truth-tagless *by construction*:
-    /// they are not wrapped in [`super::Adjudicated`] at all. This fn
-    /// exists so the inventory is a queryable claim, not a comment.
+    /// the source): **every** adjudication kind carries a truth tag.
+    /// For the six umpiring kinds that is ADR-0021's whole point — a
+    /// truth worth a wrong call. `PLAY_TYPE` joins by tape uniformity,
+    /// not by a hidden gap: on the scorer layer call IS truth
+    /// (ADR-0032), so its tag exists, reveals as a no-op, and the
+    /// 003 filter still never special-cases a kind. Either way the
+    /// inventory is the kind vocabulary itself. Non-adjudicated facts
+    /// (a runner advance, a substitution) are truth-tagless *by
+    /// construction*: they are not wrapped in [`super::Adjudicated`]
+    /// at all. This fn exists so the inventory is a queryable claim,
+    /// not a comment.
     #[must_use]
     pub const fn truth_bearing(self) -> bool {
         // Every kind is truth-bearing; kept as a match so adding a

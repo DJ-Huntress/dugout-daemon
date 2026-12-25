@@ -72,6 +72,65 @@ fn dump_replay() -> std::io::Result<()> {
     out.flush()
 }
 
+/// The harness-owned game corpus for the game-scale double-run (T-010;
+/// M2 build order: "game-scale double-run becomes the wall here").
+/// Seeds are this emitter's own contract — deliberately NOT the sim
+/// wall seeds (same authority split as the replay corpus: drift between
+/// the two sets is fine by design; this gate witnesses determinism,
+/// the manifest witnesses identity).
+fn dump_games() -> std::io::Result<()> {
+    use sim::game::{FinalResult, GameSetup, PlayerRef, StateCheckpoint, Status, TeamSetup};
+    use sim::headless;
+    let team = |base: u16| {
+        let p = |i: u16| PlayerRef(base + i);
+        TeamSetup {
+            game_day: (0..12).map(p).collect(),
+            batting: [p(1), p(2), p(3), p(4), p(5), p(6), p(7), p(8), p(0)],
+            defense: [p(0), p(1), p(2), p(3), p(4), p(5), p(6), p(7), p(8)],
+        }
+    };
+    let setup = GameSetup {
+        regulation_innings: 9,
+        designated_hitter: false,
+        away: team(0),
+        home: team(100),
+    };
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    for seed in [7u64, 25, 42] {
+        // A stopped driver is a broken sim: fail the emitter loudly,
+        // never emit a short line the byte-compare could hash happily.
+        let g = headless::play_game(&setup, seed, 500_000)
+            .map_err(|e| std::io::Error::other(format!("seed {seed}: {e}")))?;
+        let winner = match g.status {
+            Status::Live => "LIVE",
+            Status::Final {
+                result: FinalResult::Away,
+            } => "AWAY",
+            Status::Final {
+                result: FinalResult::Home,
+            } => "HOME",
+            Status::Final {
+                result: FinalResult::Tie,
+            } => "TIE",
+        };
+        let last_cp = g
+            .checkpoints
+            .last()
+            .map_or_else(|| "-".to_owned(), StateCheckpoint::digest_hex);
+        writeln!(
+            out,
+            "GAME seed={seed} winner={winner} inning={} pitches={} away={} home={} checkpoints={} last_cp={last_cp}",
+            g.inning,
+            g.pitches,
+            g.away_runs,
+            g.home_runs,
+            g.checkpoints.len()
+        )?;
+    }
+    out.flush()
+}
+
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
     let first = args.next();
@@ -83,8 +142,18 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         }
+    } else if first.as_deref() == Some("dump-games") && args.next().is_none() {
+        match dump_games() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("harness: game dump failed (broken sim or EPIPE): {e}");
+                ExitCode::FAILURE
+            }
+        }
     } else {
-        eprintln!("usage: harness dump-replay   (canonical replay bytes -> stdout)");
+        eprintln!(
+            "usage: harness dump-replay | dump-games   (canonical bytes / game witness lines -> stdout)"
+        );
         std::process::exit(2);
     }
 }

@@ -532,7 +532,9 @@ Reveal Policy; tape and technical audiences always carry it.
 
 **Call Kind**:
 The adjudication class on a (Truth, Call) pair: BALL_STRIKE, SAFE_OUT,
-CATCH_NO_CATCH, FAIR_FOUL, HR_BOUNDARY, INTERFERENCE.
+CATCH_NO_CATCH, FAIR_FOUL, HR_BOUNDARY, INTERFERENCE — the umpiring six
+(ADR-0021) — plus PLAY_TYPE, the scorer's classification family
+(ADR-0032; not an umpire call).
 
 **Umpire Mode**:
 A Rules Profile field — canonical | human | abs | hybrid. **Canonical mode**

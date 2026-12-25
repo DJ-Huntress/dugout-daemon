@@ -41,8 +41,10 @@
 //!   interference: spec §6 deferred list (the caught-stealing *credit*
 //!   shipped T-009 via [`OutCause::CaughtStealing`]).
 //! * `auto_runner` and `tie_after_innings` consumption: declared knobs
-//!   (T-157); extra innings currently run until a winner per spec §6 —
-//!   T-010 adds the formats that can end otherwise.
+//!   owned by T-157 (S-A; T-010 grill ruling 2026-12-24) — extra
+//!   innings run until a winner per spec §6, and T-010 ships exactly
+//!   that completion end to end; formats that can end otherwise land
+//!   with the tie-semantics task, not the game walls.
 //! * Timing legality (a sub at any moment is accepted; when the Manager
 //!   *may* act is T-017's command validation).
 

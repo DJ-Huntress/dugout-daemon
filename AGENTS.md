@@ -101,16 +101,17 @@ Agents write the code; the maintainer reviews.
   → M2-3 rules pass ✓ (2026-12-24: OBR coverage matrix merged —
   `docs/specs/001-rules-appendix.md`; copyright gate held; new doors
   registered in IDEAS, others routed to existing tasks/knobs) →
-  **T-008 + T-140 ✓ MERGED (PR #34, `5ae5179`)** → **T-009 ✓
-  implemented (2026-12-24: `sim::play` step-5 resolver — typed
-  hits/errors/FC, force + go-around DP, nullification by
-  non-emission, sac flies, tag-ups, steals/CS, WP/PB attribution,
-  dropped-K composition, tip jeopardy; `PLAY_TYPE` verdict family +
-  event causes = deviation 4 shipped; PR pending review, review
-  question: ADR-0021 addendum for the scorer family)** → **now:
-  T-010** — extras/formats + golden game walls on the existing loop
-  (`pitch::drive`); appendix rows amended with shipped truth
-  (2026-12-24) → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  **T-008 + T-140 ✓ MERGED (PR #34, `5ae5179`)** → **T-009 ✓ MERGED
+  (PR #35, `5142efb`: `sim::play` step-5 resolver — typed hits/errors/FC,
+  force + go-around DP, nullification by non-emission, sac flies,
+  tag-ups, steals/CS, WP/PB attribution, dropped-K composition, tip
+  jeopardy; `PLAY_TYPE` verdict family + event causes = deviation 4;
+  scorer family recorded ADR-0032)** → **T-010 ✓ implemented
+  (2026-12-24, grill-RULED scope; PR pending): extras-until-winner +
+  `sim::headless::play_game` (zero-decision AI-default) + golden game
+  walls (`DUGWALL1` test-local, manifest schema 2 `gamewall` kind) +
+  game-channel double-run; tie/auto_runner **ride T-157** — corrected
+  comment included; ADR-0032 records the scorer family** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
   (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
   rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
@@ -128,7 +129,7 @@ Agents write the code; the maintainer reviews.
   zero code dependency (ADR-0016 mannequin-first). Contract must carry:
   face-bone clause, UMPIRE role, palette placeholder, font/glyph coverage
   (ADR-0028). Start trigger: maintainer green-light.
-- **Counters: task IDs from T-168; ADRs from 0032.**
+- **Counters: task IDs from T-168; ADRs from 0033.**
 - **Idea flow:** new ideas → triage via `docs/IDEAS.md` (litmus: touches a
   protocol surface AND late would be expensive → grill now; else park with
   home+trigger). Grill queues live in ROADMAP's trigger table.
