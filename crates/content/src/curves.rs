@@ -224,6 +224,11 @@ impl CurveTable {
                 got: inputs.len(),
             });
         }
+        // The corner sum shifts `1 << axes.len()`; MAX_AXES bounds it
+        // even for a table that skipped validate (evaluate defends).
+        if self.axes.len() > MAX_AXES {
+            return Err(CurveEvalError::InvalidTable);
+        }
         // Per axis: the bracketing knot pair (lo, hi) and the blend t.
         // Outside the domain the axis collapses onto the end knot
         // (lo == hi, t = 0): the end face is evaluated exactly, which
@@ -235,31 +240,10 @@ impl CurveTable {
             if !x.is_finite() {
                 return Err(CurveEvalError::NonFiniteInput { axis: a });
             }
-            let k = &axis.knots;
-            let n = k.len();
-            if n == 0 {
+            if axis.knots.is_empty() {
                 return Err(CurveEvalError::InvalidTable);
             }
-            if n == 1 || x <= k[0] {
-                locs.push((0, 0, 0.0));
-            } else if x >= k[n - 1] {
-                locs.push((n - 1, n - 1, 0.0));
-            } else {
-                // Interior: largest lo with k[lo] <= x (binary search;
-                // strictly increasing knots make it unique).
-                let mut lo = 0usize;
-                let mut hi = n - 1;
-                while hi - lo > 1 {
-                    let mid = lo + (hi - lo) / 2;
-                    if k[mid] <= x {
-                        lo = mid;
-                    } else {
-                        hi = mid;
-                    }
-                }
-                let t = (x - k[lo]) / (k[lo + 1] - k[lo]);
-                locs.push((lo, lo + 1, t));
-            }
+            locs.push(locate(&axis.knots, x));
         }
         // Row-major strides, last axis fastest.
         let mut strides = vec![0usize; self.axes.len()];
@@ -296,6 +280,33 @@ impl CurveTable {
         }
         Ok(acc)
     }
+}
+
+/// Locate `x` on one strictly increasing, finite knot vector: the
+/// bracketing indices and the blend. Outside the domain collapses onto
+/// the end knot (`lo == hi`, `t = 0`) — the exact-face clamp; a single
+/// knot is a constant axis, collapsed by the same law.
+fn locate(k: &[f64], x: f64) -> (usize, usize, f64) {
+    let n = k.len();
+    if n == 1 || x <= k[0] {
+        return (0, 0, 0.0);
+    }
+    if x >= k[n - 1] {
+        return (n - 1, n - 1, 0.0);
+    }
+    // Interior: largest lo with k[lo] <= x (binary search; strictly
+    // increasing knots make it unique).
+    let mut lo = 0usize;
+    let mut hi = n - 1;
+    while hi - lo > 1 {
+        let mid = lo + (hi - lo) / 2;
+        if k[mid] <= x {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    (lo, lo + 1, (x - k[lo]) / (k[lo + 1] - k[lo]))
 }
 
 /// Why an evaluation refused. Absent tables are not an error — the
