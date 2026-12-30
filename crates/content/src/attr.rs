@@ -36,7 +36,11 @@
 //!   digest keeps meaning "what shaped this game".
 
 use crate::library::ValidationError;
-use sim::pitch::PitchType;
+// Re-exported (not just used): `kind` is a public field of this type,
+// so consumers building arsenals — the persist DTO seam, the T-013
+// generator — name the taxonomy through `content::attr` and never need
+// a `sim` dependency of their own.
+pub use sim::pitch::PitchType;
 
 /// The §7 scale ceiling: attributes are integers `0..=ATTR_MAX`.
 /// Values above it are structurally invalid, never clamped — a loader

@@ -7,10 +7,12 @@
 //! leagues, and deleting a league can never orphan a team.
 
 use super::ValidationError;
+use super::attrs::AttrsEntry;
 use super::ids::ContentId;
 use super::roster::Roster;
 
-/// A team: identity, display name, roster.
+/// A team: identity, display name, roster, and the attrs array pinned
+/// alongside it (T-012 — the join law lives in [`super::attrs`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Team {
     /// Stable library id.
@@ -19,6 +21,9 @@ pub struct Team {
     pub name: String,
     /// The roster this team fields (authored order).
     pub roster: Roster,
+    /// One attribute object per player, joined by id; full coverage is
+    /// load-time law (maintainer ruling 2026-12-30, T-012 grill).
+    pub attrs: Vec<AttrsEntry>,
 }
 
 impl Team {
@@ -33,6 +38,14 @@ impl Team {
             out.push(ValidationError::new("team.name", "display name is empty"));
         }
         out.extend(self.roster.validate());
+        out.extend(self.validate_attrs(""));
         out
+    }
+
+    /// The attrs-array law for this team, findings rooted under `base`
+    /// ("" standalone, `league.teams[i]` for a pinned copy).
+    #[must_use]
+    pub fn validate_attrs(&self, base: &str) -> Vec<ValidationError> {
+        AttrsEntry::validate_set(&self.roster, &self.attrs, base)
     }
 }
