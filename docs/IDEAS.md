@@ -567,6 +567,33 @@ rows need no new entry).
 - **Promote when:** T-016 wires attrs→curve reads and the rules engine
   reaches empty-bullpen late-game reality.
 
+### Player as a first-class library object (door) (T-012 review Q, 2026-12-30)
+- **Home:** spec 006 §2 library inventory + ADR-0017 (library-first,
+  pin-by-value). Today players are team-owned values: the frozen roster
+  entry plus its attrs entry, joined by id inside the team object
+  (T-012) — together a complete, self-contained player value.
+- **Door:** a `player` object kind (new kind in ADR-0030's closed
+  registry, pin-by-value semantics) would make players individually
+  addressable library content — player-level pack export/import,
+  draft/free-agency pools as *library* content, per-player editor panes
+  with stable object identity.
+- **Joints:** pin-by-value survives only if teams keep *value copies*
+  of players — a team holding live player references would let library
+  edits mutate existing leagues, the exact base/overlay failure mode
+  ADR-0017 rejected. So the layer stays additive: player objects are a
+  *source* teams copy from (editor "move player" = copy + delete), and
+  teams remain what leagues pin. Cross-file joins are already id-based
+  (attrs law), so the loader machinery extends rather than changes.
+- **Why parked:** no consumer needs player-level addressing today —
+  mid-league moves are League-state work (ADR-0009: tape-logged
+  league-ops commands, never library mutation), and authoring reuse is
+  an editor verb over values (ADR-0018), not a storage shape.
+- **Promote when:** franchise/free-agency mechanics land, player-level
+  packs get demand, or the editor wants stable per-player object ids.
+  Wire cost is additive (new kind; roster-entry and attrs formats
+  untouched), so unlike most doors this one does not get expensive at
+  T-016.
+
 ### Format author UI (tournament/bracket setup surface) (maintainer list 2026-12-18)
 - **Home:** spec 006 editor family + league wizard (league setup is already
   the wizard's job; FORMAT authoring is its sibling, over 002 §6A's grammar).

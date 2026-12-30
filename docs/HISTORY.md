@@ -45,6 +45,18 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   through `content::attr` so the persistence seam never needs a `sim`
   dependency. Zero re-bless anywhere: the sim still reads no attrs
   (ADR-0033 stands — wiring, hash slots, and first taste ride T-016).
+- **Review questions (post-PR, same day):** two design probes. (1)
+  *Players as their own object layer* → registered as a named door in
+  IDEAS: team-owned values stay today; the door (a `player` kind,
+  pin-by-value source, editor copies from it) is additive and notably
+  does NOT get expensive at T-016. (2) *Pitch-type granularity*: found
+  the no-duplicate-kind arsenal law is model-level, not spec law — the
+  sim never reads content arsenals and treats them as ordered lists,
+  so multiple same-family pitches (slider+curve, four-seam+two-seam)
+  are a single-rule unlock with zero shape/witness cost, unlike an enum
+  split. Ruling on both parked to the T-013/T-016 grills (generator and
+  curve inputs decide); the taxonomy split stays explicitly deferred by
+  the maintainer.
 
 ## 2026-12-25
 
