@@ -23,6 +23,12 @@ LOD = "LOD"
 # WHOLE identifier, so the key is UPnP itself, verified post-restart 2026-12-20.
 # Archive file is verbatim — allowlist, never edit.
 UPnP = "UPnP"
+# docs/HISTORY.md T-010 entry (ADR-0032 wording quoted there is "a
+# mis-score is a bug (wrong truth)", merged PR #36): intentional coinage
+# for a scoring misrecord, part of the reviewed record — the compound
+# splitter extracts `mis` from the hyphenated token and suggests
+# "miss"/"mist". Per the UPnP posture the key is the WHOLE identifier.
+"mis-score" = "mis-score"
 
 # Git object ids (AGENTS.md + docs/HISTORY.md): the checker's word-splitter
 # reads "ba" inside `71364ba` (and could inside any hex id) and suggests
