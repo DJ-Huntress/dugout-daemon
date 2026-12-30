@@ -4,6 +4,48 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-30
+
+### PR #37 verified merged (`13e8abf`); T-012 tuned demo teams through the T-164 loader; ADR-0030 addendum
+- **Merge verification (session hygiene):** the handoff recorded PR #37
+  as open/awaiting; re-verification found it MERGED
+  (`merged_at 06:16:51Z`, merge commit `13e8abf…db38d`, head `021d824`
+  — merge not squash, as ruled) with CI closed **9/9 green** (the
+  third-round `macos-latest` cell finally won the capacity lottery —
+  rescue-proposal evidence keeps accumulating). `main` fast-forwarded,
+  branch pruned. Lesson repeated because it keeps mattering: always
+  re-verify remote state before acting on a handoff.
+- **T-012 grill (question-tool rounds, maintainer, all
+  recommendations adopted):** five frontier rulings — (1) attrs ride
+  the wire as a **sibling `attrs` array inside the team object**,
+  joined by player id and pinned alongside the frozen roster entries
+  — not a new file kind, not inline on the entry (the 2026-12-22
+  freeze ruling holds intact); (2) **full coverage is load law** —
+  exactly one entry per roster player, orphans and duplicates refuse,
+  `primary: pitcher` ⇒ pitching block present; (3) **v1 evolves in
+  place** — no `format_version` bump where no external reader exists
+  to protect (ADR-0030 addendum records the doctrine nuance); (4) the
+  demo pitching scope is **pitchers only** — the desperation-mound
+  question stays a NAMED door in IDEAS, not a silent wall; (5)
+  "tuned" at T-012 means **identity + plausible spread** (Rustbirds
+  the speed/contact club, Dockyard the power/arms club, bands 25–85,
+  pitchers' hitting low because they are pitchers) — true calibration
+  still rides T-016, which tunes curves, not players.
+- **What landed:** `content::library::attrs` (`AttrsEntry` + the join
+  law, collect-all); `Team.attrs`; the persist DTO seam strict through
+  attrs (unknown pitch kinds refuse with the known list;
+  `deny_unknown_fields` extends into hitting/pitching/arsenal; a
+  wholly absent `attrs` array reports per-player coverage findings
+  instead of one serde abort); the example-league corpus now carries
+  hand-tuned attrs for all 26 players with the README as the
+  authoring record; 16 new tests (5 model join-law units + 11 loader
+  contracts: coverage, demo shape, identity sums, pinned spot values,
+  and a tamper battery — scale, pitch-kind token, orphan, duplicate,
+  unknown field, pitcher-role, bare team). `PitchType` is re-exported
+  through `content::attr` so the persistence seam never needs a `sim`
+  dependency. Zero re-bless anywhere: the sim still reads no attrs
+  (ADR-0033 stands — wiring, hash slots, and first taste ride T-016).
+
 ## 2026-12-25
 
 ### PR #36 verified merged (`97ee018`); T-011 attribute model + curve tables (M2-4); ADR-0033

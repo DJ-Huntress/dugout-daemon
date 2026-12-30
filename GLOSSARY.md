@@ -103,6 +103,13 @@ plus the per-pitch **Arsenal** (spec 001 §7 is v1). The version rides
 the **Tuning Hash**; era presets add **Curve** tables, never new fields
 (ADR-0006).
 
+**Attrs Entry**:
+One player's element of a team's `attrs` array: the player id plus the
+player's attribute object — the universal hitting block and an
+optional pitching block. The concrete shape of T-011's separate object
+pinned alongside the frozen roster entry; full coverage is load law
+(T-012, ADR-0030 addendum).
+
 **Curve Table**:
 A data-defined probability surface: **Breakpoint** knots per input axis
 plus row-major values in [0, 1]; multilinear between knots, flat-clamped

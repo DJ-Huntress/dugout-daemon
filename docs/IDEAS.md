@@ -550,6 +550,23 @@ rows need no new entry).
   importer/fog need a distinct accuracy read. Shape of the v2 field
   (new `accuracy` vs re-scoping `arm`) is grill-at-promotion work.
 
+### Desperation-mound attrs (T-012 grill, 2026-12-30)
+- **Home:** T-016 curve-input story + spec 001 §7 posture. The demo
+  corpus is pitchers-only by ruling (honest absence for position
+  players); this door names what happens when that absence meets a
+  game.
+- **Joints:** the pitch producer must answer "what numbers does a
+  position player pitch with when the bullpen is empty?" — candidates:
+  a desperation context as curve input over existing attributes
+  (arm/command-adjacent), a desperation default table, or content-
+  level emergency blocks (the last would contradict optional-pitching,
+  listed only to record that it was weighed).
+- **Why parked:** nothing consumes attrs yet (ADR-0033) and no rule
+  today puts a position player on the mound; named so the door stays
+  a door, not a wall (reversibility ledger posture).
+- **Promote when:** T-016 wires attrs→curve reads and the rules engine
+  reaches empty-bullpen late-game reality.
+
 ### Format author UI (tournament/bracket setup surface) (maintainer list 2026-12-18)
 - **Home:** spec 006 editor family + league wizard (league setup is already
   the wizard's job; FORMAT authoring is its sibling, over 002 §6A's grammar).

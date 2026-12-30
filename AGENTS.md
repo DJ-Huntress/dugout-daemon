@@ -110,13 +110,16 @@ Agents write the code; the maintainer reviews.
   `97ee018`: extras-until-winner + `sim::headless::play_game`
   (zero-decision AI-default), golden game walls (`DUGWALL1` test-local,
   manifest schema 2), game-channel double-run; ADR-0032; tie/auto_runner
-  **ride T-157**)** → **T-011 ✓ implemented (2026-12-25, grill-RULED;
-  PR pending): `content::attr` §7 model v1 + `content::curves` (clamped
+  **ride T-157**)** → **T-011 ✓ MERGED (PR #37, `13e8abf`: `content::attr` §7 model v1 + `content::curves` (clamped
   multilinear, closed seam-mirroring slot registry, canonical
   `CURVE_TABLES` bytes); review round 2026-12-30 made the hitting block
   universal and deleted `fielding (mound)` (ADR-0033 addendum) —
   **unwitnessed** per ADR-0033: hash slots,
-  wiring, and first taste all ride T-016** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  wiring, and first taste all ride T-016** → **T-012 ✓ implemented
+  (2026-12-30, grill-RULED; PR pending): example-league `attrs` joined
+  by id beside the frozen roster entries, full-coverage load law,
+  pitchers-only demo blocks, speed-club vs power-club identity, bands
+  25–85 (ADR-0030 addendum — v1 in place); zero re-bless** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
   (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
   rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;

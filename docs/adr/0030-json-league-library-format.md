@@ -66,3 +66,27 @@ cheap to revisit.
 - Fictional-content rule (ADR-0007) applies to fixtures: example
   people, teams, and leagues are invented; a real name in fixture bytes
   is a review reject.
+
+## Addendum (2026-12-30, T-012): attrs joined in place at v1
+
+The T-012 demo teams added each team's `attrs` array — one attribute
+object per player, joined by player id, pinned alongside the frozen
+roster entries in both `team.<slug>.json` and the league's pinned copy
+(maintainer ruling, T-012 grill: a sibling list inside the `team`
+object — not a new file kind, not inline on the roster entry).
+
+This is a v1 in-place evolution, **not** a `format_version` bump: the
+bump doctrine protects external readers, and no build outside this
+repo has ever read or written these bytes — a bump would guard nothing
+while re-stamping every legal-corpus file. The doctrines this touches
+keep their full force: unknown fields still refuse (including inside
+attrs), the envelope is unchanged, and the kind registry stays closed
+— attributes travel inside team objects, where rosters already live.
+
+Load law (T-012 grill, maintainer-ruled): full coverage — exactly one
+entry per roster player, no orphans, no duplicates, and
+`primary: pitcher` requires a pitching block. Value law is
+`content::attr`'s (0–100, off-scale refuses, never clamps). A wholly
+absent `attrs` array is a coverage report (one rooted finding per
+player), not a serde abort: collect-all survives structure loss.
+The negative battery is the enforcement, as ever.
