@@ -14,7 +14,9 @@
 //! * **Every author-facing mistake names its field and its fix** — the
 //!   loader output is editor copy in embryo.
 
+use content::attr::{ArsenalEntry, HitterAttrs, PitchType, PitchingAttrs, PlayerAttrs};
 use content::library::ValidationError;
+use content::library::attrs::AttrsEntry;
 use content::library::ids::ContentId;
 use content::library::league::League;
 use content::library::profile::{RulesProfile, UmpireMode};
@@ -57,12 +59,62 @@ struct PlayerDto {
     secondary: Option<String>,
 }
 
+// ---- attrs DTOs (T-012): the sibling list pinned beside the frozen
+// roster entries (grill ruling 2026-12-30). Field names mirror §7 /
+// content::attr so a content diff reads like the spec. ----
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HittingDto {
+    contact: u8,
+    power: u8,
+    eye: u8,
+    discipline: u8,
+    speed: u8,
+    baserunning: u8,
+    fielding: u8,
+    arm: u8,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ArsenalEntryDto {
+    kind: String,
+    velo: u8,
+    movement: u8,
+    command: u8,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PitchingDto {
+    command: u8,
+    stamina: u8,
+    pickoff: u8,
+    arsenal: Vec<ArsenalEntryDto>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AttrsDto {
+    /// The roster player this object describes (identity join by id).
+    player: String,
+    hitting: HittingDto,
+    #[serde(default)]
+    pitching: Option<PitchingDto>,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct TeamDto {
     id: String,
     name: String,
     players: Vec<PlayerDto>,
+    /// Sibling attrs array; `default` so a wholly missing block
+    /// reports as per-player coverage findings, not one serde abort —
+    /// collect-all stays intact (full coverage is law in content).
+    #[serde(default)]
+    attrs: Vec<AttrsDto>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -84,6 +136,8 @@ struct TeamObjectDto {
     id: String,
     name: String,
     players: Vec<PlayerDto>,
+    #[serde(default)]
+    attrs: Vec<AttrsDto>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -386,6 +440,75 @@ fn position_token(tok: &str) -> Option<Position> {
     .find(|pos| pos.as_str() == tok)
 }
 
+/// DTO → model conversion for one team's attrs array. Token law lives
+/// here (unknown pitch kind names its field and lists the knowns, as
+/// bats/throws do); value law (scale, arsenal) and the join law
+/// (coverage, orphans, role sanity) run at the model level, so one
+/// wording serves files and memory alike.
+fn attrs_from_dtos(
+    entries: &[AttrsDto],
+    root: &str,
+    errs: &mut Vec<ValidationError>,
+) -> Vec<AttrsEntry> {
+    let base = if root.is_empty() {
+        String::new()
+    } else {
+        format!("{root}.")
+    };
+    let mut out = Vec::with_capacity(entries.len());
+    for (i, d) in entries.iter().enumerate() {
+        let path = format!("{base}attrs[{i}]");
+        let player = cid_field(errs, &format!("{path}.player"), &d.player);
+        let h = &d.hitting;
+        let hitting = HitterAttrs {
+            contact: h.contact,
+            power: h.power,
+            eye: h.eye,
+            discipline: h.discipline,
+            speed: h.speed,
+            baserunning: h.baserunning,
+            fielding: h.fielding,
+            arm: h.arm,
+        };
+        let pitching = d.pitching.as_ref().map(|p| {
+            let mut arsenal = Vec::with_capacity(p.arsenal.len());
+            for (j, a) in p.arsenal.iter().enumerate() {
+                let kind = match a.kind.as_str() {
+                    "fastball" => PitchType::Fastball,
+                    "breaking" => PitchType::Breaking,
+                    "offspeed" => PitchType::Offspeed,
+                    other => {
+                        errs.push(ValidationError::new(
+                            format!("{path}.pitching.arsenal[{j}].kind"),
+                            format!(
+                                "unknown pitch kind {other:?} (known: fastball, breaking, offspeed)"
+                            ),
+                        ));
+                        PitchType::Fastball
+                    }
+                };
+                arsenal.push(ArsenalEntry {
+                    kind,
+                    velo: a.velo,
+                    movement: a.movement,
+                    command: a.command,
+                });
+            }
+            PitchingAttrs {
+                command: p.command,
+                stamina: p.stamina,
+                pickoff: p.pickoff,
+                arsenal,
+            }
+        });
+        out.push(AttrsEntry {
+            player,
+            attrs: PlayerAttrs { hitting, pitching },
+        });
+    }
+    out
+}
+
 // ---- text-level entry points (file wrappers pass their own name) ----
 
 fn load_league_text(text: &str) -> Result<League, Vec<ValidationError>> {
@@ -407,10 +530,12 @@ fn load_league_text(text: &str) -> Result<League, Vec<ValidationError>> {
         }
         seen.push(t.id.clone());
         let roster = roster_from_dtos(&t.players, &path, &mut errs);
+        let attrs = attrs_from_dtos(&t.attrs, &path, &mut errs);
         teams.push(Team {
             id: tid,
             name: t.name.clone(),
             roster,
+            attrs,
         });
     }
     let league = League {
@@ -435,16 +560,17 @@ fn load_team_object(text: &str) -> Result<Team, Vec<ValidationError>> {
     check_envelope(&dto.format_version, &dto.kind, "team", &mut errs);
     let id = cid_field(&mut errs, "id", &dto.id);
     let roster = roster_from_dtos(&dto.players, "", &mut errs);
+    let attrs = attrs_from_dtos(&dto.attrs, "", &mut errs);
     errs.extend(roster.validate());
-    if errs.is_empty() {
-        Ok(Team {
-            id,
-            name: dto.name,
-            roster,
-        })
-    } else {
-        Err(errs)
-    }
+    let team = Team {
+        id,
+        name: dto.name,
+        roster,
+        attrs,
+    };
+    // Standalone objects carry the same attrs law as pinned copies.
+    errs.extend(team.validate_attrs(""));
+    if errs.is_empty() { Ok(team) } else { Err(errs) }
 }
 
 fn load_profile_object(
