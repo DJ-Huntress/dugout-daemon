@@ -34,7 +34,9 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   bump + wall re-bless/re-survey, together, loudly). Wall seeds pinned
   under placeholder draws are expected to re-shape then, not before.
 
-### T-011 review round (PR #37): throw-accuracy door parked; fielding-shape ruling opened
+## 2026-12-30
+
+### T-011 review round (PR #37): throw-accuracy door parked; model shape amended (ADR-0033 addendum)
 - **Throwing accuracy (maintainer call — record the door):** no v1
   attribute carries throw accuracy — `arm` is velocity/carry,
   `fielding` is range/hands; error chance is ruled a *curve output*
@@ -44,16 +46,27 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   accuracy is an independent input dimension; situation and fielding
   still belong in the outcome (ruled). Parked in IDEAS with the
   archetype argument; promote trigger T-016 (or importer/fog need).
-- **Fielding shape + hitting-block completeness (ruling opened, same
-  review):** maintainer caught (a) the mound-vs-general fielding
-  asymmetry (why special-case one position's defense and no others?)
-  and (b) the team-is-its-own-layer consequence: teams/rosters are
-  rules-agnostic content (ADR-0017/0009), so a pitching-only player
-  object meets no-DH contexts it cannot serve (single non-DH
-  conference trade; exhibition under a no-DH profile) — attributes
-  cannot know the ruleset their game will run under, and on-demand
-  generation is forbidden by library-first. Options ruled via question
-  tool the same session; outcome recorded on this branch.
+- **Model shape amended (ruling, question-tool round):** hitting block
+  **universal** (the team-is-its-own-layer consequence: rules-agnostic
+  content meets any ruleset — non-DH trades, arbitrary-exhibition
+  profiles; on-demand generation forbidden; and no real-data source
+  exists for a modern pitcher's hitting anyway — synthesis is the
+  generator's job, T-013); `fielding (mound)` **deleted** — the mound
+  is a Position like any other, one fielding value per player, and
+  position context (primary/secondary/elsewhere) rides as T-016
+  curve-input tuning data. The review's asymmetry argument: special-
+  casing mound defense while no other position gets its own number is
+  unprincipled. Named doors kept unlockable: per-position fielding
+  maps; throwing-accuracy v2 (IDEAS). Spec §7 amended in the same
+  commit — "v1 = §7 verbatim" stays true; what moved is the spec. All
+  free pre-witness: the ADR-0033 window paying for itself the first
+  time it was needed.
+- **Dating correction:** the session's earlier work (PR #36 merge
+  verification, T-011 implementation, PR #37 opening) ran on
+  2026-12-25 and stays dated there; this review round lands
+  2026-12-30 — a long-lived session clock had drifted; maintainer
+  confirmed the current host date authoritative. Entries re-dated
+  accordingly before push.
 
 ## 2026-12-24
 

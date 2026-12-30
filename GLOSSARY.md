@@ -98,9 +98,10 @@ zone, two-strike approach.
 
 **Attribute Model**:
 The versioned definition of player skill: 0–100 integer fields — eight
-hitter attributes, four pitcher globals, plus the per-pitch
-**Arsenal** (spec 001 §7 is v1). The version rides the **Tuning Hash**;
-era presets add **Curve** tables, never new fields (ADR-0006).
+hitter attributes carried by **every** player, three pitcher globals,
+plus the per-pitch **Arsenal** (spec 001 §7 is v1). The version rides
+the **Tuning Hash**; era presets add **Curve** tables, never new fields
+(ADR-0006).
 
 **Curve Table**:
 A data-defined probability surface: **Breakpoint** knots per input axis

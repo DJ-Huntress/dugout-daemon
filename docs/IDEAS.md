@@ -529,7 +529,7 @@ rows need no new entry).
 - **Promote when:** archetype drama (the Rainmaker, the Iron Man) gets
   demand, or weather/injury condition sets promote and host them.
 
-### Throwing accuracy: Attribute Model v2 candidate (T-011 review, 2026-12-25)
+### Throwing accuracy: Attribute Model v2 candidate (T-011 review, 2026-12-30)
 - **Home:** spec 001 §7 (attribute model) + T-016 tuning; today's
   posture is "probabilities are curve outputs, not attributes" — error
   chance draws a curve over (arm, fielding, context: throw distance,
@@ -539,7 +539,7 @@ rows need no new entry).
   resolver-side throw-error realism (no wild-throw outcome exists yet —
   throws resolve out/safe by placeholder indifference today).
 - **Why parked — and why it may fire:** maintainer review intuition
-  (2026-12-25) says eventually yes, on the attribution argument: a
+  (2026-12-30) says eventually yes, on the attribution argument: a
   curve over existing skills can pass through any (arm, accuracy)
   combination, but it *attributes* accuracy to fielding skill — and the
   cannon-arm/wildly-accurate-outfielder vs weak-arm/pinpoint-second-

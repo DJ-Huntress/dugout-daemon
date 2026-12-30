@@ -101,3 +101,34 @@ detail:
 - The slot-fill ruling is the *witness-meaning* law in concrete form:
   a digest records what shaped the game, never what merely exists.
   Future tuning surfaces inherit that reading.
+
+## Addendum (2026-12-30 — PR #37 review round)
+
+Maintainer review corrected two shape calls in `content::attr`, before
+any witness or consumer exists — the pre-witness window paying for
+itself the first time it was needed:
+
+1. **The hitting block is universal.** Teams are rules-agnostic
+   content (ADR-0017/0009): any player object can meet any ruleset
+   (single non-DH conference; an exhibition run under a no-DH
+   profile), on-demand generation is forbidden by library-first, and
+   the real-data importer has *no source* for a modern pitcher's
+   hitting anyway — synthesis is the generator's job (T-013), not a
+   model exception. `PlayerAttrs.hitting` is required; the type system
+   retires the unrepresentable no-block state.
+2. **One fielding number per player; `fielding (mound)` deleted.** The
+   review argument: special-casing the mound's defense while no other
+   position gets its own number was an unprincipled asymmetry — right
+   field is no more "fielding" than first base. The consistent shape:
+   one stored skill value, with primary/secondary/elsewhere position
+   context entering as curve *input* (T-016 tuning data). Named doors
+   kept unlockable: per-position fielding maps (heavier model, the
+   importer/fog cost to justify first) and **throwing accuracy** as an
+   independent input dimension — the cannon-arm/wild outfielder vs
+   weak-arm/pinpoint second baseman pair says accuracy is a v2 field
+   candidate, not a reweighting of `arm`×`fielding` (parked in IDEAS,
+   promote trigger: T-016).
+
+"v1 = spec 001 §7" stands unchanged as a claim — §7 was amended in the
+same commit, so the model still mirrors the spec verbatim; what moved
+is the spec.

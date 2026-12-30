@@ -6,13 +6,27 @@
 //!
 //! # What v1 is, and what it deliberately is not
 //!
-//! * The §7 field list verbatim: 8 hitter attributes, 4 pitcher globals,
-//!   and a pitcher **arsenal** as data — one [`ArsenalEntry`] per pitch,
-//!   `{kind, velo, movement, command}` over the sim's own [`PitchType`]
-//!   taxonomy (T-011 grill: one taxonomy, no content-level tag to drift).
-//! * Two-way is *shape*, not schedule: [`PlayerAttrs`] can carry both
-//!   blocks; who pitches and who bats stays a manager/lineup question
-//!   (the two-way players queue lives in the rules-arc corpus).
+//! * The §7 field list (post-review-round shape — ADR-0033 addendum,
+//!   2026-12-30): 8 hitter attributes carried by **every** player,
+//!   3 pitcher globals, and a pitcher **arsenal** as data — one
+//!   [`ArsenalEntry`] per pitch, `{kind, velo, movement, command}` over
+//!   the sim's own [`PitchType`] taxonomy (T-011 grill: one taxonomy,
+//!   no content-level tag to drift).
+//! * **The hitting block is universal** (maintainer ruling, PR #37
+//!   review): teams are rules-agnostic content (ADR-0017/0009), so a
+//!   player object can meet any ruleset the consumer chooses — a
+//!   single non-DH conference, an exhibition under a no-DH profile —
+//!   and on-demand generation is forbidden by library-first; the mound
+//!   bat is therefore always drawable.
+//! * **One fielding number per player** (same ruling): the mound is a
+//!   Position like any other; primary/secondary/elsewhere context
+//!   enters as curve *input* data (T-016 tuning), never stored
+//!   per-position values. Per-position fielding maps stay a named
+//!   door; throwing accuracy is the nearer v2 candidate (IDEAS).
+//! * Two-way is *shape*, not schedule: [`PlayerAttrs`] can carry the
+//!   pitching block beside the hitting one; who pitches and who bats
+//!   stays a manager/lineup question (the two-way players queue lives
+//!   in the rules-arc corpus).
 //! * Storage and parsing are elsewhere (persist DTOs with the T-164
 //!   loader; ADR-0006 split). This module owns *what a valid attribute
 //!   object is* — validation is collect-all, the library doctrine.
@@ -30,8 +44,10 @@ use sim::pitch::PitchType;
 /// stays-silent doctrine).
 pub const ATTR_MAX: u8 = 100;
 
-/// The §7 hitter block: eight 0–100 attributes. Field names are the
-/// spec's, so a content diff reads like the spec.
+/// The §7 hitter block: eight 0–100 attributes, carried by **every
+/// player** — the universality ruling of the PR #37 review round (see
+/// module docs). Field names are the spec's, so a content diff reads
+/// like the spec.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HitterAttrs {
     /// Contact — bat control on swings in zone.
@@ -46,7 +62,10 @@ pub struct HitterAttrs {
     pub speed: u8,
     /// Baserunning — reading and taking.
     pub baserunning: u8,
-    /// Fielding — defensive range at the entry's position.
+    /// Fielding — the player's single defensive skill, at any position
+    /// including the mound; primary/secondary/elsewhere context is
+    /// curve-input tuning data (ADR-0033 addendum), never a second
+    /// stored number.
     pub fielding: u8,
     /// Arm — throw velocity carry on defensive throws. Throwing
     /// *accuracy* is not this field and not `fielding`'s either —
@@ -105,9 +124,12 @@ impl ArsenalEntry {
     }
 }
 
-/// The §7 pitcher side: four globals plus the arsenal data list
+/// The §7 pitcher side: three globals plus the arsenal data list
 /// (default three: fastball + breaking + offspeed — data guidance,
-/// not a validation rule; a two-pitch arm is legal content).
+/// not a validation rule; a two-pitch arm is legal content). The
+/// former `fielding (mound)` global is **deleted** by the PR #37
+/// review ruling: the mound is a Position, and mound defense draws on
+/// [`HitterAttrs::fielding`] with position context.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PitchingAttrs {
     /// Command — global location command.
@@ -116,9 +138,6 @@ pub struct PitchingAttrs {
     pub stamina: u8,
     /// Pickoff — the hold/pickoff adjudication input.
     pub pickoff: u8,
-    /// Fielding (mound) — the §7 parenthetical: fielding one's own
-    /// position, never a general-fielder value.
-    pub fielding: u8,
     /// The **Arsenal**: non-empty, no repeated [`PitchType`].
     pub arsenal: Vec<ArsenalEntry>,
 }
@@ -132,7 +151,6 @@ impl PitchingAttrs {
         check_scale(&format!("{path}.command"), self.command, &mut out);
         check_scale(&format!("{path}.stamina"), self.stamina, &mut out);
         check_scale(&format!("{path}.pickoff"), self.pickoff, &mut out);
-        check_scale(&format!("{path}.fielding"), self.fielding, &mut out);
         if self.arsenal.is_empty() {
             out.push(ValidationError::new(
                 format!("{path}.arsenal"),
@@ -156,36 +174,27 @@ impl PitchingAttrs {
     }
 }
 
-/// One player's attributes: role blocks, at least one present (T-011
-/// grill ruling: two-way is *shape*). Hands and positions live on the
-/// roster entry (frozen M2 format) — repeating them here would be a
-/// second source of truth, so they are absent by ruling, not omission.
+/// One player's attributes: the hitting block is required (the
+/// universality ruling — a player object must be able to meet any
+/// ruleset its game runs under), the pitching block optional (pitching
+/// is elective in every legal ruleset, so honest absence stands). The
+/// two roles can coexist — a two-way player is simply both present.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlayerAttrs {
-    /// The §7 hitter block, absent for pure pitchers.
-    pub hitting: Option<HitterAttrs>,
-    /// The §7 pitcher block, absent for pure hitters.
+    /// The §7 hitter block — always present; the DH-era pitcher's
+    /// block exists precisely for the no-DH game nobody anticipated.
+    pub hitting: HitterAttrs,
+    /// The §7 pitcher side, absent for players who never pitch.
     pub pitching: Option<PitchingAttrs>,
 }
 
 impl PlayerAttrs {
-    /// Collect findings across present blocks. Neither block present
-    /// is itself a finding: an attribute object with no role pins
-    /// nothing, and this struct is the last place that can still say
-    /// so — reject it here, not at some future map.
+    /// Collect findings across the present blocks. There is no
+    /// "no role block" case to report — the type system retired that
+    /// state with the universality ruling.
     #[must_use]
     pub fn validate(&self, path: &str) -> Vec<ValidationError> {
-        let mut out = Vec::new();
-        if self.hitting.is_none() && self.pitching.is_none() {
-            out.push(ValidationError::new(
-                path.to_owned(),
-                "a pinned attribute object must carry at least one role block",
-            ));
-            return out;
-        }
-        if let Some(h) = &self.hitting {
-            out.extend(h.validate(&format!("{path}.hitting")));
-        }
+        let mut out = self.hitting.validate(&format!("{path}.hitting"));
         if let Some(p) = &self.pitching {
             out.extend(p.validate(&format!("{path}.pitching")));
         }
@@ -234,7 +243,6 @@ mod tests {
             command: 55,
             stamina: 70,
             pickoff: 40,
-            fielding: 50,
             arsenal,
         }
     }
@@ -242,7 +250,7 @@ mod tests {
     #[test]
     fn in_scale_two_way_is_valid() {
         let p = PlayerAttrs {
-            hitting: Some(hitter_all(100)),
+            hitting: hitter_all(100),
             pitching: Some(pitcher(vec![
                 entry(PitchType::Fastball),
                 entry(PitchType::Breaking),
@@ -263,23 +271,11 @@ mod tests {
     }
 
     #[test]
-    fn no_role_block_is_a_finding() {
-        let p = PlayerAttrs {
-            hitting: None,
-            pitching: None,
-        };
-        let findings = p.validate("p");
-        assert_eq!(findings.len(), 1);
-        assert_eq!(findings[0].path, "p");
-    }
-
-    #[test]
     fn empty_arsenal_is_a_finding() {
         let p = PitchingAttrs {
             command: 0,
             stamina: 0,
             pickoff: 0,
-            fielding: 0,
             arsenal: Vec::new(),
         };
         let findings = p.validate("p.pitching");
@@ -310,12 +306,16 @@ mod tests {
 
     #[test]
     fn pure_hitter_and_pure_pitcher_are_each_valid() {
+        // Universality in both directions: the pure pitcher still
+        // carries the hitting block (the no-DH game nobody anticipated
+        // must find drawable numbers); the pure hitter carries no
+        // pitching block at all (pitching is elective everywhere).
         let h = PlayerAttrs {
-            hitting: Some(hitter_all(0)),
+            hitting: hitter_all(0),
             pitching: None,
         };
         let p = PlayerAttrs {
-            hitting: None,
+            hitting: hitter_all(20),
             pitching: Some(pitcher(vec![entry(PitchType::Fastball)])),
         };
         assert_eq!(h.validate("h"), Vec::new());
