@@ -153,6 +153,15 @@ MIT ratchet means SHIPPED CODE + named release — ledger unchanged);
 Until a ratchet is crossed, any "this forecloses X" must be a NAMED,
 unlockable door, never a silent wall.
 
+**Cost is information, never a disqualifier (maintainer ruling,
+2026-12-30):** the ledger tracks EXTERNAL ratchets only. Internal cost —
+re-blesses, witness moves, thawing a thaw, re-survey — must NEVER veto
+the better product: the test wall (gates, goldens, double-run) exists
+precisely so changing frozen things late fails loud, never quiet, and
+zero external users hold anything pre-ratchet. "That gets expensive
+after T-016" may decide *when/how*, never *whether* — if superseding a
+freeze makes the game better, the ruling is DO IT.
+
 ## Standing policies
 - **No-degradation rule (2026-12-20, maintainer ruling):** an agent must
   NEVER degrade or skip a verification gate because the sandbox can't run it

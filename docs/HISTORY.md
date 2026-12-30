@@ -58,13 +58,21 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   curve inputs decide); the taxonomy split stays explicitly deferred by
   the maintainer.
 - **Pitch-splits requirement (maintainer, same thread):** pitch-type
-  splits (BA vs slider / vs four-seamer) plus tendency-driven pitch
+  splits (batting average vs slider / vs four-seamer) plus tendency-driven pitch
   sequencing parked in IDEAS with its deadline made explicit —
   `PitchPlan.pitch` is family-only, so the T-014 game-bytes encoding
   must carry arsenal-SLOT-granular pitch identity or tape-era pitch
   splits stay forever unrecoverable (ratchet ②). The content-side
   companions (same-family arsenal unlock, per-entry labels) ride the
   T-013 grill as one story. Nothing shipped blocks the feature.
+- **Policy ruling (maintainer, review conversation):** cost arguments
+  never disqualify. The ledger counts EXTERNAL ratchet crossings only;
+  the gate/golden wall is the guarantee that changing frozen things
+  later fails loud, not quiet, and no external party holds anything
+  pre-ratchet. Expensive ≠ forbidden: cost schedules, product decides
+  (distilled into the AGENTS reversibility ledger). This reframes —
+  not deletes — the "gets expensive after T-016" notes in IDEAS:
+  they are scheduling information, never vetoes.
 
 ## 2026-12-25
 

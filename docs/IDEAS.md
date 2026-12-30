@@ -598,7 +598,7 @@ rows need no new entry).
 - **Home:** the stats layer — box-score archive/query (T-027 over the
   ADR-0008 rusqlite store) + the player-agent pitch-selection step
   (T-018/T-019 policy weights, ADR-0027 substrate). Feature intent:
-  splits by pitch type (BA vs slider, vs four-seamer) and tendencies
+  splits by pitch type (batting average vs slider, vs four-seamer) and tendencies
   feeding back into pitch choice (batter struggles against the slider
   ⇒ throw it more).
 - **Joints, in dependency order:**
