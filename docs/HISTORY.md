@@ -73,6 +73,21 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   (distilled into the AGENTS reversibility ledger). This reframes —
   not deletes — the "gets expensive after T-016" notes in IDEAS:
   they are scheduling information, never vetoes.
+- **Cost-veto audit (asked same session):** searched every recorded
+  rejection for cost-as-decider. No confirmed wrong decision found —
+  most cost language ran the productive way (seam-rides-early bought
+  forward-compat work; ADR-0017 rejected the CHEAPER option outright).
+  Flags for re-decision under the new ruling, not inheritance:
+  (1) *matching rights* (free-agency grill) rejected on
+  "second-protocol cost" alone — re-decide at the franchise grill
+  (a genuine product argument exists — it undercuts "players choose"
+  — but it is not what the record says); (2) "era presets…never new
+  fields" reads as a prohibition — now a mechanism preference only;
+  (3) the arsenal no-duplicate rule carried NO recorded rationale
+  (unlock already parked at T-013) — lesson applied: constraints
+  ship with their why. Caveat kept honest: the audit sees rejected
+  ideas that were written down; silence was always the real risk,
+  which is what the ruling targets.
 
 ## 2026-12-25
 
