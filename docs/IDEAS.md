@@ -594,6 +594,43 @@ rows need no new entry).
   untouched), so unlike most doors this one does not get expensive at
   T-016.
 
+### Pitch splits & matchup-aware sequencing (maintainer, 2026-12-30)
+- **Home:** the stats layer — box-score archive/query (T-027 over the
+  ADR-0008 rusqlite store) + the player-agent pitch-selection step
+  (T-018/T-019 policy weights, ADR-0027 substrate). Feature intent:
+  splits by pitch type (BA vs slider, vs four-seamer) and tendencies
+  feeding back into pitch choice (batter struggles against the slider
+  ⇒ throw it more).
+- **Joints, in dependency order:**
+  1. *Sub-family pitch identity in content* — multiple same-family
+     arsenal entries (the one-rule unlock currently parked pending
+     the T-013 grill) **plus** a per-entry label (closed variant
+     tokens; display/statistics identity that sim physics does not
+     consume — a label moves no witnesses even post-T-016).
+  2. *Pitch records at entry granularity* — `PitchPlan.pitch` is
+     family-only today. Splits need each pitch to identify WHICH
+     arsenal entry was thrown: a slot index into the pitcher's
+     ordered arsenal. The index is taxonomy-agnostic — it survives
+     every granularity decision, including keeping three families.
+     **Hard deadline: the T-014 game-bytes encoding.** Once user-held
+     tapes (ratchet ②) freeze a family-only pitch record, true
+     pitch-level splits for shipped games are forever unrecoverable.
+     Cheap now, a wall later — this entry exists to keep that door
+     from silently becoming one.
+  3. *Archive + query* — box-score layer joins pitch record × result;
+     platoon/handedness already lives on the frozen roster entry.
+  4. *Sequencing feedback* — the Selection step draws over the
+     ORDERED arsenal list already; entry-weighted policy over
+     batter-vs-pitch tendencies (from the league-history store) is
+     the intended extension shape, not surgery.
+- **Why parked:** nothing shipped blocks it; only the T-014 encoding
+  is time-sensitive. The content-side labels/variant token set and the
+  same-family unlock should be ruled together (one grill, one story).
+- **Promote when:** **T-014 kickoff — grill the game-bytes pitch
+  encoding before any byte is final** (slot-granular identity is the
+  non-negotiable clause); secondary trigger T-013 (arsenal
+  distributions authored there) for joints 1.
+
 ### Format author UI (tournament/bracket setup surface) (maintainer list 2026-12-18)
 - **Home:** spec 006 editor family + league wizard (league setup is already
   the wizard's job; FORMAT authoring is its sibling, over 002 §6A's grammar).

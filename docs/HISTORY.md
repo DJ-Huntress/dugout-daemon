@@ -57,6 +57,14 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   split. Ruling on both parked to the T-013/T-016 grills (generator and
   curve inputs decide); the taxonomy split stays explicitly deferred by
   the maintainer.
+- **Pitch-splits requirement (maintainer, same thread):** pitch-type
+  splits (BA vs slider / vs four-seamer) plus tendency-driven pitch
+  sequencing parked in IDEAS with its deadline made explicit —
+  `PitchPlan.pitch` is family-only, so the T-014 game-bytes encoding
+  must carry arsenal-SLOT-granular pitch identity or tape-era pitch
+  splits stay forever unrecoverable (ratchet ②). The content-side
+  companions (same-family arsenal unlock, per-entry labels) ride the
+  T-013 grill as one story. Nothing shipped blocks the feature.
 
 ## 2026-12-25
 
