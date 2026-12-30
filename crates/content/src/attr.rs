@@ -48,7 +48,10 @@ pub struct HitterAttrs {
     pub baserunning: u8,
     /// Fielding — defensive range at the entry's position.
     pub fielding: u8,
-    /// Arm — throw velocity carry on defensive throws.
+    /// Arm — throw velocity carry on defensive throws. Throwing
+    /// *accuracy* is not this field and not `fielding`'s either —
+    /// parked as an Attribute Model v2 candidate (IDEAS "Throwing
+    /// accuracy"); T-016 curves get the first crack at error chance.
     pub arm: u8,
 }
 

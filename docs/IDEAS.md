@@ -529,6 +529,27 @@ rows need no new entry).
 - **Promote when:** archetype drama (the Rainmaker, the Iron Man) gets
   demand, or weather/injury condition sets promote and host them.
 
+### Throwing accuracy: Attribute Model v2 candidate (T-011 review, 2026-12-25)
+- **Home:** spec 001 §7 (attribute model) + T-016 tuning; today's
+  posture is "probabilities are curve outputs, not attributes" — error
+  chance draws a curve over (arm, fielding, context: throw distance,
+  runner pressing, position) first.
+- **Joints:** attribute model shape (a v2 field-add = model-version
+  bump = every witness moves — deliberately expensive after T-016);
+  resolver-side throw-error realism (no wild-throw outcome exists yet —
+  throws resolve out/safe by placeholder indifference today).
+- **Why parked — and why it may fire:** maintainer review intuition
+  (2026-12-25) says eventually yes, on the attribution argument: a
+  curve over existing skills can pass through any (arm, accuracy)
+  combination, but it *attributes* accuracy to fielding skill — and the
+  cannon-arm/wildly-accurate-outfielder vs weak-arm/pinpoint-second-
+  baseman pair says accuracy is an independent input dimension, not a
+  different surface over old ones. Situation + fielding still belong in
+  the outcome (maintainer ruled); the gap is the missing axis.
+- **Promote when:** T-016 tuning touches throw-error realism, or the
+  importer/fog need a distinct accuracy read. Shape of the v2 field
+  (new `accuracy` vs re-scoping `arm`) is grill-at-promotion work.
+
 ### Format author UI (tournament/bracket setup surface) (maintainer list 2026-12-18)
 - **Home:** spec 006 editor family + league wizard (league setup is already
   the wizard's job; FORMAT authoring is its sibling, over 002 §6A's grammar).

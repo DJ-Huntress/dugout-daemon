@@ -34,6 +34,27 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   bump + wall re-bless/re-survey, together, loudly). Wall seeds pinned
   under placeholder draws are expected to re-shape then, not before.
 
+### T-011 review round (PR #37): throw-accuracy door parked; fielding-shape ruling opened
+- **Throwing accuracy (maintainer call — record the door):** no v1
+  attribute carries throw accuracy — `arm` is velocity/carry,
+  `fielding` is range/hands; error chance is ruled a *curve output*
+  over (arm, fielding, context) first. Maintainer's review argument
+  for eventual v2: attribution, not just fit — the cannon-arm/wildly-
+  inaccurate outfielder vs weak-arm/pinpoint second baseman pair says
+  accuracy is an independent input dimension; situation and fielding
+  still belong in the outcome (ruled). Parked in IDEAS with the
+  archetype argument; promote trigger T-016 (or importer/fog need).
+- **Fielding shape + hitting-block completeness (ruling opened, same
+  review):** maintainer caught (a) the mound-vs-general fielding
+  asymmetry (why special-case one position's defense and no others?)
+  and (b) the team-is-its-own-layer consequence: teams/rosters are
+  rules-agnostic content (ADR-0017/0009), so a pitching-only player
+  object meets no-DH contexts it cannot serve (single non-DH
+  conference trade; exhibition under a no-DH profile) — attributes
+  cannot know the ruleset their game will run under, and on-demand
+  generation is forbidden by library-first. Options ruled via question
+  tool the same session; outcome recorded on this branch.
+
 ## 2026-12-24
 
 ### T-010 headless games + golden game walls (M2-3); ADR-0032 records the scorer family; manifest schema 2
