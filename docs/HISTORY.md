@@ -4,6 +4,79 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-25
+
+### PR #36 verified merged (`97ee018`); T-011 attribute model + curve tables (M2-4); ADR-0033
+- **Merge verification (session hygiene):** PR #36 confirmed merged
+  (`merged_at 03:54:03Z`, merge commit `97ee018`, head `291aa37` an
+  ancestor — merge, not squash, as ruled); `main` fast-forwarded; T-010
+  branch pruned; final-attempt CI was 9/9 (the queued `macos-latest`
+  cell eventually got capacity — capacity-cancel evidence keeps
+  accumulating for the rescue proposal).
+- **T-011 grill (question-tool rounds, maintainer, all
+  recommendations adopted):** the rulings that needed recording —
+  scope (data + evaluator, zero draw-site change), **witness timing**
+  (hash slots fill when curves shape games, not when tables exist —
+  this overrode the T-006 comment's literal "bump at P3" reading and
+  became ADR-0033), piecewise-multilinear + flat clamp (knot-exactness
+  law; evaluator touches no float door because it needs no
+  transcendental), closed slot registry mirroring the seam's eight
+  rate fields with append-only wire ids, `u8` 0–100 attributes, raw
+  f64-LE canonical bytes behind a magic digit, no product tables
+  ("P4's bands, not taste"), five earned GLOSSARY terms, `PitchType`
+  reuse over a content-level tag, content-types/persist-DTOs split
+  with zero dependency movement. Ruling 8's quiet dividend: hands and
+  position eligibility needed no new types — the frozen roster entry
+  already owns them, so `content::attr` carries only the numbers.
+- **Unwitnessed posture (ADR-0033):** between now and T-016 the curve
+  machinery is honest code with no product input; T-016's tuning commit
+  will carry exactly one witness-moving event (slot fill + version
+  bump + wall re-bless/re-survey, together, loudly). Wall seeds pinned
+  under placeholder draws are expected to re-shape then, not before.
+
+## 2026-12-30
+
+### T-011 review round (PR #37): throw-accuracy door parked; model shape amended (ADR-0033 addendum)
+- **Throwing accuracy (maintainer call — record the door):** no v1
+  attribute carries throw accuracy — `arm` is velocity/carry,
+  `fielding` is range/hands; error chance is ruled a *curve output*
+  over (arm, fielding, context) first. Maintainer's review argument
+  for eventual v2: attribution, not just fit — the cannon-arm/wildly-
+  inaccurate outfielder vs weak-arm/pinpoint second baseman pair says
+  accuracy is an independent input dimension; situation and fielding
+  still belong in the outcome (ruled). Parked in IDEAS with the
+  archetype argument; promote trigger T-016 (or importer/fog need).
+- **Model shape amended (ruling, question-tool round):** hitting block
+  **universal** (the team-is-its-own-layer consequence: rules-agnostic
+  content meets any ruleset — non-DH trades, arbitrary-exhibition
+  profiles; on-demand generation forbidden; and no real-data source
+  exists for a modern pitcher's hitting anyway — synthesis is the
+  generator's job, T-013); `fielding (mound)` **deleted** — the mound
+  is a Position like any other, one fielding value per player, and
+  position context (primary/secondary/elsewhere) rides as T-016
+  curve-input tuning data. The review's asymmetry argument: special-
+  casing mound defense while no other position gets its own number is
+  unprincipled. Named doors kept unlockable: per-position fielding
+  maps; throwing-accuracy v2 (IDEAS). Spec §7 amended in the same
+  commit — "v1 = §7 verbatim" stays true; what moved is the spec. All
+  free pre-witness: the ADR-0033 window paying for itself the first
+  time it was needed.
+- **Dating correction:** the session's earlier work (PR #36 merge
+  verification, T-011 implementation, PR #37 opening) ran on
+  2026-12-25 and stays dated there; this review round lands
+  2026-12-30 — a long-lived session clock had drifted; maintainer
+  confirmed the current host date authoritative. Entries re-dated
+  accordingly before push.
+- **Checker posture (maintainer ruling):** the T-010 entry's
+  hyphenated coinage for a scoring misrecord tripped the typos gate
+  (the hyphen splitter treats the prefix as a standalone word and
+  suggests miss/mist); an allowlist attempt proved inert
+  (whole-identifier key) and a shape rule ill-scoped, so per
+  maintainer the word becomes **`misscore`** — one word,
+  checker-clean, allowlist untouched. A merged HISTORY line is edited
+  by a normal follow-up commit; the log stays append-only in the git
+  sense.
+
 ## 2026-12-24
 
 ### T-010 headless games + golden game walls (M2-3); ADR-0032 records the scorer family; manifest schema 2
@@ -28,7 +101,7 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   is the seventh adjudication family, expressly not an umpiring one;
   the six ADR-0021 families stand; the triple doctrine applies, with
   scorer-layer `call := truth` an **identity, not a deferral** — the
-  sim *is* the scorer, a mis-score is a bug (wrong truth), never a
+  sim *is* the scorer, a misscore is a bug (wrong truth), never a
   divergence (wording corrected same day in the ADR review: the first
   draft's "worth a wrong call" framing wrongly implied a possible
   scorer-error mode; a seat-side scoring regime remains the named

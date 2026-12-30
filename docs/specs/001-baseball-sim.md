@@ -186,12 +186,12 @@ boundary-truth adjudication, (3) full resolver swap — only (3) is T-029.
 
 0–100 scale; explicit, data-tunable curves map attributes → probabilities.
 
-| Hitter (8)      | Pitcher arsenal (data list, default 3 pitches: FF + breaking + offspeed) | Pitcher global (4) |
+| Hitter (8, universal) | Pitcher arsenal (data list, default 3 pitches: FF + breaking + offspeed) | Pitcher global (3) |
 |-----------------|---------------------------------------------------------------------------|--------------------|
 | contact         | per pitch: `velo`, `move`, `cmd`                                          | command (location) |
 | power           |                                                                           | stamina            |
 | eye             |                                                                           | pickoff            |
-| discipline      |                                                                           | fielding (mound)   |
+| discipline      |                                                                           |                    |
 | speed           |                                                                           |                    |
 | baserunning     |                                                                           |                    |
 | fielding        |                                                                           |                    |
@@ -200,6 +200,16 @@ boundary-truth adjudication, (3) full resolver swap — only (3) is T-029.
 Players: bats/throws, position eligibility. This is the shared currency for
 the generator, (later) real-data importer, and web add-on. Era presets
 (ADR-0006) later add curves, not new fields.
+
+The hitter block is **universal** — every player carries it: teams are
+rules-agnostic content (ADR-0017/0009), any game may run under a no-DH
+profile (trades between conferences, exhibitions), and on-demand
+generation is forbidden, so the mound bat must always be drawable.
+**Fielding is one number per player** (review ruling 2026-12-30,
+supersedes the draft's `fielding (mound)` global): the mound is a
+Position like any other, and primary/secondary/elsewhere context
+enters as curve *input* (T-016 tuning data), never stored per-position
+values — see ADR-0033 addendum.
 
 ## 8. Content
 
@@ -273,7 +283,7 @@ rules profile, Tuning Hash, status), `tapes` (command log per game),
 - [x] T-010 Extra innings; full headless game end-to-end, both teams AI-default — M2-3 2026-12-24: `sim::headless::play_game` (zero-decision AI-default RULED — Manager AI stays T-018; extras-until-winner witness pinned at a real 9-inning wall, seed 4 reaches the 10th; tie/auto_runner formats ride T-157); `drive()` verdict trail; golden game walls (`DUGWALL1`, test-local; manifest schema 2 kind `gamewall`) + game-channel double-run (`harness dump-games`); scorer family recorded ADR-0032: HISTORY "T-010 headless games"
 
 ### P3 — Attributes, curves, content
-- [ ] T-011 Attribute model (§7) + probability curve tables (data)
+- [x] T-011 Attribute model (§7) + probability curve tables (data) — M2-4 2026-12-25: `content::attr` (v1 = §7 shape verbatim: 8 hitter + 4 pitcher globals + `ArsenalEntry{kind, velo, movement, command}` over the sim's `PitchType`; hands/positions stay on the frozen roster entry) + `content::curves` (closed `CurveSlot` registry mirroring the eight seam rate fields, append-only ids; clamped multilinear evaluation, knot-exact, pure `+ - * /`; canonical `CURVE_TABLES` bytes = raw f64 LE). **Unwitnessed** (ADR-0033): hash slots stay named-empty/zero, product `CurveSet` empty, zero re-bless — wiring + slot fill + first taste all ride T-016; HISTORY "T-011 attribute model + curves" — review fix 2026-12-30: hitting block universal, `fielding (mound)` deleted, mound defense = curve input over the single fielding (ADR-0033 addendum)
 - [ ] T-012 Two tuned demo teams — shipped AS example-league content through the T-164 loader (ADR-0017: no base content)
 - [ ] T-013 Procedural generator + 10–30 club pool; matchup picker (config/CLI)
 
