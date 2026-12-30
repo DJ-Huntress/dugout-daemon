@@ -67,6 +67,15 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   2026-12-30 — a long-lived session clock had drifted; maintainer
   confirmed the current host date authoritative. Entries re-dated
   accordingly before push.
+- **Checker posture (maintainer ruling):** the T-010 entry's
+  hyphenated coinage for a scoring misrecord tripped the typos gate
+  (the hyphen splitter treats the prefix as a standalone word and
+  suggests miss/mist); an allowlist attempt proved inert
+  (whole-identifier key) and a shape rule ill-scoped, so per
+  maintainer the word becomes **`misscore`** — one word,
+  checker-clean, allowlist untouched. A merged HISTORY line is edited
+  by a normal follow-up commit; the log stays append-only in the git
+  sense.
 
 ## 2026-12-24
 
@@ -92,7 +101,7 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   is the seventh adjudication family, expressly not an umpiring one;
   the six ADR-0021 families stand; the triple doctrine applies, with
   scorer-layer `call := truth` an **identity, not a deferral** — the
-  sim *is* the scorer, a mis-score is a bug (wrong truth), never a
+  sim *is* the scorer, a misscore is a bug (wrong truth), never a
   divergence (wording corrected same day in the ADR review: the first
   draft's "worth a wrong call" framing wrongly implied a possible
   scorer-error mode; a seat-side scoring regime remains the named
