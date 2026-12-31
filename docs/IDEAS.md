@@ -634,6 +634,32 @@ rows need no new entry).
   non-negotiable clause); secondary trigger T-013 (arsenal
   distributions authored there) for joints 1.
 
+### Manifest schema digit: retire the dead-vocabulary arm (T-012 review follow-up, 2026-12-31)
+- **Home:** `docs/TESTING-CI.md` §3 manifest law + the gate family
+  (`scripts/check-manifest.sh`, `bless-manifest.sh`,
+  `selftest-manifest.sh`).
+- **Finding (audit 2026-12-31):** the `#schema` digit accepts both the
+  current and a retired vocabulary, but the retired arm is dead — the
+  single in-tree manifest carries the current digit, a schema-1 corpus
+  cannot be produced in-repo except by the hand-edit-trust move the
+  gate exists to catch, and the manifest format crosses the repo
+  boundary in no era (the version surface that protects no external
+  reader, ever). The rejection-side law (unknown/too-new/missing digit,
+  closed kinds, digit-independent coverage) defends real failure modes
+  and stays; only the backward-compat arm goes.
+- **Promote shape:** single-schema law — verifier and bless accept
+  exactly the digit they were built with; retired and too-new digits
+  fail CLOSED alike, so every bump forces a deliberate re-bless and
+  *is* itself the opt-in. Battery default corpus → current schema; the
+  `gamewall-under-v1` case retargets to "retired schema refuses
+  loudly".
+- **Why parked until T-016 (ruling 2026-12-31):** unrelated to the
+  T-012 changeset (its own branch), and T-016 already opens the bless
+  flow (ADR-0033 witness event) — if a vocabulary 3 is ever needed it
+  lands under the new law there. Test-side scripts only: zero golden
+  bytes, zero re-bless, zero witness impact either way.
+- **Promote when:** T-016 bless-flow grill (ROADMAP trigger table).
+
 ### Format author UI (tournament/bracket setup surface) (maintainer list 2026-12-18)
 - **Home:** spec 006 editor family + league wizard (league setup is already
   the wizard's job; FORMAT authoring is its sibling, over 002 §6A's grammar).
