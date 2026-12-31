@@ -4,41 +4,26 @@
   "id": "t.dockyard",
   "name": "Dockyard Workers",
   "players": [
-    { "id": "p.dy.c1", "name": "Rusty Pike", "bats": "right", "throws": "right", "primary": "catcher" },
-    { "id": "p.dy.i1", "name": "Marnie Holt", "bats": "left", "throws": "left", "primary": "first_base" },
-    { "id": "p.dy.i2", "name": "Sy Bramley", "bats": "right", "throws": "right", "primary": "second_base" },
-    { "id": "p.dy.i3", "name": "Dot Mercer", "bats": "switch", "throws": "right", "primary": "third_base" },
-    { "id": "p.dy.ss", "name": "Gil Renfrew", "bats": "right", "throws": "right", "primary": "shortstop" },
-    { "id": "p.dy.lf", "name": "Ada Quill", "bats": "left", "throws": "right", "primary": "left_field" },
-    { "id": "p.dy.cf", "name": "Bogdan Rees", "bats": "right", "throws": "right", "primary": "center_field" },
-    { "id": "p.dy.rf", "name": "Lena Ferro", "bats": "switch", "throws": "left", "primary": "right_field" },
-    { "id": "p.dy.u2", "name": "Tom Aldea", "bats": "right", "throws": "right", "primary": "second_base" },
-    { "id": "p.dy.p1", "name": "Kestrel Nash", "bats": "left", "throws": "left", "primary": "pitcher" },
-    { "id": "p.dy.p2", "name": "Ole Sandvik", "bats": "right", "throws": "right", "primary": "pitcher" },
-    { "id": "p.dy.u1", "name": "Pip Harlow", "bats": "right", "throws": "right", "primary": "third_base", "secondary": "first_base" },
-    { "id": "p.dy.c2", "name": "Vera Lindqvist", "bats": "right", "throws": "right", "primary": "catcher" }
-  ],
-  "attrs": [
-    { "player": "p.dy.c1", "hitting": { "contact": 50, "power": 74, "eye": 52, "discipline": 48, "speed": 42, "baserunning": 44, "fielding": 66, "arm": 76 } },
-    { "player": "p.dy.i1", "hitting": { "contact": 54, "power": 80, "eye": 60, "discipline": 58, "speed": 36, "baserunning": 40, "fielding": 56, "arm": 60 } },
-    { "player": "p.dy.i2", "hitting": { "contact": 64, "power": 58, "eye": 56, "discipline": 52, "speed": 50, "baserunning": 52, "fielding": 62, "arm": 64 } },
-    { "player": "p.dy.i3", "hitting": { "contact": 52, "power": 72, "eye": 48, "discipline": 44, "speed": 50, "baserunning": 48, "fielding": 64, "arm": 74 } },
-    { "player": "p.dy.ss", "hitting": { "contact": 48, "power": 50, "eye": 46, "discipline": 48, "speed": 54, "baserunning": 56, "fielding": 72, "arm": 80 } },
-    { "player": "p.dy.lf", "hitting": { "contact": 66, "power": 42, "eye": 62, "discipline": 60, "speed": 54, "baserunning": 56, "fielding": 56, "arm": 58 } },
-    { "player": "p.dy.cf", "hitting": { "contact": 58, "power": 52, "eye": 56, "discipline": 54, "speed": 68, "baserunning": 66, "fielding": 70, "arm": 66 } },
-    { "player": "p.dy.rf", "hitting": { "contact": 60, "power": 40, "eye": 58, "discipline": 56, "speed": 74, "baserunning": 72, "fielding": 62, "arm": 60 } },
-    { "player": "p.dy.u2", "hitting": { "contact": 58, "power": 40, "eye": 52, "discipline": 50, "speed": 52, "baserunning": 50, "fielding": 60, "arm": 56 } },
-    { "player": "p.dy.p1", "hitting": { "contact": 48, "power": 30, "eye": 44, "discipline": 42, "speed": 50, "baserunning": 52, "fielding": 52, "arm": 50 }, "pitching": { "command": 76, "stamina": 72, "pickoff": 66, "arsenal": [
+    { "id": "p.dy.c1", "name": "Rusty Pike", "bats": "right", "throws": "right", "primary": "catcher", "hitting": { "contact": 50, "power": 74, "eye": 52, "discipline": 48, "speed": 42, "baserunning": 44, "fielding": 66, "arm": 76 } },
+    { "id": "p.dy.i1", "name": "Marnie Holt", "bats": "left", "throws": "left", "primary": "first_base", "hitting": { "contact": 54, "power": 80, "eye": 60, "discipline": 58, "speed": 36, "baserunning": 40, "fielding": 56, "arm": 60 } },
+    { "id": "p.dy.i2", "name": "Sy Bramley", "bats": "right", "throws": "right", "primary": "second_base", "hitting": { "contact": 64, "power": 58, "eye": 56, "discipline": 52, "speed": 50, "baserunning": 52, "fielding": 62, "arm": 64 } },
+    { "id": "p.dy.i3", "name": "Dot Mercer", "bats": "right", "throws": "right", "primary": "third_base", "hitting": { "contact": 52, "power": 72, "eye": 48, "discipline": 44, "speed": 50, "baserunning": 48, "fielding": 64, "arm": 74 } },
+    { "id": "p.dy.ss", "name": "Gil Renfrew", "bats": "right", "throws": "right", "primary": "shortstop", "hitting": { "contact": 48, "power": 50, "eye": 46, "discipline": 48, "speed": 54, "baserunning": 56, "fielding": 72, "arm": 80 } },
+    { "id": "p.dy.lf", "name": "Ada Quill", "bats": "left", "throws": "right", "primary": "left_field", "hitting": { "contact": 66, "power": 42, "eye": 62, "discipline": 60, "speed": 54, "baserunning": 56, "fielding": 56, "arm": 58 } },
+    { "id": "p.dy.cf", "name": "Bogdan Rees", "bats": "right", "throws": "right", "primary": "center_field", "hitting": { "contact": 58, "power": 52, "eye": 56, "discipline": 54, "speed": 68, "baserunning": 66, "fielding": 70, "arm": 66 } },
+    { "id": "p.dy.rf", "name": "Lena Ferro", "bats": "switch", "throws": "left", "primary": "right_field", "hitting": { "contact": 60, "power": 40, "eye": 58, "discipline": 56, "speed": 74, "baserunning": 72, "fielding": 62, "arm": 60 } },
+    { "id": "p.dy.u2", "name": "Tom Aldea", "bats": "right", "throws": "right", "primary": "second_base", "hitting": { "contact": 58, "power": 40, "eye": 52, "discipline": 50, "speed": 52, "baserunning": 50, "fielding": 60, "arm": 56 } },
+    { "id": "p.dy.p1", "name": "Kestrel Nash", "bats": "left", "throws": "left", "primary": "pitcher", "hitting": { "contact": 48, "power": 30, "eye": 44, "discipline": 42, "speed": 50, "baserunning": 52, "fielding": 52, "arm": 50 }, "pitching": { "command": 76, "stamina": 72, "pickoff": 66, "arsenal": [
       { "kind": "fastball", "velo": 72, "movement": 70, "command": 74 },
       { "kind": "breaking", "velo": 62, "movement": 76, "command": 70 },
       { "kind": "offspeed", "velo": 56, "movement": 66, "command": 68 }
     ] } },
-    { "player": "p.dy.p2", "hitting": { "contact": 42, "power": 36, "eye": 40, "discipline": 44, "speed": 34, "baserunning": 38, "fielding": 48, "arm": 58 }, "pitching": { "command": 60, "stamina": 78, "pickoff": 52, "arsenal": [
+    { "id": "p.dy.p2", "name": "Ole Sandvik", "bats": "right", "throws": "right", "primary": "pitcher", "hitting": { "contact": 42, "power": 36, "eye": 40, "discipline": 44, "speed": 34, "baserunning": 38, "fielding": 48, "arm": 58 }, "pitching": { "command": 60, "stamina": 78, "pickoff": 52, "arsenal": [
       { "kind": "fastball", "velo": 70, "movement": 58, "command": 58 },
       { "kind": "breaking", "velo": 60, "movement": 62, "command": 56 },
       { "kind": "offspeed", "velo": 52, "movement": 54, "command": 54 }
     ] } },
-    { "player": "p.dy.u1", "hitting": { "contact": 54, "power": 56, "eye": 46, "discipline": 42, "speed": 44, "baserunning": 42, "fielding": 58, "arm": 62 } },
-    { "player": "p.dy.c2", "hitting": { "contact": 52, "power": 46, "eye": 54, "discipline": 56, "speed": 38, "baserunning": 40, "fielding": 64, "arm": 66 } }
+    { "id": "p.dy.u1", "name": "Pip Harlow", "bats": "right", "throws": "right", "primary": "third_base", "secondary": "first_base", "hitting": { "contact": 54, "power": 56, "eye": 46, "discipline": 42, "speed": 44, "baserunning": 42, "fielding": 58, "arm": 62 } },
+    { "id": "p.dy.c2", "name": "Vera Lindqvist", "bats": "right", "throws": "right", "primary": "catcher", "hitting": { "contact": 52, "power": 46, "eye": 54, "discipline": 56, "speed": 38, "baserunning": 40, "fielding": 64, "arm": 66 } }
   ]
 }

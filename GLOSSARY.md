@@ -99,16 +99,11 @@ zone, two-strike approach.
 **Attribute Model**:
 The versioned definition of player skill: 0–100 integer fields — eight
 hitter attributes carried by **every** player, three pitcher globals,
-plus the per-pitch **Arsenal** (spec 001 §7 is v1). The version rides
-the **Tuning Hash**; era presets add **Curve** tables, never new fields
-(ADR-0006).
-
-**Attrs Entry**:
-One player's element of a team's `attrs` array: the player id plus the
-player's attribute object — the universal hitting block and an
-optional pitching block. The concrete shape of T-011's separate object
-pinned alongside the frozen roster entry; full coverage is load law
-(T-012, ADR-0030 addendum).
+plus the per-pitch **Arsenal** (spec 001 §7 is v1). The attribute
+object lives inline on a team's player entry (T-012 review ruling:
+a player is one object). The version rides the **Tuning Hash**; era
+presets add **Curve** tables rather than new fields — a mechanism
+preference, not a prohibition (cost never vetoes; AGENTS ledger).
 
 **Curve Table**:
 A data-defined probability surface: **Breakpoint** knots per input axis

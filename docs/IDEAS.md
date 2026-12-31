@@ -569,9 +569,9 @@ rows need no new entry).
 
 ### Player as a first-class library object (door) (T-012 review Q, 2026-12-30)
 - **Home:** spec 006 §2 library inventory + ADR-0017 (library-first,
-  pin-by-value). Today players are team-owned values: the frozen roster
-  entry plus its attrs entry, joined by id inside the team object
-  (T-012) — together a complete, self-contained player value.
+  pin-by-value). Since the T-012 review ruling a player entry is one
+  inline-complete object (identity, hands, positions, attributes) —
+  almost exactly what a `player` library object would carry.
 - **Door:** a `player` object kind (new kind in ADR-0030's closed
   registry, pin-by-value semantics) would make players individually
   addressable library content — player-level pack export/import,
@@ -582,8 +582,9 @@ rows need no new entry).
   edits mutate existing leagues, the exact base/overlay failure mode
   ADR-0017 rejected. So the layer stays additive: player objects are a
   *source* teams copy from (editor "move player" = copy + delete), and
-  teams remain what leagues pin. Cross-file joins are already id-based
-  (attrs law), so the loader machinery extends rather than changes.
+  teams remain what leagues pin. The inline review ruling made this
+  cheaper still: a whole player now copies as one object — no paired
+  halves to move in step.
 - **Why parked:** no consumer needs player-level addressing today —
   mid-league moves are League-state work (ADR-0009: tape-logged
   league-ops commands, never library mutation), and authoring reuse is
@@ -606,7 +607,9 @@ rows need no new entry).
      arsenal entries (the one-rule unlock currently parked pending
      the T-013 grill) **plus** a per-entry label (closed variant
      tokens; display/statistics identity that sim physics does not
-     consume — a label moves no witnesses even post-T-016).
+     consume — a label moves no witnesses even post-T-016; with the
+     inline ruling it drops into an existing `pitching.arsenal[]`
+     object as one more field).
   2. *Pitch records at entry granularity* — `PitchPlan.pitch` is
      family-only today. Splits need each pitch to identify WHICH
      arsenal entry was thrown: a slot index into the pitcher's

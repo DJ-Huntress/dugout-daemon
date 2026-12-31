@@ -5,13 +5,13 @@ baseline-default profile with the degenerate 26/26 roster pair, 13-man
 rosters under the cap. The extra README.md on purpose: the loader must
 ignore non-library files in the directory.
 
-## Attrs (T-012): the demo teams' attribute objects
+## Attrs (T-012): one object per player
 
-Each team object carries an `attrs` array pinned alongside the frozen
-roster entries: one attribute object per player, joined by player id
-(content::attr model v1; ADR-0030 addendum). Load law: full coverage —
-exactly one entry per roster player, no orphans, no duplicates, and
-every `primary: pitcher` carries a pitching block.
+Each player entry is inline-complete (review ruling 2026-12-30):
+identity, hands, positions — plus the §7 `hitting` block (every
+player: the universality ruling is schema law) and, for pitchers, the
+elective `pitching` block. There is no separate attrs list; a player
+copies, moves, and extracts as one object.
 
 **Team identity (hand-tuned, readable at a glance):**
 
@@ -25,8 +25,8 @@ every `primary: pitcher` carries a pitching block.
 
 **Bands:** every value 25–85 — no 99s, no single digits. Pitchers'
 hitting numbers sit lowest because they are pitchers, not as filler:
-the hitting block is universal (§7 universality; the no-DH game
-nobody anticipated must find drawable numbers).
+the hitting block is universal, and the no-DH game nobody anticipated
+must find drawable numbers.
 
 **Pitching shape (grill ruling 2026-12-30):** only the four listed
 pitchers carry pitching blocks. Each staff pairs a finesse lefty

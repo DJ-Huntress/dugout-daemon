@@ -1,8 +1,9 @@
-//! The attribute model (spec 001 §7, model **v1**) — the separate P3
-//! object the frozen M2 roster entry deferred itself to (roster.rs:
-//! "attributes are a separate P3 object (T-011) that leagues pin
-//! alongside"). Hands and position eligibility therefore stay owned by
-//! the roster entry; this module owns only the 0–100 numbers.
+//! The attribute model (spec 001 §7, model **v1**). Since the T-012
+//! review ruling (2026-12-30) the attribute object is *home*d inline
+//! on the team's player entry (`crate::library::roster::Player`) —
+//! this module still owns *what a valid attribute object is*, and
+//! hands/position eligibility remain the entry's own fields. This
+//! module owns the 0–100 numbers and their law.
 //!
 //! # What v1 is, and what it deliberately is not
 //!

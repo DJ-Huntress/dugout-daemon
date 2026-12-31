@@ -6,6 +6,34 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-30
 
+### T-012 review round: a player is one object (2026-12-22 freeze superseded)
+- **Maintainer review question:** with today's cost-ruling in hand,
+  the sibling-`attrs`-array shape was re-examined — it had been chosen
+  *to honor* the 2026-12-22 entry freeze, not because the split was
+  better. Review ruling: **attributes move inline onto the player
+  entry** (`hitting` required, `pitching` elective); the grill-era
+  join law (coverage / duplicates / orphans) retires into structure —
+  a player can no longer be half-written. What the format still
+  enforces above structure: value law (0–100, collect-all), role
+  sanity (primary pitcher ⇒ pitching block), strict unknown-field
+  refusal; a missing `hitting` is now schema refusal naming the file.
+- **Why the freeze yielded cleanly:** it protected P2 sequencing while
+  attributes were unbuilt — that job finished at T-011/T-012, and the
+  supersession happened at the freeze's cheapest-ever moment: zero
+  external readers, no consumers of the sibling shape yet (T-013 was
+  next in line), zero re-bless (goldens never embedded these bytes).
+  The cost-ruling made the *product* argument decisive: cohesion wins,
+  machinery shrinks (a whole validation family deleted), the
+  player-as-library-object door gets cheaper (a player now copies as
+  one object), and the generator emits one struct per player.
+- **Landed:** `Player.attrs` (model), inline DTO law (loader), corpus
+  reshaped to one object per player (pinned copies re-verified
+  equal), test battery retargeted (join-law tests replaced by schema-
+  law + cross-player collect-all tests), ADR-0030 addendum rewritten,
+  GLOSSARY "Attrs Entry" term retired (a player is one term now),
+  spec/AGENTS lines amended. The same PR carries the story: grill
+  ruling → review supersession, both dated here.
+
 ### PR #37 verified merged (`13e8abf`); T-012 tuned demo teams through the T-164 loader; ADR-0030 addendum
 - **Merge verification (session hygiene):** the handoff recorded PR #37
   as open/awaiting; re-verification found it MERGED

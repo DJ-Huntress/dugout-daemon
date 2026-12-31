@@ -4,9 +4,7 @@
 //! loader that stops at the first error hides half the truth from the
 //! author editing the file.
 
-use content::attr::HitterAttrs;
 use content::library::ValidationError;
-use content::library::attrs::AttrsEntry;
 use content::library::profile::UmpireMode;
 use content::library::roster::Position;
 use content::library::team::Team;
@@ -356,42 +354,27 @@ fn two_defects_report_together() {
     );
 }
 
-// ---- attrs (T-012): join law, tuned corpus, authoring refusals ----
+// ---- attrs inline (T-012, review ruling 2026-12-30): a player is one
+// object — hitting schema-mandatory, pitching elective — plus the
+// tuned corpus and its authoring refusals. ----
 
-/// The join the loader law guarantees: one entry addressed by id.
-fn attrs_for<'a>(team: &'a Team, id: &str) -> &'a AttrsEntry {
-    team.attrs
+/// The join is gone; this is just lookup for assertions.
+fn player_attrs<'a>(team: &'a Team, id: &str) -> &'a content::attr::PlayerAttrs {
+    let p = team
+        .roster
+        .players
         .iter()
-        .find(|e| e.player.as_str() == id)
-        .unwrap_or_else(|| panic!("no attrs entry for {id:?}"))
+        .find(|p| p.id.as_str() == id)
+        .unwrap_or_else(|| panic!("no player {id:?} on {}", team.id.as_str()));
+    &p.attrs
 }
 
-fn hsum(team: &Team, pick: fn(&HitterAttrs) -> u8) -> u32 {
-    team.attrs
+fn hsum(team: &Team, pick: fn(&content::attr::HitterAttrs) -> u8) -> u32 {
+    team.roster
+        .players
         .iter()
-        .map(|e| u32::from(pick(&e.attrs.hitting)))
+        .map(|p| u32::from(pick(&p.attrs.hitting)))
         .sum()
-}
-
-#[test]
-fn attrs_cover_every_player_on_every_team() {
-    let lib = match load_library(&fixture_dir()) {
-        Ok(l) => l,
-        Err(e) => panic!("example league must load clean:\n{}", err_haystack(&e)),
-    };
-    let all = lib.leagues[0].teams.iter().chain(lib.teams.iter());
-    for team in all {
-        assert_eq!(
-            team.attrs.len(),
-            team.roster.players.len(),
-            "{}: one attrs entry per roster player",
-            team.id.as_str()
-        );
-        for p in &team.roster.players {
-            let n = team.attrs.iter().filter(|e| e.player == p.id).count();
-            assert_eq!(n, 1, "{} covered exactly once", p.id.as_str());
-        }
-    }
 }
 
 #[test]
@@ -402,11 +385,10 @@ fn pitching_blocks_follow_the_demo_shape() {
         Ok(l) => l,
         Err(e) => panic!("example league must load clean:\n{}", err_haystack(&e)),
     };
-    for team in &lib.leagues[0].teams {
+    for team in lib.leagues[0].teams.iter().chain(lib.teams.iter()) {
         for p in &team.roster.players {
-            let e = attrs_for(team, p.id.as_str());
             if p.primary == Position::Pitcher {
-                let pitching = e.attrs.pitching.as_ref().unwrap_or_else(|| {
+                let pitching = p.attrs.pitching.as_ref().unwrap_or_else(|| {
                     panic!("{} is listed as a pitcher without a block", p.id.as_str())
                 });
                 let kinds: Vec<&str> = pitching.arsenal.iter().map(|a| a.kind.as_str()).collect();
@@ -418,7 +400,7 @@ fn pitching_blocks_follow_the_demo_shape() {
                 );
             } else {
                 assert!(
-                    e.attrs.pitching.is_none(),
+                    p.attrs.pitching.is_none(),
                     "{}: position players carry honest absence",
                     p.id.as_str()
                 );
@@ -448,8 +430,8 @@ fn tuned_identity_reads_across_the_rosters() {
     );
     // Plausible bands: no 99s, no single digits on a major-league card.
     for team in &lib.leagues[0].teams {
-        for e in &team.attrs {
-            let h = &e.attrs.hitting;
+        for p in &team.roster.players {
+            let h = &p.attrs.hitting;
             for v in [
                 h.contact,
                 h.power,
@@ -463,7 +445,7 @@ fn tuned_identity_reads_across_the_rosters() {
                 assert!(
                     (25..=85).contains(&v),
                     "{}: hitting value {v} outside the demo band",
-                    e.player.as_str()
+                    p.id.as_str()
                 );
             }
         }
@@ -481,20 +463,37 @@ fn corpus_spot_values_are_pinned() {
     let rb = &lib.leagues[0].teams[0];
     let dy = &lib.leagues[0].teams[1];
     assert_eq!(
-        attrs_for(rb, "p.rb.cf").attrs.hitting.speed,
+        player_attrs(rb, "p.rb.cf").hitting.speed,
         82,
         "Sil Marlow is the burner"
     );
-    let ace = attrs_for(dy, "p.dy.p1")
-        .attrs
+    let ace = player_attrs(dy, "p.dy.p1")
         .pitching
         .clone()
         .unwrap_or_else(|| panic!("the ace carries a block"));
     assert_eq!(ace.command, 76, "Kestrel Nash commands the zone");
     assert_eq!(ace.arsenal[0].velo, 72, "and her heat plays up");
     assert!(
-        attrs_for(rb, "p.rb.c1").attrs.pitching.is_none(),
+        player_attrs(rb, "p.rb.c1").pitching.is_none(),
         "Maggie Torr never pitches"
+    );
+}
+
+#[test]
+fn missing_hitting_block_refuses() {
+    // The universality ruling is a schema law now: a player without
+    // the hitting block is not a parseable player, whoever they are.
+    let s = Scratch::new("missing-hitting");
+    s.copy_fixture();
+    s.tamper(
+        "league.json",
+        "\"hitting\": { \"contact\": 68, \"power\": 42, \"eye\": 66, \"discipline\": 70, \"speed\": 44, \"baserunning\": 52, \"fielding\": 72, \"arm\": 64 }",
+        "\"hitting\": { \"contact\": 68 }",
+    );
+    let h = err_haystack(&load_expect_errs(&s));
+    assert!(
+        h.contains("missing field"),
+        "schema law refuses the half-block: {h}"
     );
 }
 
@@ -508,7 +507,26 @@ fn attr_above_scale_refuses() {
         h.contains("exceeds the 0-100 scale"),
         "scale law quoted: {h}"
     );
-    assert!(h.contains("hitting.arm"), "path rooted at the field: {h}");
+    assert!(h.contains("hitting.arm"), "path rooted at the player: {h}");
+}
+
+#[test]
+fn scale_findings_across_players_still_collect_all() {
+    // Inline shape changed WHERE a player lives, not how findings
+    // gather: two offenders, two rooted reports.
+    let s = Scratch::new("collect-scale");
+    s.copy_fixture();
+    s.tamper("league.json", "\"arm\": 80", "\"arm\": 101");
+    s.tamper("league.json", "\"arm\": 72", "\"arm\": 102");
+    let errs = load_expect_errs(&s);
+    let h = err_haystack(&errs);
+    assert_eq!(
+        errs.iter()
+            .filter(|e| e.message.contains("exceeds the 0-100 scale"))
+            .count(),
+        2,
+        "both offenders reported:\n{h}"
+    );
 }
 
 #[test]
@@ -541,48 +559,8 @@ fn unknown_pitch_kind_refuses() {
 }
 
 #[test]
-fn orphan_attrs_refuses_and_the_dropped_player_reports_too() {
-    let s = Scratch::new("attrs-orphan");
-    s.copy_fixture();
-    s.tamper(
-        "league.json",
-        "\"player\": \"p.rb.cf\"",
-        "\"player\": \"p.rb.nobody\"",
-    );
-    let h = err_haystack(&load_expect_errs(&s));
-    assert!(
-        h.contains("not on this roster") && h.contains("p.rb.nobody"),
-        "orphan named at its entry: {h}"
-    );
-    assert!(
-        h.contains("has no attrs entry") && h.contains("Sil Marlow"),
-        "the uncovered player speaks in the same report: {h}"
-    );
-}
-
-#[test]
-fn duplicate_attrs_refuses_at_the_second_claim() {
-    let s = Scratch::new("attrs-dup");
-    s.copy_fixture();
-    s.tamper(
-        "league.json",
-        "\"player\": \"p.dy.c2\"",
-        "\"player\": \"p.dy.i1\"",
-    );
-    let h = err_haystack(&load_expect_errs(&s));
-    assert!(
-        h.contains("already has an attrs entry"),
-        "first claim stays, second refuses: {h}"
-    );
-    assert!(
-        h.contains("has no attrs entry") && h.contains("Vera Lindqvist"),
-        "the newly uncovered player is reported too: {h}"
-    );
-}
-
-#[test]
-fn unknown_field_inside_attrs_refuses() {
-    let s = Scratch::new("attrs-unknown-field");
+fn unknown_field_in_a_players_hitting_refuses() {
+    let s = Scratch::new("hitting-unknown-field");
     s.copy_fixture();
     s.tamper(
         "league.json",
@@ -592,7 +570,7 @@ fn unknown_field_inside_attrs_refuses() {
     let h = err_haystack(&load_expect_errs(&s));
     assert!(
         h.contains("unknown field") && h.contains("launch_angle"),
-        "strictness extends into attrs: {h}"
+        "strictness extends into the inline blocks: {h}"
     );
 }
 
@@ -609,37 +587,5 @@ fn primary_pitcher_without_pitching_block_refuses() {
     assert!(
         h.contains("no pitching block") && h.contains("Maggie Torr"),
         "role sanity names the arm that cannot throw: {h}"
-    );
-}
-
-#[test]
-fn team_object_without_attrs_refuses_per_player() {
-    // A freshly authored team object with no attrs block at all: the
-    // coverage law speaks for every player, not one serde abort.
-    let s = Scratch::new("bare-team");
-    s.copy_fixture();
-    fs::write(
-        s.path.join("team.bare.json"),
-        r#"{
-  "format_version": 1,
-  "kind": "team",
-  "id": "t.bare",
-  "name": "Bare Club",
-  "players": [
-    { "id": "p.bare.1", "name": "Una Swift", "bats": "right", "throws": "right", "primary": "left_field" },
-    { "id": "p.bare.2", "name": "Orin Pike", "bats": "left", "throws": "left", "primary": "pitcher" }
-  ]
-}"#,
-    )
-    .unwrap_or_else(|e| panic!("write bare: {e}"));
-    let h = err_haystack(&load_expect_errs(&s));
-    assert_eq!(
-        h.matches("has no attrs entry").count(),
-        2,
-        "both bare-club players reported:\n{h}"
-    );
-    assert!(
-        h.contains("Una Swift") && h.contains("Orin Pike"),
-        "findings name the players: {h}"
     );
 }

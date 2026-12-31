@@ -116,10 +116,12 @@ Agents write the code; the maintainer reviews.
   universal and deleted `fielding (mound)` (ADR-0033 addendum) —
   **unwitnessed** per ADR-0033: hash slots,
   wiring, and first taste all ride T-016** → **T-012 ✓ implemented
-  (2026-12-30, grill-RULED; PR pending): example-league `attrs` joined
-  by id beside the frozen roster entries, full-coverage load law,
-  pitchers-only demo blocks, speed-club vs power-club identity, bands
-  25–85 (ADR-0030 addendum — v1 in place); zero re-bless** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  (2026-12-30, grill-RULED + review round: player entries inline-complete
+  — `hitting` schema-mandatory, `pitching` elective; the 2026-12-22
+  "separate object pinned alongside" clause SUPERSEDED in review, join
+  law retired into structure; pitchers-only demo blocks, speed-club vs
+  power-club identity, bands 25–85; ADR-0030 addendum — v1 in place;
+  zero re-bless)** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
   (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
   rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;

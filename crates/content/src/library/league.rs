@@ -76,7 +76,6 @@ impl League {
 
 #[cfg(test)]
 mod tests {
-    use super::super::attrs::AttrsEntry;
     use super::super::profile::default_profile;
     use super::super::roster::{Bats, Player, Position, Roster, Throws};
     use super::*;
@@ -87,33 +86,10 @@ mod tests {
     }
 
     fn team(id: &str, roster: Roster) -> Team {
-        // Mirror the coverage law: one plain attrs entry per player so
-        // the roster itself stays the test's variable.
-        let attrs = roster
-            .players
-            .iter()
-            .map(|p| AttrsEntry {
-                player: p.id.clone(),
-                attrs: PlayerAttrs {
-                    hitting: HitterAttrs {
-                        contact: 50,
-                        power: 50,
-                        eye: 50,
-                        discipline: 50,
-                        speed: 50,
-                        baserunning: 50,
-                        fielding: 50,
-                        arm: 50,
-                    },
-                    pitching: None,
-                },
-            })
-            .collect();
         Team {
             id: cid(id),
             name: format!("{id} team"),
             roster,
-            attrs,
         }
     }
 
@@ -125,6 +101,19 @@ mod tests {
             throws: Throws::Right,
             primary: Position::Catcher,
             secondary: None,
+            attrs: PlayerAttrs {
+                hitting: HitterAttrs {
+                    contact: 50,
+                    power: 50,
+                    eye: 50,
+                    discipline: 50,
+                    speed: 50,
+                    baserunning: 50,
+                    fielding: 50,
+                    arm: 50,
+                },
+                pitching: None,
+            },
         }
     }
 
