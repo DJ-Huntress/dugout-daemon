@@ -140,7 +140,7 @@ wiring, and first taste all ride T-016** → **T-012 ✓ MERGED
   zero code dependency (ADR-0016 mannequin-first). Contract must carry:
   face-bone clause, UMPIRE role, palette placeholder, font/glyph coverage
   (ADR-0028). Start trigger: maintainer green-light.
-- **Counters: task IDs from T-168; ADRs from 0034.**
+- **Counters: task IDs from T-169; ADRs from 0034.**
 - **Idea flow:** new ideas → triage via `docs/IDEAS.md` (litmus: touches a
   protocol surface AND late would be expensive → grill now; else park with
   home+trigger). Grill queues live in ROADMAP's trigger table.
