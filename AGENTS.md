@@ -85,54 +85,29 @@ Agents write the code; the maintainer reviews.
   tool, account, or transport.
 
 ## Active state (2026-12-31)
-- **M0 COMPLETE** (2026-12-20): workspace spine merged (`4e357b2`), green
-  5-cell spine on `main`, branch protection = all nine contexts required.
-- **M1 COMPLETE** (2026-12-22 exit review, PASS): spec 001 P1 closed —
-  T-004 ✓ (checkpoint-hash deferral to P2 reaffirmed), T-005 ✓, replay
-  encoder ✓ zero-bless, manifest verifier ✓, double-run ✓ permanent CI
-  gate, T-006 ✓ (witness `c35ce1a6…638f6e16`). Exit criterion verified on
-  `71364ba`: 10/10 local gates + 9/9 CI contexts + 32/32 tests, both sides.
+- **M0 ✓ M1 ✓** (exit reviews PASS 2026-12-20 / 2026-12-22; branch
+  protection = all nine contexts required; spec 001 P1 closed.
+  Milestone detail + full merge ledger: HISTORY 2026-12-31
+  "Active-state demotion").
 - **Now working: M2 first playable (headless-complete)** — build order
-  RULED 2026-12-22 (full phase table: HISTORY "M2 build order ruled"):
-  M2-0 ✓ → M2-1 ✓ (`08ae1fc`) → M2-2 ✓ (merged `ae75885`: `sim::game`
-  T-007 machine, `BSIMCHK1` checkpoints — T-004 CLOSED; knob flip +
-  ADR-0031 rename `designated_hitter`; vendored-rng property harness;
-  golden digest `e1099f3e…`; four review rounds, rulebook corrections)
-  → M2-3 rules pass ✓ (2026-12-24: OBR coverage matrix merged —
-  `docs/specs/001-rules-appendix.md`; copyright gate held; new doors
-  registered in IDEAS, others routed to existing tasks/knobs) →
-  **T-008 + T-140 ✓ MERGED (PR #34, `5ae5179`)** → **T-009 ✓ MERGED
-  (PR #35, `5142efb`: `sim::play` step-5 resolver — typed hits/errors/FC,
-  force + go-around DP, nullification by non-emission, sac flies,
-  tag-ups, steals/CS, WP/PB attribution, dropped-K composition, tip
-  jeopardy; `PLAY_TYPE` verdict family + event causes = deviation 4;
-  scorer family recorded ADR-0032)** → **T-010 ✓ MERGED (PR #36,
-  `97ee018`: extras-until-winner + `sim::headless::play_game`
-  (zero-decision AI-default), golden game walls (`DUGWALL1` test-local,
-  manifest schema 2), game-channel double-run; ADR-0032; tie/auto_runner
-  **ride T-157**)** → **T-011 ✓ MERGED (PR #37, `13e8abf`: `content::attr` §7 model v1 + `content::curves` (clamped
-  multilinear, closed seam-mirroring slot registry, canonical
-  `CURVE_TABLES` bytes); review round 2026-12-30 made the hitting block
-  universal and deleted `fielding (mound)` (ADR-0033 addendum) —
-  **unwitnessed** per ADR-0033: hash slots,
-wiring, and first taste all ride T-016** → **T-012 ✓ MERGED
-(PR #38, `fd6c9bf`: 2026-12-30 grill-RULED + review round — player
-  entries inline-complete, `hitting` schema-mandatory,
-  `pitching` elective; the 2026-12-22
-  "separate object pinned alongside" clause SUPERSEDED in review, join
-  law retired into structure; pitchers-only demo blocks, speed-club vs
-  power-club identity, bands 25–85; ADR-0030 addendum — v1 in place;
-  zero re-bless)** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
-  (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
-  rusqlite stays deferred
-  (maintainer: files interim, DB is the user-facing single-file goal;
-  sandbox lacks C headers — probe note JIT). Carry-in reuse queue (HISTORY 2026-12-19)
-  ports review-first; two-way players QUEUED in ROADMAP rules-arc
+  RULED 2026-12-22 (phase table: HISTORY "M2 build order ruled").
+  M2-0 → M2-3 and **T-008/T-140/T-009/T-010/T-011/T-012 all ✓ MERGED**
+  (per-task record: spec 001 task ledger + dated HISTORY; merge shas:
+  HISTORY ledger line above). Unwitnessed posture holds per ADR-0033:
+  the sim reads no attrs/curves — wiring, hash slots, first taste ride
+  T-016. **Next: T-013 grill FIRST** (generator/pool — arsenal-
+  duplicate unlock + per-entry labels + inline-complete generator,
+  ONE story) → T-014 game bytes (**pitch SLOT-identity clause
+  REQUIRED** — IDEAS "Pitch splits"; tape-era splits unrecoverable
+  without it) → T-015 → **T-016 = THE witness event** (ADR-0033
+  co-motion: slot fill + bump + re-bless, one loud commit; manifest
+  single-schema ruling rides its bless grill — IDEAS). Then M2-5 P5 →
+  M2-6 feed/seats/tapes (T-165 tag at first schema).
+- **Carry-ins:** league JSON (ADR-0030); rusqlite deferred (files
+  interim, DB is the user-facing single-file goal; sandbox C-headers
+  — probe note JIT); reuse queue ports review-first (prior-art tree:
+  read its README first); two-way players QUEUED in ROADMAP rules-arc
   kickoff corpus.
-- **Reuse note (M1):** the second attempt (`DJ-Huntress` archive repo, kept
-  private) already built a vendored xoroshiro128++/splitmix64 RNG and a
-  golden-replay bless harness (T-004-adjacent). Port reviewed, don't
-  blind-copy; its design docs are archived under `docs/prior-art/`.
 - **Working title: Dugout Daemon** (final name + trademark/domain check due
   before release #1 at M4; naming pool + kill list: HISTORY "Naming rounds
   2–5").
@@ -198,6 +173,11 @@ freeze makes the game better, the ruling is DO IT.
 - **This file ≤ ~16KB / 4k tokens.** Session narratives go to
   `docs/HISTORY.md` the day they happen; only promote a line into Active
   state if a cold session NEEDS it.
+- **Milestone closure = demotion event (2026-12-31):** when a milestone
+  or task merges, move its Active-state prose to HISTORY the SAME DAY
+  — this file keeps a one-line cursor (DONE / NEXT / must-not-miss)
+  plus the merge sha. Active state is a cursor, not a log;
+  completed-task narrative belongs in the spec task ledger + HISTORY.
 - **NEVER full-read `docs/prior-art/OLD_SPEC.md`** (~137k tokens = 52% of
   window). Grep + slice reads only; its distilled value already lives in
   IDEAS/ADRs. Same caution for the whole prior-art tree; handling notes:
@@ -209,7 +189,7 @@ freeze makes the game better, the ruling is DO IT.
   (what) → `docs/adr/` (why) → `GLOSSARY.md` (words) → `docs/IDEAS.md`
   (parked+triggers) → `docs/HISTORY.md` (narrative) → `docs/DEPENDENCIES.md`
   (+ deny.toml / supply-chain/, ADR-0029) → `docs/TESTING-CI.md` (test
-  tiers, CI matrix, flake/fuzz policy, M4 release gate, M0 checklist §9).
+  tiers, CI matrix, flake/fuzz policy, M4 release gate).
 
 ## Conventions for future sessions
 - Durable NEW facts: promote to this file only if they change Active state

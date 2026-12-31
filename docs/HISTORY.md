@@ -6,6 +6,27 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-31
 
+### Active-state demotion: AGENTS.md slimmed to a cursor (maintainer request)
+- **Audit (context hygiene):** AGENTS.md is auto-loaded every session
+  and had grown to ~15KB, mostly completed-milestone prose — M0/M1
+  exit detail and the full M2-0→T-012 merge chain with per-task
+  recaps. Ruling: demote history to this file; AGENTS keeps only the
+  cursor (done / next / must-not-miss). Standing policy sections
+  (division of labor, ground rules, reversibility ledger, standing
+  policies) untouched — they are load-bearing, not narrative.
+- **Sole-record merge shas rescued here — they existed ONLY in
+  AGENTS.md:** M2-1 `08ae1fc`; M2-2 `ae75885` (`sim::game` T-007
+  machine merge — T-004 CLOSED; knob flip + ADR-0031 rename
+  `designated_hitter`); T-008+T-140 PR #34 `5ae5179`; T-009 PR #35
+  `5142efb`. Re-recorded for one-stop archaeology (also elsewhere):
+  M0 spine `4e357b2`; M1 exit verify `71364ba`, witness
+  `c35ce1a6…638f6e16`; T-010 PR #36 `97ee018`; T-011 PR #37 `13e8abf`;
+  T-012 PR #38 `fd6c9bf`. Per-task narrative: spec 001 task ledger +
+  the dated entries above.
+- **New standing rule** (written into AGENTS Context hygiene):
+  milestone closure = same-day demotion; Active state is a cursor,
+  not a log.
+
 ### Stacked branches are the norm (maintainer ruling — supersedes 2026-12-20 PR-collision procedure)
 - **Session evidence:** this session's tangents (manifest dead-arm
   docs, T-168 registration) were stacked off PR #38's head, giving
