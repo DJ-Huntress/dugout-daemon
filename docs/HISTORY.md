@@ -6,6 +6,39 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-31
 
+### Rulebook round 2: T-168 rule-switch inventory approved (same-day follow-on)
+- **Triggering finding (PR #38 review conversation):** the position-
+  player mound gate — a pitcher-designation overlay embedded inside
+  rule 4.03(c): date-based designation caps, the two-way-player
+  exemption, and appear-as-pitcher exceptions (extra innings past 9 /
+  ≥8-run deficit / ≥10-run 9th-inning lead) — has **no row in the
+  coverage matrix**: the 4.02/4.03 ✅ covers order + defense-present +
+  containment at area granularity, and the overlay rode along under
+  it. Maintainer ruling in the moment: still no matrix row — the
+  rules-arc kickoff corpus (already carrying two-way players +
+  positional anarchy) gets there from its own side — but the *class*
+  of miss justified a systematic audit.
+- **Maintainer question + ruling:** a detailed re-pass of the
+  rulebook? **Approved, registered as T-168, to run BEFORE rules-arc
+  kickoff** — the switch inventory is the variant-menu grill's raw
+  feed, so it lands warm, not urgent. The cost ruling (same day,
+  AGENTS ledger) governs: re-doing finished work is scheduling
+  information, never a veto.
+- **Charter (six points; full text on the task row):** unit = the
+  SWITCH not the area (every alphanumeric sub-clause of 1.00–7.00 +
+  Definitions; FULL 9.00 + appendices — the 2026-12-24 pass was
+  area-granular, boundary-only at 9.00); every entry terminates at
+  exactly one of matrix row / door / Rules Profile knob / ✂️ reason /
+  NEW switch candidate; overlay sweep — every embedded cross-
+  reference and rule-bearing Comment block gets its own ledger line
+  (the 4.03(c) species; 19 such references in our corpus);
+  era-sensitivity flags feed the Vol 2/Vol 3 variant corpus;
+  reconciliation of every 🔜 M2-3 verdict against shipped behavior
+  before T-016's witness event; ledger is private scratch, harvest is
+  distilled own-words prose — **no OBR text in tracked files, ever**
+  (copyright gate; a rulebook-reading session is exactly where that
+  temptation lives).
+
 ### Version-surface audit: the manifest `#schema` digit carries a dead arm (PR #38 review conversation; ruling → T-016)
 - **Question (review conversation):** T-012 kept the library files at
   `format_version: 1` because no external reader exists — *has any
