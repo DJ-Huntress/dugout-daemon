@@ -4,6 +4,51 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-31
+
+### Version-surface audit: the manifest `#schema` digit carries a dead arm (PR #38 review conversation; ruling → T-016)
+- **Question (review conversation):** T-012 kept the library files at
+  `format_version: 1` because no external reader exists — *has any
+  version ever been bumped without an external reader?* Audit: exactly
+  once in the repo's life — the T-010 manifest bump `#schema=1→2`
+  (new kind `gamewall`). Every other versioned surface still carries
+  its born digit (`BSIMRPY1`, `BSIMCHK1`, `BSIMTUN1`, `BSIMCTB1`,
+  `DUGWALL1`); the in-place precedents (profile honest-superset
+  2026-12-22, ADR-0030 addendum 2026-12-30) already match the doctrine.
+- **Reachability follow-up (same conversation):** does the manifest's
+  vocabulary selector guard anything? Half. The **rejection-side law is
+  real and stands**: unknown/too-new/missing digit fails CLOSED, kinds
+  fail CLOSED, and coverage law is digit-independent — together they
+  defend the reachable failure modes (hand-edit, corruption, merge
+  skew, and the downgrade dodge: flipping the digit back to freeze a
+  manifest against re-bless while hiding entries). The **acceptance arm
+  is not**: with one in-tree manifest blessed atomically, a schema-1
+  corpus cannot exist in-repo (bless preserves an existing header;
+  hand-writing one is the forbidden hand-edit-trust move the gate
+  exists to catch) and can never exist outside — the manifest is test
+  scaffolding that crosses the repo boundary in no era. So `replay:1`
+  acceptance, the `gamewall-under-v1` battery case, and the battery's
+  schema-1 default mini-repo test a state that could not have
+  occurred — and each future bump befriends one more such dead arm.
+  (An earlier framing — the digit as law-identity, old corpora
+  adjudicated under old vocabularies — did not survive the code read:
+  coverage law is already digit-independent and no old corpus exists.)
+- **Ruling (maintainer):** collapse to **single-schema law** —
+  verifier and bless accept exactly the digit they were built for;
+  retired and too-new digits fail CLOSED alike, so the forced re-bless
+  *is* the opt-in, louder than today's silent coexistence.
+  **Deferred to the T-016 bless-flow grill** (schema concern
+  concentrates there with the ADR-0033 witness event; if a vocabulary 3
+  is ever needed it lands under the new law). Parked in IDEAS
+  "Manifest schema digit: retire the dead-vocabulary arm"; registered
+  in ROADMAP's trigger table. Test-side scripts only — zero golden
+  bytes, zero re-bless, zero witness impact either way.
+- **Branch provenance (maintainer ruling, same conversation):** this
+  finding rides its own branch, not PR #38 — it is unrelated to the
+  T-012 changeset — cut from #38's head `d64031e` so it needs no
+  rebase; its PR opens **after #38 merges**, when the diff against
+  `main` is exactly this commit.
+
 ## 2026-12-30
 
 ### T-012 review round: a player is one object (2026-12-22 freeze superseded)
