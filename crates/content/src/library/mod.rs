@@ -10,6 +10,7 @@
 //! stays-silent doctrine, inverted — here it's the checker that stops
 //! early).
 
+pub mod attrs;
 pub mod ids;
 pub mod league;
 pub mod profile;

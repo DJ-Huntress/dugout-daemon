@@ -4,6 +4,119 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2026-12-30
+
+### T-012 review round: a player is one object (2026-12-22 freeze superseded)
+- **Maintainer review question:** with today's cost-ruling in hand,
+  the sibling-`attrs`-array shape was re-examined — it had been chosen
+  *to honor* the 2026-12-22 entry freeze, not because the split was
+  better. Review ruling: **attributes move inline onto the player
+  entry** (`hitting` required, `pitching` elective); the grill-era
+  join law (coverage / duplicates / orphans) retires into structure —
+  a player can no longer be half-written. What the format still
+  enforces above structure: value law (0–100, collect-all), role
+  sanity (primary pitcher ⇒ pitching block), strict unknown-field
+  refusal; a missing `hitting` is now schema refusal naming the file.
+- **Why the freeze yielded cleanly:** it protected P2 sequencing while
+  attributes were unbuilt — that job finished at T-011/T-012, and the
+  supersession happened at the freeze's cheapest-ever moment: zero
+  external readers, no consumers of the sibling shape yet (T-013 was
+  next in line), zero re-bless (goldens never embedded these bytes).
+  The cost-ruling made the *product* argument decisive: cohesion wins,
+  machinery shrinks (a whole validation family deleted), the
+  player-as-library-object door gets cheaper (a player now copies as
+  one object), and the generator emits one struct per player.
+- **Landed:** `Player.attrs` (model), inline DTO law (loader), corpus
+  reshaped to one object per player (pinned copies re-verified
+  equal), test battery retargeted (join-law tests replaced by schema-
+  law + cross-player collect-all tests), ADR-0030 addendum rewritten,
+  GLOSSARY "Attrs Entry" term retired (a player is one term now),
+  spec/AGENTS lines amended. The same PR carries the story: grill
+  ruling → review supersession, both dated here.
+
+### PR #37 verified merged (`13e8abf`); T-012 tuned demo teams through the T-164 loader; ADR-0030 addendum
+- **Merge verification (session hygiene):** the handoff recorded PR #37
+  as open/awaiting; re-verification found it MERGED
+  (`merged_at 06:16:51Z`, merge commit `13e8abf…db38d`, head `021d824`
+  — merge not squash, as ruled) with CI closed **9/9 green** (the
+  third-round `macos-latest` cell finally won the capacity lottery —
+  rescue-proposal evidence keeps accumulating). `main` fast-forwarded,
+  branch pruned. Lesson repeated because it keeps mattering: always
+  re-verify remote state before acting on a handoff.
+- **T-012 grill (question-tool rounds, maintainer, all
+  recommendations adopted):** five frontier rulings — (1) attrs ride
+  the wire as a **sibling `attrs` array inside the team object**,
+  joined by player id and pinned alongside the frozen roster entries
+  — not a new file kind, not inline on the entry (the 2026-12-22
+  freeze ruling holds intact); (2) **full coverage is load law** —
+  exactly one entry per roster player, orphans and duplicates refuse,
+  `primary: pitcher` ⇒ pitching block present; (3) **v1 evolves in
+  place** — no `format_version` bump where no external reader exists
+  to protect (ADR-0030 addendum records the doctrine nuance); (4) the
+  demo pitching scope is **pitchers only** — the desperation-mound
+  question stays a NAMED door in IDEAS, not a silent wall; (5)
+  "tuned" at T-012 means **identity + plausible spread** (Rustbirds
+  the speed/contact club, Dockyard the power/arms club, bands 25–85,
+  pitchers' hitting low because they are pitchers) — true calibration
+  still rides T-016, which tunes curves, not players.
+- **What landed:** `content::library::attrs` (`AttrsEntry` + the join
+  law, collect-all); `Team.attrs`; the persist DTO seam strict through
+  attrs (unknown pitch kinds refuse with the known list;
+  `deny_unknown_fields` extends into hitting/pitching/arsenal; a
+  wholly absent `attrs` array reports per-player coverage findings
+  instead of one serde abort); the example-league corpus now carries
+  hand-tuned attrs for all 26 players with the README as the
+  authoring record; 16 new tests (5 model join-law units + 11 loader
+  contracts: coverage, demo shape, identity sums, pinned spot values,
+  and a tamper battery — scale, pitch-kind token, orphan, duplicate,
+  unknown field, pitcher-role, bare team). `PitchType` is re-exported
+  through `content::attr` so the persistence seam never needs a `sim`
+  dependency. Zero re-bless anywhere: the sim still reads no attrs
+  (ADR-0033 stands — wiring, hash slots, and first taste ride T-016).
+- **Review questions (post-PR, same day):** two design probes. (1)
+  *Players as their own object layer* → registered as a named door in
+  IDEAS: team-owned values stay today; the door (a `player` kind,
+  pin-by-value source, editor copies from it) is additive and notably
+  does NOT get expensive at T-016. (2) *Pitch-type granularity*: found
+  the no-duplicate-kind arsenal law is model-level, not spec law — the
+  sim never reads content arsenals and treats them as ordered lists,
+  so multiple same-family pitches (slider+curve, four-seam+two-seam)
+  are a single-rule unlock with zero shape/witness cost, unlike an enum
+  split. Ruling on both parked to the T-013/T-016 grills (generator and
+  curve inputs decide); the taxonomy split stays explicitly deferred by
+  the maintainer.
+- **Pitch-splits requirement (maintainer, same thread):** pitch-type
+  splits (batting average vs slider / vs four-seamer) plus tendency-driven pitch
+  sequencing parked in IDEAS with its deadline made explicit —
+  `PitchPlan.pitch` is family-only, so the T-014 game-bytes encoding
+  must carry arsenal-SLOT-granular pitch identity or tape-era pitch
+  splits stay forever unrecoverable (ratchet ②). The content-side
+  companions (same-family arsenal unlock, per-entry labels) ride the
+  T-013 grill as one story. Nothing shipped blocks the feature.
+- **Policy ruling (maintainer, review conversation):** cost arguments
+  never disqualify. The ledger counts EXTERNAL ratchet crossings only;
+  the gate/golden wall is the guarantee that changing frozen things
+  later fails loud, not quiet, and no external party holds anything
+  pre-ratchet. Expensive ≠ forbidden: cost schedules, product decides
+  (distilled into the AGENTS reversibility ledger). This reframes —
+  not deletes — the "gets expensive after T-016" notes in IDEAS:
+  they are scheduling information, never vetoes.
+- **Cost-veto audit (asked same session):** searched every recorded
+  rejection for cost-as-decider. No confirmed wrong decision found —
+  most cost language ran the productive way (seam-rides-early bought
+  forward-compat work; ADR-0017 rejected the CHEAPER option outright).
+  Flags for re-decision under the new ruling, not inheritance:
+  (1) *matching rights* (free-agency grill) rejected on
+  "second-protocol cost" alone — re-decide at the franchise grill
+  (a genuine product argument exists — it undercuts "players choose"
+  — but it is not what the record says); (2) "era presets…never new
+  fields" reads as a prohibition — now a mechanism preference only;
+  (3) the arsenal no-duplicate rule carried NO recorded rationale
+  (unlock already parked at T-013) — lesson applied: constraints
+  ship with their why. Caveat kept honest: the audit sees rejected
+  ideas that were written down; silence was always the real risk,
+  which is what the ruling targets.
+
 ## 2026-12-25
 
 ### PR #36 verified merged (`97ee018`); T-011 attribute model + curve tables (M2-4); ADR-0033

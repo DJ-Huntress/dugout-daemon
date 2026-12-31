@@ -9,11 +9,17 @@
 //!   Evolution is an explicit `format_version` bump, never drift.
 //!   (Consequence: no `#[serde(flatten)]` anywhere — serde refuses the
 //!   combination, and the nested `profile` object keeps the strictness.)
+//! * **A player is one object** (T-012 review ruling 2026-12-30): the
+//!   §7 hitting block is schema-mandatory on every player entry, the
+//!   pitching block elective. Structure loss (a missing `hitting`) is
+//!   a serde refusal naming the file; every law ABOVE structure —
+//!   values, tokens, role sanity — stays collect-all.
 //! * **Validation is collect-all** with dot-paths (the content model's
 //!   doctrine continues through the DTO seam).
 //! * **Every author-facing mistake names its field and its fix** — the
 //!   loader output is editor copy in embryo.
 
+use content::attr::{ArsenalEntry, HitterAttrs, PitchType, PitchingAttrs, PlayerAttrs};
 use content::library::ValidationError;
 use content::library::ids::ContentId;
 use content::library::league::League;
@@ -55,6 +61,49 @@ struct PlayerDto {
     primary: String,
     #[serde(default)]
     secondary: Option<String>,
+    /// The §7 hitting block — schema-mandatory (the universality ruling
+    /// is a format law: the mound bat must always be drawable). Absent
+    /// is a serde refusal naming the file; the collect-all law
+    /// continues for value and role findings inside.
+    hitting: HittingDto,
+    /// The §7 pitching side — elective, like pitching itself.
+    #[serde(default)]
+    pitching: Option<PitchingDto>,
+}
+
+// ---- attrs DTOs (T-012, inline since the 2026-12-30 review ruling):
+// field names mirror §7 / content::attr so a content diff reads like
+// the spec. ----
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HittingDto {
+    contact: u8,
+    power: u8,
+    eye: u8,
+    discipline: u8,
+    speed: u8,
+    baserunning: u8,
+    fielding: u8,
+    arm: u8,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ArsenalEntryDto {
+    kind: String,
+    velo: u8,
+    movement: u8,
+    command: u8,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PitchingDto {
+    command: u8,
+    stamina: u8,
+    pickoff: u8,
+    arsenal: Vec<ArsenalEntryDto>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -358,6 +407,23 @@ fn roster_from_dtos(players: &[PlayerDto], root: &str, errs: &mut Vec<Validation
                 }
             },
         };
+        let h = &d.hitting;
+        let attrs = PlayerAttrs {
+            hitting: HitterAttrs {
+                contact: h.contact,
+                power: h.power,
+                eye: h.eye,
+                discipline: h.discipline,
+                speed: h.speed,
+                baserunning: h.baserunning,
+                fielding: h.fielding,
+                arm: h.arm,
+            },
+            pitching: d
+                .pitching
+                .as_ref()
+                .map(|p| pitching_from_dto(p, &path, errs)),
+        };
         out.push(Player {
             id,
             name: d.name.clone(),
@@ -365,9 +431,49 @@ fn roster_from_dtos(players: &[PlayerDto], root: &str, errs: &mut Vec<Validation
             throws,
             primary,
             secondary,
+            attrs,
         });
     }
     Roster { players: out }
+}
+
+/// Token law for one pitching block lives here (unknown pitch kind
+/// names its field and lists the knowns, as bats/throws do); value law
+/// (scale, arsenal shape) and role sanity run at the model level, so
+/// one wording serves files and memory alike. `path` is the owning
+/// player's path.
+fn pitching_from_dto(
+    d: &PitchingDto,
+    path: &str,
+    errs: &mut Vec<ValidationError>,
+) -> PitchingAttrs {
+    let mut arsenal = Vec::with_capacity(d.arsenal.len());
+    for (j, a) in d.arsenal.iter().enumerate() {
+        let kind = match a.kind.as_str() {
+            "fastball" => PitchType::Fastball,
+            "breaking" => PitchType::Breaking,
+            "offspeed" => PitchType::Offspeed,
+            other => {
+                errs.push(ValidationError::new(
+                    format!("{path}.pitching.arsenal[{j}].kind"),
+                    format!("unknown pitch kind {other:?} (known: fastball, breaking, offspeed)"),
+                ));
+                PitchType::Fastball
+            }
+        };
+        arsenal.push(ArsenalEntry {
+            kind,
+            velo: a.velo,
+            movement: a.movement,
+            command: a.command,
+        });
+    }
+    PitchingAttrs {
+        command: d.command,
+        stamina: d.stamina,
+        pickoff: d.pickoff,
+        arsenal,
+    }
 }
 
 fn position_token(tok: &str) -> Option<Position> {
@@ -436,15 +542,14 @@ fn load_team_object(text: &str) -> Result<Team, Vec<ValidationError>> {
     let id = cid_field(&mut errs, "id", &dto.id);
     let roster = roster_from_dtos(&dto.players, "", &mut errs);
     errs.extend(roster.validate());
-    if errs.is_empty() {
-        Ok(Team {
-            id,
-            name: dto.name,
-            roster,
-        })
-    } else {
-        Err(errs)
-    }
+    let team = Team {
+        id,
+        name: dto.name,
+        roster,
+    };
+    // Standalone objects carry the same attrs law as pinned copies.
+    errs.extend(team.validate_attrs(""));
+    if errs.is_empty() { Ok(team) } else { Err(errs) }
 }
 
 fn load_profile_object(

@@ -110,13 +110,18 @@ Agents write the code; the maintainer reviews.
   `97ee018`: extras-until-winner + `sim::headless::play_game`
   (zero-decision AI-default), golden game walls (`DUGWALL1` test-local,
   manifest schema 2), game-channel double-run; ADR-0032; tie/auto_runner
-  **ride T-157**)** → **T-011 ✓ implemented (2026-12-25, grill-RULED;
-  PR pending): `content::attr` §7 model v1 + `content::curves` (clamped
+  **ride T-157**)** → **T-011 ✓ MERGED (PR #37, `13e8abf`: `content::attr` §7 model v1 + `content::curves` (clamped
   multilinear, closed seam-mirroring slot registry, canonical
   `CURVE_TABLES` bytes); review round 2026-12-30 made the hitting block
   universal and deleted `fielding (mound)` (ADR-0033 addendum) —
   **unwitnessed** per ADR-0033: hash slots,
-  wiring, and first taste all ride T-016** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
+  wiring, and first taste all ride T-016** → **T-012 ✓ implemented
+  (2026-12-30, grill-RULED + review round: player entries inline-complete
+  — `hitting` schema-mandatory, `pitching` elective; the 2026-12-22
+  "separate object pinned alongside" clause SUPERSEDED in review, join
+  law retired into structure; pitchers-only demo blocks, speed-club vs
+  power-club identity, bands 25–85; ADR-0030 addendum — v1 in place;
+  zero re-bless)** → M2-4 P3+P4 → M2-5 P5 → M2-6 feed/seats/tapes
   (T-165 tag at first schema). League format: JSON (ADR-0030, merged).
   rusqlite stays deferred
   (maintainer: files interim, DB is the user-facing single-file goal;
@@ -149,6 +154,15 @@ MIT ratchet means SHIPPED CODE + named release — ledger unchanged);
 ② tapes/saves in users' hands; ③ commissioned art; ④ external platforms.
 Until a ratchet is crossed, any "this forecloses X" must be a NAMED,
 unlockable door, never a silent wall.
+
+**Cost is information, never a disqualifier (maintainer ruling,
+2026-12-30):** the ledger tracks EXTERNAL ratchets only. Internal cost —
+re-blesses, witness moves, thawing a thaw, re-survey — must NEVER veto
+the better product: the test wall (gates, goldens, double-run) exists
+precisely so changing frozen things late fails loud, never quiet, and
+zero external users hold anything pre-ratchet. "That gets expensive
+after T-016" may decide *when/how*, never *whether* — if superseding a
+freeze makes the game better, the ruling is DO IT.
 
 ## Standing policies
 - **No-degradation rule (2026-12-20, maintainer ruling):** an agent must

@@ -61,6 +61,8 @@ impl League {
                     e.message,
                 ));
             }
+            // The attrs law roots its own paths at the pinned-copy slot.
+            out.extend(team.validate_attrs(&format!("league.teams[{i}]")));
             for e in team.roster.validate_against(&self.profile) {
                 out.push(ValidationError::new(
                     format!("league.teams[{i}].{}", e.path),
@@ -77,6 +79,7 @@ mod tests {
     use super::super::profile::default_profile;
     use super::super::roster::{Bats, Player, Position, Roster, Throws};
     use super::*;
+    use crate::attr::{HitterAttrs, PlayerAttrs};
 
     fn cid(raw: &str) -> ContentId {
         ContentId::new(raw).unwrap_or_else(|e| panic!("test id {raw:?}: {}", e.message))
@@ -98,6 +101,19 @@ mod tests {
             throws: Throws::Right,
             primary: Position::Catcher,
             secondary: None,
+            attrs: PlayerAttrs {
+                hitting: HitterAttrs {
+                    contact: 50,
+                    power: 50,
+                    eye: 50,
+                    discipline: 50,
+                    speed: 50,
+                    baserunning: 50,
+                    fielding: 50,
+                    arm: 50,
+                },
+                pitching: None,
+            },
         }
     }
 

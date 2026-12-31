@@ -3,14 +3,21 @@
 //! rules, not team fields — an 1870s profile makes every roster in its
 //! league 10-man for free.
 //!
-//! The frozen M2 roster-entry format carries identity, hands, and
-//! position only (maintainer ruling 2026-12-22): attributes are a
-//! separate P3 object (T-011) that leagues pin alongside, so this entry
-//! shape never has to change again.
+//! Entry shape: identity, hands, and position (2026-12-22, so P2 could
+//! build against a stable view while attributes were still unbuilt),
+//! plus — T-012 **review ruling 2026-12-30, superseding that ruling's
+//! pair-split** — the player's §7 attribute object inline. The 2026-12-22
+//! freeze protected P2 sequencing; the sequencing finished, and the
+//! review judged cohesion over the split: a player is ONE object, so
+//! players copy, move, and extract whole (the law the split needed —
+//! coverage/orphans/duplicates — is now structural). The attribute
+//! *model* stays owned by `crate::attr`; this entry is its home, and
+//! the format history rides `crate::library::attrs`.
 
 use super::ValidationError;
 use super::ids::ContentId;
 use super::profile::RulesProfile;
+use crate::attr::PlayerAttrs;
 
 /// Batting hand.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -78,7 +85,8 @@ impl Position {
     }
 }
 
-/// One player's identity on a roster (the frozen M2 entry shape).
+/// One player's identity and attributes on a roster (the entry shape,
+/// inline-complete since the T-012 review ruling).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Player {
     /// Stable library id.
@@ -94,6 +102,11 @@ pub struct Player {
     /// Optional verified secondary (sub-legality may consult it; absence
     /// is not a guess).
     pub secondary: Option<Position>,
+    /// The player's §7 attribute object (T-011 model v1). Hitting is
+    /// schema-mandatory — the universality ruling is a *format* law
+    /// now; pitching is elective (`crate::attr` owns both blocks and
+    /// their law).
+    pub attrs: PlayerAttrs,
 }
 
 /// A team roster: ordered player entries (order is content, e.g. depth
@@ -173,6 +186,7 @@ impl Roster {
 mod tests {
     use super::super::profile::default_profile;
     use super::*;
+    use crate::attr::HitterAttrs;
 
     fn player(id: &str, name: &str) -> Player {
         Player {
@@ -182,6 +196,19 @@ mod tests {
             throws: Throws::Right,
             primary: Position::Shortstop,
             secondary: None,
+            attrs: PlayerAttrs {
+                hitting: HitterAttrs {
+                    contact: 50,
+                    power: 50,
+                    eye: 50,
+                    discipline: 50,
+                    speed: 50,
+                    baserunning: 50,
+                    fielding: 50,
+                    arm: 50,
+                },
+                pitching: None,
+            },
         }
     }
 

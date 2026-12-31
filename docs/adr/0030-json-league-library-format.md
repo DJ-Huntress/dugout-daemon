@@ -66,3 +66,29 @@ cheap to revisit.
 - Fictional-content rule (ADR-0007) applies to fixtures: example
   people, teams, and leagues are invented; a real name in fixture bytes
   is a review reject.
+
+## Addendum (2026-12-30, T-012 review ruling): attrs joined in place at v1
+
+The T-012 demo teams put attributes on the wire **inside the player
+entry**: each `players[]` element carries `hitting` (required — the
+universality ruling is schema law) and optional `pitching`, in both
+`team.<slug>.json` and the league's pinned copy. The grill's original
+sibling-list shape and the 2026-12-22 "separate object pinned
+alongside" ruling were **superseded the same day, in review**: a
+player is one object; the pair-split only bought a join law
+(coverage/duplicates/orphans) that inline makes structural.
+
+This remains a v1 in-place evolution, **not** a `format_version` bump:
+the bump doctrine protects external readers, and no build outside this
+repo has ever read or written these bytes. The doctrines it touches
+keep their full force: unknown fields still refuse (including inside
+the inline blocks), the envelope is unchanged, and the kind registry
+stays closed — attributes travel inside team objects, where rosters
+already live.
+
+Load law (T-012 grill + review ruling): hitting is schema-mandatory
+per player (absence is a serde refusal naming the file); value law is
+`content::attr`'s (0–100, off-scale refuses, never clamps); role
+sanity — `primary: pitcher` requires a pitching block — reports
+above structure, collect-all, at the owning player's path. The
+negative battery is the enforcement, as ever.

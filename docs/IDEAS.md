@@ -550,6 +550,90 @@ rows need no new entry).
   importer/fog need a distinct accuracy read. Shape of the v2 field
   (new `accuracy` vs re-scoping `arm`) is grill-at-promotion work.
 
+### Desperation-mound attrs (T-012 grill, 2026-12-30)
+- **Home:** T-016 curve-input story + spec 001 §7 posture. The demo
+  corpus is pitchers-only by ruling (honest absence for position
+  players); this door names what happens when that absence meets a
+  game.
+- **Joints:** the pitch producer must answer "what numbers does a
+  position player pitch with when the bullpen is empty?" — candidates:
+  a desperation context as curve input over existing attributes
+  (arm/command-adjacent), a desperation default table, or content-
+  level emergency blocks (the last would contradict optional-pitching,
+  listed only to record that it was weighed).
+- **Why parked:** nothing consumes attrs yet (ADR-0033) and no rule
+  today puts a position player on the mound; named so the door stays
+  a door, not a wall (reversibility ledger posture).
+- **Promote when:** T-016 wires attrs→curve reads and the rules engine
+  reaches empty-bullpen late-game reality.
+
+### Player as a first-class library object (door) (T-012 review Q, 2026-12-30)
+- **Home:** spec 006 §2 library inventory + ADR-0017 (library-first,
+  pin-by-value). Since the T-012 review ruling a player entry is one
+  inline-complete object (identity, hands, positions, attributes) —
+  almost exactly what a `player` library object would carry.
+- **Door:** a `player` object kind (new kind in ADR-0030's closed
+  registry, pin-by-value semantics) would make players individually
+  addressable library content — player-level pack export/import,
+  draft/free-agency pools as *library* content, per-player editor panes
+  with stable object identity.
+- **Joints:** pin-by-value survives only if teams keep *value copies*
+  of players — a team holding live player references would let library
+  edits mutate existing leagues, the exact base/overlay failure mode
+  ADR-0017 rejected. So the layer stays additive: player objects are a
+  *source* teams copy from (editor "move player" = copy + delete), and
+  teams remain what leagues pin. The inline review ruling made this
+  cheaper still: a whole player now copies as one object — no paired
+  halves to move in step.
+- **Why parked:** no consumer needs player-level addressing today —
+  mid-league moves are League-state work (ADR-0009: tape-logged
+  league-ops commands, never library mutation), and authoring reuse is
+  an editor verb over values (ADR-0018), not a storage shape.
+- **Promote when:** franchise/free-agency mechanics land, player-level
+  packs get demand, or the editor wants stable per-player object ids.
+  Wire cost is additive (new kind; roster-entry and attrs formats
+  untouched), so unlike most doors this one does not get expensive at
+  T-016.
+
+### Pitch splits & matchup-aware sequencing (maintainer, 2026-12-30)
+- **Home:** the stats layer — box-score archive/query (T-027 over the
+  ADR-0008 rusqlite store) + the player-agent pitch-selection step
+  (T-018/T-019 policy weights, ADR-0027 substrate). Feature intent:
+  splits by pitch type (batting average vs slider, vs four-seamer) and tendencies
+  feeding back into pitch choice (batter struggles against the slider
+  ⇒ throw it more).
+- **Joints, in dependency order:**
+  1. *Sub-family pitch identity in content* — multiple same-family
+     arsenal entries (the one-rule unlock currently parked pending
+     the T-013 grill) **plus** a per-entry label (closed variant
+     tokens; display/statistics identity that sim physics does not
+     consume — a label moves no witnesses even post-T-016; with the
+     inline ruling it drops into an existing `pitching.arsenal[]`
+     object as one more field).
+  2. *Pitch records at entry granularity* — `PitchPlan.pitch` is
+     family-only today. Splits need each pitch to identify WHICH
+     arsenal entry was thrown: a slot index into the pitcher's
+     ordered arsenal. The index is taxonomy-agnostic — it survives
+     every granularity decision, including keeping three families.
+     **Hard deadline: the T-014 game-bytes encoding.** Once user-held
+     tapes (ratchet ②) freeze a family-only pitch record, true
+     pitch-level splits for shipped games are forever unrecoverable.
+     Cheap now, a wall later — this entry exists to keep that door
+     from silently becoming one.
+  3. *Archive + query* — box-score layer joins pitch record × result;
+     platoon/handedness already lives on the frozen roster entry.
+  4. *Sequencing feedback* — the Selection step draws over the
+     ORDERED arsenal list already; entry-weighted policy over
+     batter-vs-pitch tendencies (from the league-history store) is
+     the intended extension shape, not surgery.
+- **Why parked:** nothing shipped blocks it; only the T-014 encoding
+  is time-sensitive. The content-side labels/variant token set and the
+  same-family unlock should be ruled together (one grill, one story).
+- **Promote when:** **T-014 kickoff — grill the game-bytes pitch
+  encoding before any byte is final** (slot-granular identity is the
+  non-negotiable clause); secondary trigger T-013 (arsenal
+  distributions authored there) for joints 1.
+
 ### Format author UI (tournament/bracket setup surface) (maintainer list 2026-12-18)
 - **Home:** spec 006 editor family + league wizard (league setup is already
   the wizard's job; FORMAT authoring is its sibling, over 002 §6A's grammar).

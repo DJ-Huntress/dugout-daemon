@@ -6,6 +6,8 @@
 
 use content::library::ValidationError;
 use content::library::profile::UmpireMode;
+use content::library::roster::Position;
+use content::library::team::Team;
 use persist::library::{load_league_file, load_library};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -349,5 +351,241 @@ fn two_defects_report_together() {
     assert!(
         errs.len() >= 3,
         "ordering + declared + bats at minimum:\n{h}"
+    );
+}
+
+// ---- attrs inline (T-012, review ruling 2026-12-30): a player is one
+// object — hitting schema-mandatory, pitching elective — plus the
+// tuned corpus and its authoring refusals. ----
+
+/// The join is gone; this is just lookup for assertions.
+fn player_attrs<'a>(team: &'a Team, id: &str) -> &'a content::attr::PlayerAttrs {
+    let p = team
+        .roster
+        .players
+        .iter()
+        .find(|p| p.id.as_str() == id)
+        .unwrap_or_else(|| panic!("no player {id:?} on {}", team.id.as_str()));
+    &p.attrs
+}
+
+fn hsum(team: &Team, pick: fn(&content::attr::HitterAttrs) -> u8) -> u32 {
+    team.roster
+        .players
+        .iter()
+        .map(|p| u32::from(pick(&p.attrs.hitting)))
+        .sum()
+}
+
+#[test]
+fn pitching_blocks_follow_the_demo_shape() {
+    // Grill ruling 2026-12-30: demo pitching scope is pitchers only;
+    // arsenals ship the §7 default order (fastball, breaking, offspeed).
+    let lib = match load_library(&fixture_dir()) {
+        Ok(l) => l,
+        Err(e) => panic!("example league must load clean:\n{}", err_haystack(&e)),
+    };
+    for team in lib.leagues[0].teams.iter().chain(lib.teams.iter()) {
+        for p in &team.roster.players {
+            if p.primary == Position::Pitcher {
+                let pitching = p.attrs.pitching.as_ref().unwrap_or_else(|| {
+                    panic!("{} is listed as a pitcher without a block", p.id.as_str())
+                });
+                let kinds: Vec<&str> = pitching.arsenal.iter().map(|a| a.kind.as_str()).collect();
+                assert_eq!(
+                    kinds,
+                    ["fastball", "breaking", "offspeed"],
+                    "{}: the §7 default arsenal",
+                    p.id.as_str()
+                );
+            } else {
+                assert!(
+                    p.attrs.pitching.is_none(),
+                    "{}: position players carry honest absence",
+                    p.id.as_str()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn tuned_identity_reads_across_the_rosters() {
+    // The corpus README's story, asserted: Rustbirds are the speed
+    // club, Dockyard the power club. Integer sums — no float reaches
+    // content tests (T-005 discipline).
+    let lib = match load_library(&fixture_dir()) {
+        Ok(l) => l,
+        Err(e) => panic!("example league must load clean:\n{}", err_haystack(&e)),
+    };
+    let rb = &lib.leagues[0].teams[0];
+    let dy = &lib.leagues[0].teams[1];
+    assert!(
+        hsum(rb, |h| h.speed) > hsum(dy, |h| h.speed),
+        "Rustbirds: speed club"
+    );
+    assert!(
+        hsum(dy, |h| h.power) > hsum(rb, |h| h.power),
+        "Dockyard: power club"
+    );
+    // Plausible bands: no 99s, no single digits on a major-league card.
+    for team in &lib.leagues[0].teams {
+        for p in &team.roster.players {
+            let h = &p.attrs.hitting;
+            for v in [
+                h.contact,
+                h.power,
+                h.eye,
+                h.discipline,
+                h.speed,
+                h.baserunning,
+                h.fielding,
+                h.arm,
+            ] {
+                assert!(
+                    (25..=85).contains(&v),
+                    "{}: hitting value {v} outside the demo band",
+                    p.id.as_str()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn corpus_spot_values_are_pinned() {
+    // Law corpus means drift trips something: a few exact values hold
+    // the bytes to their documented meaning (the README names these).
+    let lib = match load_library(&fixture_dir()) {
+        Ok(l) => l,
+        Err(e) => panic!("example league must load clean:\n{}", err_haystack(&e)),
+    };
+    let rb = &lib.leagues[0].teams[0];
+    let dy = &lib.leagues[0].teams[1];
+    assert_eq!(
+        player_attrs(rb, "p.rb.cf").hitting.speed,
+        82,
+        "Sil Marlow is the burner"
+    );
+    let ace = player_attrs(dy, "p.dy.p1")
+        .pitching
+        .clone()
+        .unwrap_or_else(|| panic!("the ace carries a block"));
+    assert_eq!(ace.command, 76, "Kestrel Nash commands the zone");
+    assert_eq!(ace.arsenal[0].velo, 72, "and her heat plays up");
+    assert!(
+        player_attrs(rb, "p.rb.c1").pitching.is_none(),
+        "Maggie Torr never pitches"
+    );
+}
+
+#[test]
+fn missing_hitting_block_refuses() {
+    // The universality ruling is a schema law now: a player without
+    // the hitting block is not a parseable player, whoever they are.
+    let s = Scratch::new("missing-hitting");
+    s.copy_fixture();
+    s.tamper(
+        "league.json",
+        "\"hitting\": { \"contact\": 68, \"power\": 42, \"eye\": 66, \"discipline\": 70, \"speed\": 44, \"baserunning\": 52, \"fielding\": 72, \"arm\": 64 }",
+        "\"hitting\": { \"contact\": 68 }",
+    );
+    let h = err_haystack(&load_expect_errs(&s));
+    assert!(
+        h.contains("missing field"),
+        "schema law refuses the half-block: {h}"
+    );
+}
+
+#[test]
+fn attr_above_scale_refuses() {
+    let s = Scratch::new("attr-scale");
+    s.copy_fixture();
+    s.tamper("league.json", "\"arm\": 80", "\"arm\": 101");
+    let h = err_haystack(&load_expect_errs(&s));
+    assert!(
+        h.contains("exceeds the 0-100 scale"),
+        "scale law quoted: {h}"
+    );
+    assert!(h.contains("hitting.arm"), "path rooted at the player: {h}");
+}
+
+#[test]
+fn scale_findings_across_players_still_collect_all() {
+    // Inline shape changed WHERE a player lives, not how findings
+    // gather: two offenders, two rooted reports.
+    let s = Scratch::new("collect-scale");
+    s.copy_fixture();
+    s.tamper("league.json", "\"arm\": 80", "\"arm\": 101");
+    s.tamper("league.json", "\"arm\": 72", "\"arm\": 102");
+    let errs = load_expect_errs(&s);
+    let h = err_haystack(&errs);
+    assert_eq!(
+        errs.iter()
+            .filter(|e| e.message.contains("exceeds the 0-100 scale"))
+            .count(),
+        2,
+        "both offenders reported:\n{h}"
+    );
+}
+
+#[test]
+fn unknown_pitch_kind_refuses() {
+    let s = Scratch::new("pitch-kind");
+    s.copy_fixture();
+    s.tamper(
+        "league.json",
+        "\"kind\": \"breaking\"",
+        "\"kind\": \"screwballer\"",
+    );
+    let errs = load_expect_errs(&s);
+    let h = err_haystack(&errs);
+    assert!(
+        h.contains("unknown pitch kind") && h.contains("screwballer"),
+        "token + offender named: {h}"
+    );
+    assert!(
+        h.contains("fastball, breaking, offspeed"),
+        "known tokens listed: {h}"
+    );
+    assert!(h.contains("arsenal[1].kind"), "path reaches the entry: {h}");
+    assert_eq!(
+        errs.iter()
+            .filter(|e| e.message.contains("unknown pitch kind"))
+            .count(),
+        4,
+        "every arsenal reports its own slot (collect-all):\n{h}"
+    );
+}
+
+#[test]
+fn unknown_field_in_a_players_hitting_refuses() {
+    let s = Scratch::new("hitting-unknown-field");
+    s.copy_fixture();
+    s.tamper(
+        "league.json",
+        "\"power\": 76,",
+        "\"power\": 76, \"launch_angle\": 12,",
+    );
+    let h = err_haystack(&load_expect_errs(&s));
+    assert!(
+        h.contains("unknown field") && h.contains("launch_angle"),
+        "strictness extends into the inline blocks: {h}"
+    );
+}
+
+#[test]
+fn primary_pitcher_without_pitching_block_refuses() {
+    let s = Scratch::new("pitcher-role");
+    s.copy_fixture();
+    s.tamper(
+        "league.json",
+        "\"name\": \"Maggie Torr\", \"bats\": \"right\", \"throws\": \"right\", \"primary\": \"catcher\"",
+        "\"name\": \"Maggie Torr\", \"bats\": \"right\", \"throws\": \"right\", \"primary\": \"pitcher\"",
+    );
+    let h = err_haystack(&load_expect_errs(&s));
+    assert!(
+        h.contains("no pitching block") && h.contains("Maggie Torr"),
+        "role sanity names the arm that cannot throw: {h}"
     );
 }

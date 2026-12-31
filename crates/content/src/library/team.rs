@@ -7,10 +7,13 @@
 //! leagues, and deleting a league can never orphan a team.
 
 use super::ValidationError;
+use super::attrs;
 use super::ids::ContentId;
 use super::roster::Roster;
 
-/// A team: identity, display name, roster.
+/// A team: identity, display name, roster. Players are inline-complete
+/// since the T-012 review ruling (roster.rs) — attributes ride on the
+/// entry, so the team has no separate attrs list.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Team {
     /// Stable library id.
@@ -33,6 +36,15 @@ impl Team {
             out.push(ValidationError::new("team.name", "display name is empty"));
         }
         out.extend(self.roster.validate());
+        out.extend(self.validate_attrs(""));
         out
+    }
+
+    /// The attribute law for this team's players (value law + role
+    /// sanity), findings rooted under `base` ("" standalone,
+    /// `league.teams[i]` for a pinned copy).
+    #[must_use]
+    pub fn validate_attrs(&self, base: &str) -> Vec<ValidationError> {
+        attrs::validate_team_players(&self.roster, base)
     }
 }
