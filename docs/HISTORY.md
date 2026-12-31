@@ -6,6 +6,30 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-31
 
+### Stacked branches are the norm (maintainer ruling — supersedes 2026-12-20 PR-collision procedure)
+- **Session evidence:** this session's tangents (manifest dead-arm
+  docs, T-168 registration) were stacked off PR #38's head, giving
+  each PR a one-commit diff with zero rebase work; the maintainer
+  reviewed the pattern live and generalized it.
+- **Ruling:** when work spawns while a PR is open, cut the new branch
+  from the OPEN PR's tip and open a PR on top. Multiple PRs open at
+  once is the normal state; the maintainer reviews in any order and
+  merges sequentially bottom-up. This supersedes the 2026-12-20
+  "prompt merge, branch from updated main" procedure — that procedure
+  existed to prevent parallel PRs clashing on shared regions (HISTORY
+  top); stacking eliminates the clash by construction instead of
+  avoiding it by serialization.
+- **Collision duty delegated to agents:** if a lower PR's commits get
+  amended during review, agents rebase the affected open stack
+  member(s) and force-push — with a matching narrow carve-out in
+  AGENTS conventions: `main` and merged history remain NEVER-
+  rewritten; only still-open, unmerged `agent/*` branches may be
+  rewritten, and only to follow a stack base. Maintainer may veto the
+  carve-out in review; without it, review fixes could only ever be
+  appended as new commits.
+- **This ruling demonstrates itself:** it rides the third stacked
+  docs branch of the session (#38 → manifest-arm → t168 → this).
+
 ### Rulebook round 2: T-168 rule-switch inventory approved (same-day follow-on)
 - **Triggering finding (PR #38 review conversation):** the position-
   player mound gate — a pitcher-designation overlay embedded inside

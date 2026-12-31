@@ -217,11 +217,21 @@ freeze makes the game better, the ruling is DO IT.
   IDEAS, or spec amendments.
 - Commit in small coherent steps; message = one-line summary + dated
   rationale when a decision rides along. Append-only history is the
-  archaeology tool — never amend/rebase anything pushed (and prefer not to
-  even before push).
-- **PR collisions (maintainer policy 2026-12-20):** when about to open a PR
-  that would touch a region an already-open PR touches (e.g. the HISTORY
-  top), do NOT stack a clashing PR — prompt the maintainer to merge the
-  open one first, then branch from updated `main`. Verified side effects
-  of this era: merged PRs auto-delete their branches on origin; prune
-  merged local copies on sight.
+  archaeology tool — `main` and merged history are NEVER rewritten.
+  Exception (maintainer ruling 2026-12-31, stacking policy below):
+  an OPEN `agent/*` PR branch may be rebased + force-pushed onto its
+  updated stack base when a lower PR's commits were amended in review
+  — the rewrite is only ever of still-open, unmerged agent work.
+- **Stacked branches are the norm for tangent work (maintainer ruling
+  2026-12-31; supersedes the 2026-12-20 "merge first, then branch
+  from updated main" procedure):** when a tangent spawns while a PR
+  is open (review finding, adjacent docs, unrelated small change),
+  cut the new branch from the OPEN PR's tip and open its own PR on
+  top — several PRs open at once is the normal state, and the
+  maintainer merges sequentially bottom-up; each PR's diff is then
+  exactly its own commits. Branching in parallel off stale bases
+  (guaranteed HISTORY-top clashes) is what this replaces. Collision
+  resolution is delegated to agents: rebase the affected open stack
+  member(s) per the exception above. Verified side effects of this
+  era: merged PRs auto-delete their branches on origin; prune merged
+  local copies on sight.
