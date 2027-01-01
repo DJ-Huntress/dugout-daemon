@@ -4,6 +4,68 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2027-01-01 — T-014 grill: game bytes born — slot identity, lossless records, batch mechanism
+
+T-013 merged (`0ccc2e5` — PRs #43/#44/#45 as one landed story) and the
+cursor's next event ran the same session: three question-tool rounds,
+fifteen rulings, frontier closed. The load-bearing event: **the pitch
+SLOT-identity clause is MET at its deadline** — game bytes are born
+carrying the slot (IDEAS "Pitch splits" joint 2 CLOSED; ratchet ② can
+no longer freeze a slot-less pitch record).
+
+- **Artifact:** T-014 births a **pitch-granular game record** — per
+  game, canonical LE bytes. The replay command-log stays a separate
+  concern riding T-026. Each pitch record is **lossless**: batter id,
+  pitcher id, arsenal **slot** + variant (both inline — self-describing
+  bytes; the pair is one arsenal read, so it cannot disagree), intended
+  + actual cells, full adjudications, applied event stream. One
+  artifact feeds splits (pitch×result join), box-score reconstruction
+  (T-027), and the T-165 feed — no second record format ever needed.
+  The pitcher id rides because a slot points at nothing without a
+  pitcher.
+- **Slot semantics:** the index into **whatever arsenal selection
+  consumed** — the placeholder trio today, content arsenals at T-016,
+  same field, same law. ADR-0033's unwitnessed posture untouched: the
+  sim still reads no content attrs; placeholder-era records just say
+  "which of three".
+- **Format:** hand-rolled canonical little-endian (every witness-
+  adjacent encoding here speaks it), **DTO-style in `persist`** — sim
+  stays format-free (determinism quarantine), harness maps outcomes at
+  the boundary (its exhaustive match is the compile gate for sim-
+  alphabet changes), T-025/T-026 consume the same codec. Magic + u32
+  schema version from the first byte (BSIM-family law); the header
+  self-describes: seed, team ids, Tuning Hash, innings, final score
+  (the §11 `games`-row precedent). Pre-ratchet churn stays legal —
+  these bytes are unwitnessed until ratchet ②.
+- **Batch:** `harness batch <pool-seed> [clubs] [games]` — pool seed
+  drives all: generator → loader bytes (round-trip loss proof on the
+  path) → per-game derived matchup + game seed (`derive_seed`, fixed
+  stream ids — the established law) → N headless games. Per game:
+  **encode → decode → aggregate** with `decode(encode(x)) == x`
+  asserted — the codec sits INSIDE the wall; a byte bug fails
+  calibration loudly, not a unit test nobody runs. Bytes discarded
+  after (storage is T-025's).
+- **Calibration split:** mechanism in T-014, data in T-015 — but the
+  mechanism IS the real Calibration Preset schema (named bands, the
+  full §9 metric set, JSON, clearly-labelled placeholder numbers).
+  No throwaway tolerance table; T-015 lands modern-MLB numbers and CI
+  green touching data only (the T-011/T-012 precedent).
+- **Walls:** double-run byte-identity per game seed + codec round-trip
+  + the existing pool/matchup goldens. **No golden aggregate vectors:**
+  T-016 deliberately moves every aggregate; pinning them now would
+  bless placeholder absurdism and demand its own re-bless. Slim
+  reduced batch runs in the normal nextest pass; full batches are
+  CLI/nightly; nightly CI wiring ships as a proposal artifact
+  (workflow YAML stays human-delivered).
+- **Witness audit (verified, not asserted):** `PitchPlan`/`PitchTrail`
+  reach no digest — checkpoint preimages digest state integers only,
+  and the DUGWALL1 renderer prints verdict tokens — so trail
+  enrichment is wall-neutral; goldens byte-identical, **zero
+  re-bless**. The trail today drops `plan` and consumes applied
+  events; T-014 widens it (slot, variant, cells, batter/pitcher refs,
+  applied events) because the lossless record needs the material the
+  wall never read.
+
 ## 2027-01-01 — Stack collapse convention: merge DOWN, land once
 
 Maintainer practice correction while landing the #43/#44 stack: a
