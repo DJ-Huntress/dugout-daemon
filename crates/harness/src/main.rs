@@ -24,6 +24,14 @@
 //! range 10–30, default 20 — a harness convenience; the league format
 //! itself never caps team count).
 //!
+//! `harness batch <seed> [clubs] [games] [--preset <file>]` — the T-014
+//! batch harness: N headless games from one pool seed (per-game derived
+//! matchup + seed), each round-tripping through its game-record bytes
+//! before the §9 aggregates are computed from the decoded records.
+//! Exit code reflects the Calibration Preset verdict; without
+//! `--preset` the dev-placeholder bands run honestly RED until T-015
+//! ships real numbers (HISTORY "T-014 grill").
+//!
 //! Authority split: the BYTE WALL is `sim`'s golden corpus + manifest
 //! (sha256 law); this fixture set is the double-run's own contract — small,
 //! fixed, deterministic, covering `u64` + `f64` draws, empty fixtures and
@@ -39,6 +47,10 @@ use content::library::ValidationError;
 use sim::replay::{self, ReplayFixture, StreamSpec};
 use std::io::Write;
 use std::process::ExitCode;
+
+mod batch;
+mod stats;
+mod wire;
 
 // ---- T-013 pool/matchup knobs (harness-side charter convenience) ----
 
@@ -152,7 +164,7 @@ fn dump_games() -> std::io::Result<()> {
 }
 
 /// Render collect-all validation errors for the CLI's stderr.
-fn render_errs(errs: &[ValidationError]) -> String {
+pub(crate) fn render_errs(errs: &[ValidationError]) -> String {
     errs.iter()
         .map(|e| format!("{}: {}", e.path, e.message))
         .collect::<Vec<_>>()
@@ -174,8 +186,8 @@ fn parse_clubs(raw: Option<String>) -> Option<usize> {
 
 fn usage() -> ! {
     eprintln!(
-        "usage: harness dump-replay | dump-games | pool <seed> [clubs 10-30, default 20] | matchup <seed> [clubs]\n\
-         (canonical bytes / game witness lines / league JSON / matchup line -> stdout)"
+        "usage: harness dump-replay | dump-games | pool <seed> [clubs 10-30, default 20] | matchup <seed> [clubs] | batch <seed> [clubs] [games 1-20000, default 200] [--preset <file>]\n\
+         (canonical bytes / game witness lines / league JSON / matchup line / batch report -> stdout)"
     );
     std::process::exit(2)
 }
@@ -268,6 +280,50 @@ fn main() -> ExitCode {
             usage();
         }
         run_pool_verb(is_pool, seed, clubs)
+    } else if first.as_deref() == Some("batch") {
+        let Some(seed_text) = args.next() else {
+            usage()
+        };
+        let Ok(seed) = seed_text.parse::<u64>() else {
+            eprintln!("harness: seed must be an integer (u64), got {seed_text:?}");
+            std::process::exit(2);
+        };
+        let Some(clubs) = parse_clubs(args.next()) else {
+            eprintln!("harness: club count must be an integer when given");
+            std::process::exit(2);
+        };
+        // Games: positional after clubs, clamped to the tool ceiling
+        // (a batch is a run, not a service; 0 refuses).
+        let games = match args.next() {
+            None => Some(batch::DEFAULT_GAMES),
+            Some(text) => match text.parse::<usize>() {
+                Ok(n) if (1..=batch::MAX_GAMES).contains(&n) => Some(n),
+                _ => None,
+            },
+        };
+        let Some(games) = games else {
+            eprintln!(
+                "harness: game count must be an integer in 1..={}, when given",
+                batch::MAX_GAMES
+            );
+            std::process::exit(2);
+        };
+        // Optional trailing --preset <file>.
+        let preset = match args.next() {
+            None => None,
+            Some(flag) if flag.as_str() == "--preset" => match args.next() {
+                Some(path) => Some(path),
+                None => usage(),
+            },
+            Some(other) => {
+                eprintln!("harness: unexpected argument {other:?} (try --preset <file>)");
+                std::process::exit(2);
+            }
+        };
+        if args.next().is_some() {
+            usage();
+        }
+        batch::batch_verb(seed, clubs, games, preset.as_deref())
     } else {
         usage();
     }
