@@ -392,11 +392,11 @@ fn cid_field(errs: &mut Vec<ValidationError>, path: &str, raw: &str) -> ContentI
         Ok(v) => v,
         Err(e) => {
             errs.push(ValidationError::new(path.to_owned(), e.message));
-            // Placeholder (charset-legal) id so collection continues;
-            // the recorded error already refuses the file.
-            ContentId::new("err.placeholder").unwrap_or_else(|_| {
-                ContentId::new("err0").unwrap_or_else(|e| panic!("loader invariant: {}", e.message))
-            })
+            // Placeholder id so collection continues; the recorded
+            // error already refuses the file, so this value is
+            // discarded. Infallible by declaration (ids.rs owns the
+            // rules) — the loader's last panic retired 2027-01-01.
+            ContentId::error_placeholder()
         }
     }
 }

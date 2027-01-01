@@ -57,6 +57,18 @@ impl ContentId {
     /// Max length in bytes (UTF-8 count for this charset = char count).
     pub const MAX_LEN: usize = 64;
 
+    /// Charset-legal placeholder for collect-all builders that keep
+    /// assembling AFTER recording an error (loader/generator): the
+    /// value carrying it is discarded whenever errors exist, so this
+    /// id is never observed — it only keeps a struct constructible.
+    /// Infallible by declaration: the literal is legal by the rules
+    /// of THIS module, which owns them (a panic here would mean the
+    /// rules broke for their own author). Pinned by test.
+    #[must_use]
+    pub fn error_placeholder() -> Self {
+        Self("err.placeholder".to_owned())
+    }
+
     /// Validate and construct.
     ///
     /// # Errors
@@ -111,6 +123,16 @@ impl ContentId {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn error_placeholder_is_legal_under_its_own_rules() {
+        // The placeholder must satisfy the rules this module writes.
+        let ph = ContentId::error_placeholder();
+        assert!(
+            ContentId::new(ph.as_str()).is_ok(),
+            "placeholder must be a legal id"
+        );
+    }
 
     #[test]
     fn accepts_the_documented_charset() {

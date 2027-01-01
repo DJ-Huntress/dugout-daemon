@@ -4,6 +4,56 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2027-01-01 — T-013 panic pass: zero explicit panics on the shipped surface
+
+Maintainer posture, ruled while reviewing PR #43: a shipped program
+shows the user a message, never a silent crash-to-desktop; panics stay
+acceptable IN TESTS only (their report UX is the point there).
+The pass ran as stacked PR #44 on #43.
+
+- **Audit result (whole workspace, non-test code):** exactly two
+  explicit panics existed — `persist::cid_field` and the generator's
+  `cid_at`, both the same shape: a collect-all builder that continues
+  after recording an error needs *some* `ContentId`, and building its
+  placeholder re-ran a validator that "can't fail". Everything else
+  flagged (index arithmetic in state/play, hash padding, curves
+  corner-sum, checkpoint slicing) proved bounded by constructors
+  (`[PlayerRef; 9]`, `Base::slot() -> Some(0..=2)`, two-variant team
+  index), constant branches (`pad_blocks ∈ {64,128}`), or
+  validate-before-index defense (curves checks knots and the
+  `values.len() == ∏knots` product before any corner reads).
+- **The fix is constructor-shaped, not skip-shaped:** the first
+  design (return `Option`, skip broken items) would have DEGRADED
+  the league-level `validate()` collect-all pass — League needs an
+  id to exist. Instead `ContentId::error_placeholder()` is infallible
+  BY DECLARATION: the literal is legal by the rules of the module
+  that owns them (a panic there would mean the rules broke for their
+  own author), pinned by test. Both sites now use it; the workspace's
+  non-test `panic!` count reaches zero.
+- **Micro-guards:** `band()` saturating arithmetic (a mistyped
+  lo>hi band clamps instead of debug-panicking); name-pool `combos`
+  `.max(1)` (emptied pool = degenerate names, not divide-by-zero);
+  `with_capacity(club_count.min(4096))` (a wild library-API count was
+  a std capacity-overflow panic clippy cannot see).
+- **Static gate:** `#![cfg_attr(not(test), deny(clippy::panic,
+  clippy::unreachable))]` at all four crate roots — new panic sites
+  fail CI; test modules keep panic-as-report (`not(test)` is exactly
+  the line the maintainer drew). Un-linted classes inventoried for
+  review instead of wrapped: `assert!` in lib (zero today; policy:
+  asserts live in tests), dynamic slices (audited, none unproven),
+  overflow/div-zero (constants, guards, saturating, debug-profile
+  tests), std-internal panics (`with_capacity` fixed; allocation
+  failure is abort by design).
+- **`catch_unwind` declined (maintainer ruling):** the std docs call
+  it not-a-general-try/catch, and under a future `panic=abort` it
+  would be a false sense of security — the policy is to SURFACE
+  un-lintable panic sites for review, recorded in AGENTS. Formal
+  verification (Kani) parked in IDEAS with promote triggers — right
+  tool for small provable cores, not yet earning CI rent.
+- **Review-transport note:** PR conversation replies post via
+  `POST /pulls/{n}/reviews` (`event: COMMENT`) — the `issues/*/comments`
+  route stays unrouted by design (local wiring notes updated).
+
 ## 2026-12-31
 
 ### T-013 grill: the pitch taxonomy went variant-level, and the generator eats loader bytes

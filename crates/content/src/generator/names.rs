@@ -214,7 +214,12 @@ pub(super) fn pick_club_name(rng: &mut Rng, used: &mut Vec<String>) -> String {
 }
 
 fn pick_unique(rng: &mut Rng, used: &mut Vec<String>, firsts: &[&str], lasts: &[&str]) -> String {
-    let combos = u64::try_from(firsts.len()).unwrap_or(1) * u64::try_from(lasts.len()).unwrap_or(1);
+    // max(1): an emptied pool would divide by zero — the capacity
+    // test catches that at test time, and compose's documented
+    // fallbacks make it merely-degenerate at runtime (panic-pass
+    // micro-guard, 2027-01-01).
+    let combos =
+        (u64::try_from(firsts.len()).unwrap_or(1) * u64::try_from(lasts.len()).unwrap_or(1)).max(1);
     let base = rng.next_u64() % combos;
     // One linear lap from a seeded start: under the tested capacity
     // invariant (combinations >> demand) a free combination always

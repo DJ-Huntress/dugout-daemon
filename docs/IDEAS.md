@@ -949,6 +949,30 @@ rows need no new entry).
 - **Promote when:** commissioned parks are a real art pipeline (M7+) AND
   someone still wants it.
 
+### Kani / formal panic-freedom harnesses (review round, 2027-01-01)
+- **Route:** hardening-tooling candidate, not a product idea. Kani is a
+  bit-precise bounded model checker (CBMC→SAT/SMT): a `#[kani_proof]`
+  harness treats inputs as symbolic and PROVES no path reaches a panic,
+  overflow, or UB within the loop/size bounds set — proofs, not sampled
+  runs (Kani tool-comparison; 2022 kani-verifier CI post; 2026
+  std-verification campaign). Complements, doesn't replace, fuzzing:
+  fuzzers find the reachable-but-rare malformed byte; Kani proves the
+  arithmetic can't misbehave for any input.
+- **Why parked now:** heavy and narrow. It needs its own toolchain
+  (Kani pins a nightly), its own CI action (historically ubuntu-x86
+  only), and proofs need loop-contract help on anything that iterates
+  unboundedly — the sim engine's drive loop is exactly the shape Kani
+  can't bound for free. Worthwhere is small pure cores (hash, curves
+  locate/arithmetic, replay canonical bytes, rng) where a harness is
+  one function and bounds are natural — that's a targeted add, not a
+  gate we want paying rent before the game exists.
+- **Promote when:** after the arithmetic surfaces stabilize (post
+  T-015/T-016 bless) AND we want release-grade assurance, OR a specific
+  provable-core bug class bites in review; also revisit when Kani's
+  loop contracts + CI platform support mature. Pair the decision with
+  the fuzzing plan in `docs/TESTING-CI.md` — same harness-shape work,
+  one investigation, two tools.
+
 ## C. Deliberately never (unless the trunk re-decides)
 
 - **Emergent/physics staging** — killed by ADR-0015 (tape-contradiction sin). Re-raise only via superseding ADR.
