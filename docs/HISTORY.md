@@ -4,6 +4,22 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2027-01-01 — Stack collapse convention: merge DOWN, land once
+
+Maintainer practice correction while landing the #43/#44 stack: a
+stack collapses top-down — merge the top PR into its next-lower
+branch (that PR closes as its commits fold in), repeat until one
+branch remains, then merge that to main ONCE. The saved pain is
+REBASE/FORCE-PUSH churn: bottom-up merging orphans every open PR
+above a merged-and-deleted branch, forcing a rebase + force-push
+per remaining stack member; merging down never orphans anything.
+Rebasing stays accepted practice when a down-branch change is
+warranted (existing exception). Attribution rides merge commits
+either way (the ledger's premise is untouched). CI re-runs are
+cheap — they were never the reason. First live use: #44 → #43's
+branch at `8237f4e`. Policy rewritten in AGENTS stacking bullet;
+agents propose stacks, the maintainer picks the collapse direction.
+
 ## 2027-01-01 — Construction attaches to the struct (PR #44 design round)
 
 Maintainer review of #43 asked: could `cid_at` just return `Result`
