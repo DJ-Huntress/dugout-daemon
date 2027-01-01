@@ -5,6 +5,10 @@
 #![deny(clippy::pedantic)]
 // Float gate levels (clippy.toml lists); sim-tree scope (ADR-0002/T-005).
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
+// No crash-to-desktop on shipped code (maintainer ruling 2027-01-01):
+// panic!/unreachable! in non-test code fail the build; test modules
+// keep panic-as-report (cfg(not(test)) is exactly that line).
+#![cfg_attr(not(test), deny(clippy::panic, clippy::unreachable))]
 
 //! `harness dump-replay` — the in-cell double-run emitter (TESTING-CI §3,
 //! permanent M1 exit criterion): canonical replay bytes for a fixed,
@@ -155,37 +159,6 @@ fn render_errs(errs: &[ValidationError]) -> String {
         .join("; ")
 }
 
-/// Emit a generated pool league as `league.json` bytes on stdout.
-/// The bytes load through the T-164 loader unchanged — that identity
-/// is tested (persist), not asserted here.
-fn emit_pool(seed: u64, clubs: usize) -> Result<(), String> {
-    let pool = content::generator::generate_pool(seed, clubs).map_err(|e| render_errs(&e))?;
-    let json = persist::library::league_to_json(&pool).map_err(|e| render_errs(&e))?;
-    let stdout = std::io::stdout();
-    let mut out = stdout.lock();
-    out.write_all(json.as_bytes())
-        .and_then(|()| out.write_all(b"\n"))
-        .map_err(|e| format!("stdout write failed (EPIPE? a pipe closed early): {e}"))
-}
-
-/// Print one deterministic pairing from the seed's pool. Pick only —
-/// running the game is the T-014 batch harness's verb (T-013 grill).
-fn emit_matchup(seed: u64, clubs: usize) -> Result<Option<()>, String> {
-    let pool = content::generator::generate_pool(seed, clubs).map_err(|e| render_errs(&e))?;
-    let Some((away, home)) = content::generator::pick_matchup(&pool, seed) else {
-        return Ok(None);
-    };
-    let stdout = std::io::stdout();
-    let mut out = stdout.lock();
-    writeln!(
-        out,
-        "MATCHUP seed={seed} away={} home={}",
-        pool.teams[away].name, pool.teams[home].name
-    )
-    .map_err(|e| format!("stdout write failed (EPIPE? a pipe closed early): {e}"))?;
-    Ok(Some(()))
-}
-
 /// Charter size with clamp (out-of-range values coerce, never
 /// silently invent a different run type; non-numeric is a usage
 /// error). `None` input is the default.
@@ -205,6 +178,58 @@ fn usage() -> ! {
          (canonical bytes / game witness lines / league JSON / matchup line -> stdout)"
     );
     std::process::exit(2)
+}
+
+/// The `pool`/`matchup` verbs: build the pool ONCE, then per-verb
+/// write. The picker's own `Option<(away, home)>` is matched where
+/// the meaning is — absence is a real outcome (degenerate pool), not
+/// a boolean flag and not an error; the `Option<()>` adapter that
+/// hid this retired in review (2027-01-01). Errors go to stderr as
+/// reports; every failure path exits nonzero with a message, never
+/// a crash.
+fn run_pool_verb(is_pool: bool, seed: u64, clubs: usize) -> ExitCode {
+    let pool = match content::generator::generate_pool(seed, clubs) {
+        Ok(pool) => pool,
+        Err(e) => {
+            eprintln!("harness: pool generation refused: {}", render_errs(&e));
+            return ExitCode::FAILURE;
+        }
+    };
+    let outcome: std::io::Result<()> = if is_pool {
+        let json = match persist::library::league_to_json(&pool) {
+            Ok(json) => json,
+            Err(e) => {
+                eprintln!("harness: serialization refused: {}", render_errs(&e));
+                return ExitCode::FAILURE;
+            }
+        };
+        let stdout = std::io::stdout();
+        let mut out = stdout.lock();
+        out.write_all(json.as_bytes())
+            .and_then(|()| out.write_all(b"\n"))
+    } else {
+        // Pick only — running the game is the T-014 batch
+        // harness's verb (T-013 grill).
+        if let Some((away, home)) = content::generator::pick_matchup(&pool, seed) {
+            let stdout = std::io::stdout();
+            let mut out = stdout.lock();
+            writeln!(
+                out,
+                "MATCHUP seed={seed} away={} home={}",
+                pool.teams[away].name, pool.teams[home].name
+            )
+        } else {
+            eprintln!("harness: pool of {clubs} clubs cannot pair (need >= 2)");
+            return ExitCode::FAILURE;
+        }
+    };
+    match outcome {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("harness: stdout write failed (EPIPE? a pipe closed early): {e}");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 fn main() -> ExitCode {
@@ -242,22 +267,7 @@ fn main() -> ExitCode {
         if args.next().is_some() {
             usage();
         }
-        let outcome: Result<Option<()>, String> = if is_pool {
-            emit_pool(seed, clubs).map(|()| Some(()))
-        } else {
-            emit_matchup(seed, clubs)
-        };
-        match outcome {
-            Ok(Some(())) => ExitCode::SUCCESS,
-            Ok(None) => {
-                eprintln!("harness: pool of {clubs} clubs cannot pair (need >= 2)");
-                ExitCode::FAILURE
-            }
-            Err(e) => {
-                eprintln!("harness: {e}");
-                ExitCode::FAILURE
-            }
-        }
+        run_pool_verb(is_pool, seed, clubs)
     } else {
         usage();
     }

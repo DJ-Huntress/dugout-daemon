@@ -7,6 +7,10 @@
 // Float gate (T-005): lists live in repo clippy.toml; levels are per-crate
 // so app/persist stay off it (ADR-0002 scope = sim tree).
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
+// No crash-to-desktop on shipped code (maintainer ruling 2027-01-01):
+// panic!/unreachable! in non-test code fail the build; test modules
+// keep panic-as-report (cfg(not(test)) is exactly that line).
+#![cfg_attr(not(test), deny(clippy::panic, clippy::unreachable))]
 
 pub mod adjudication;
 pub mod command;

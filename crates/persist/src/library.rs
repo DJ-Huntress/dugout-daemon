@@ -387,20 +387,6 @@ fn check_envelope(version: &u32, kind: &str, want: &str, errs: &mut Vec<Validati
     }
 }
 
-fn cid_field(errs: &mut Vec<ValidationError>, path: &str, raw: &str) -> ContentId {
-    match ContentId::new(raw) {
-        Ok(v) => v,
-        Err(e) => {
-            errs.push(ValidationError::new(path.to_owned(), e.message));
-            // Placeholder (charset-legal) id so collection continues;
-            // the recorded error already refuses the file.
-            ContentId::new("err.placeholder").unwrap_or_else(|_| {
-                ContentId::new("err0").unwrap_or_else(|e| panic!("loader invariant: {}", e.message))
-            })
-        }
-    }
-}
-
 fn profile_from_dto(d: ProfileDto, root: &str, errs: &mut Vec<ValidationError>) -> RulesProfile {
     let path = |k: &str| {
         if root.is_empty() {
@@ -455,7 +441,7 @@ fn roster_from_dtos(players: &[PlayerDto], root: &str, errs: &mut Vec<Validation
     let mut out = Vec::with_capacity(players.len());
     for (i, d) in players.iter().enumerate() {
         let path = format!("{base}players[{i}]");
-        let id = cid_field(errs, &format!("{path}.id"), &d.id);
+        let id = ContentId::record(d.id.parse(), format!("{path}.id"), errs);
         let bats = match d.bats.as_str() {
             "right" => Bats::Right,
             "left" => Bats::Left,
@@ -597,13 +583,13 @@ fn load_league_text(text: &str) -> Result<League, Vec<ValidationError>> {
     let dto: LeagueDto = parse(text, "league.json")?;
     let mut errs = Vec::new();
     check_envelope(&dto.format_version, &dto.kind, "league", &mut errs);
-    let id = cid_field(&mut errs, "id", &dto.id);
+    let id = ContentId::record(dto.id.parse(), "id", &mut errs);
     let profile = profile_from_dto(dto.profile, "profile", &mut errs);
     let mut teams = Vec::with_capacity(dto.teams.len());
     let mut seen: Vec<String> = Vec::new();
     for (i, t) in dto.teams.iter().enumerate() {
         let path = format!("teams[{i}]");
-        let tid = cid_field(&mut errs, &format!("{path}.id"), &t.id);
+        let tid = ContentId::record(t.id.parse(), format!("{path}.id"), &mut errs);
         if seen.contains(&t.id) {
             errs.push(ValidationError::new(
                 format!("{path}.id"),
@@ -638,7 +624,7 @@ fn load_team_object(text: &str) -> Result<Team, Vec<ValidationError>> {
     let dto: TeamObjectDto = parse(text, "team.json")?;
     let mut errs = Vec::new();
     check_envelope(&dto.format_version, &dto.kind, "team", &mut errs);
-    let id = cid_field(&mut errs, "id", &dto.id);
+    let id = ContentId::record(dto.id.parse(), "id", &mut errs);
     let roster = roster_from_dtos(&dto.players, "", &mut errs);
     errs.extend(roster.validate());
     let team = Team {
@@ -657,7 +643,7 @@ fn load_profile_object(
     let dto: ProfileObjectDto = parse(text, "profile.json")?;
     let mut errs = Vec::new();
     check_envelope(&dto.format_version, &dto.kind, "profile", &mut errs);
-    let id = cid_field(&mut errs, "id", &dto.id);
+    let id = ContentId::record(dto.id.parse(), "id", &mut errs);
     let profile = profile_from_dto(dto.profile, "profile", &mut errs);
     if errs.is_empty() {
         Ok((id, dto.name, profile))

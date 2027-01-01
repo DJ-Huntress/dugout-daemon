@@ -268,11 +268,14 @@ fn pct(rng: &mut Rng, p: u64) -> bool {
     rng.next_u64() % 100 < p
 }
 
-/// Uniform integer draw in `lo..=hi` (inclusive band).
+/// Uniform integer draw in `lo..=hi` (inclusive band). Saturating
+/// arithmetic makes a mistyped band (lo > hi) a clamped draw instead
+/// of an arithmetic panic — table edits fail soft, never loud-by-
+/// accident (PR #43 panic-pass micro-guard, 2027-01-01).
 fn band(rng: &mut Rng, lo: u8, hi: u8) -> u8 {
-    let span = u64::from(hi - lo) + 1;
+    let span = u64::from(hi.saturating_sub(lo)) + 1;
     let off = u8::try_from(rng.next_u64() % span).unwrap_or(BAND_MIN);
-    lo + off
+    lo.saturating_add(off)
 }
 
 /// Draw + shift, clamped to the readability band — the only place
@@ -315,7 +318,11 @@ fn jitter(rng: &mut Rng, n: u64) -> i16 {
 /// input-driven path. Errors are returned, not panicked: game-adjacent
 /// code does not crash to desktop (PR #43 review ruling, 2027-01-01).
 pub fn generate_pool(pool_seed: u64, club_count: usize) -> Result<League, Vec<ValidationError>> {
-    let mut teams = Vec::with_capacity(club_count);
+    // Bounded reserve: the club_count API is open-ended (tests build
+    // tiny pools; the CLI clamps to 30), but a wild capacity is a
+    // std panic we can't lint — reserve sensibly, let grow handle
+    // the rest (panic-pass inventory, 2027-01-01).
+    let mut teams = Vec::with_capacity(club_count.min(4096));
     let mut errs = Vec::new();
     let mut used_players: Vec<String> = Vec::new();
     let mut used_clubs: Vec<String> = Vec::new();
@@ -335,7 +342,7 @@ pub fn generate_pool(pool_seed: u64, club_count: usize) -> Result<League, Vec<Va
     // Readable generated ids: the id scheme is generator behavior
     // (ids.rs, maintainer close 2026-12-22), and readable is
     // self-documenting for the artifacts a human inspects.
-    let id = cid_at("lg.gen.pool", "league.id", &mut errs);
+    let id = ContentId::record("lg.gen.pool".parse(), "league.id", &mut errs);
     if errs.is_empty() {
         Ok(League {
             id,
@@ -399,9 +406,9 @@ fn generate_club(
         ));
     }
     Team {
-        id: cid_at(
-            &format!("t.c{index:02}"),
-            &format!("teams[{index}].id"),
+        id: ContentId::record(
+            format!("t.c{index:02}").parse(),
+            format!("teams[{index}].id"),
             errs,
         ),
         name: club_name,
@@ -447,9 +454,9 @@ fn generate_player(
         }
     };
     Player {
-        id: cid_at(
-            &format!("p.c{club:02}.{}", slot.slug),
-            &format!("teams[{club}].players.{}", slot.slug),
+        id: ContentId::record(
+            format!("p.c{club:02}.{}", slot.slug).parse(),
+            format!("teams[{club}].players.{}", slot.slug),
             errs,
         ),
         name: names::pick_player_name(rng, used_players),
@@ -535,31 +542,6 @@ fn draw_hands(rng: &mut Rng, primary: Position) -> (Bats, Throws) {
         Throws::Right
     };
     (bats, throws)
-}
-
-/// [`ContentId`] for a generator-built string, collect-all style: an
-/// illegal id is a generator bug (the strings come from static
-/// template slugs), and it gets REPORTED like every other violation —
-/// plus a charset-legal placeholder so collection continues, the
-/// loader's own established trick (`cid_field` in persist). No panic
-/// on the library surface (PR #43 review ruling, 2027-01-01).
-fn cid_at(raw: &str, path: &str, errs: &mut Vec<ValidationError>) -> ContentId {
-    match ContentId::new(raw) {
-        Ok(id) => id,
-        Err(e) => {
-            errs.push(ValidationError::new(
-                path.to_owned(),
-                format!("generated id {raw:?} is not legal: {}", e.message),
-            ));
-            // Both fallbacks are statically legal strings; this
-            // mirrors persist::library::cid_field's house pattern.
-            ContentId::new("err.placeholder").unwrap_or_else(|_| {
-                ContentId::new("err0").unwrap_or_else(|e| {
-                    panic!("generator invariant: placeholder id legal: {}", e.message)
-                })
-            })
-        }
-    }
 }
 
 #[cfg(test)]

@@ -72,9 +72,19 @@ Agents write the code; the maintainer reviews.
   propose, don't land.
 - **No crash-to-desktop (2027-01-01 review ruling):** library and
   game-adjacent code returns errors; it does not panic. `panic!` is
-  for statically-unreachable fallbacks inside house patterns (loader
-  placeholder ids) and test failure reports — when an API could
-  fail, it is fallible even if today's inputs say it won't.
+  for test failure reports only — static gates enforce
+  (`clippy::panic`/`unreachable` denied outside tests at every crate
+  root); "can't fail" values are built infallible by declaration
+  (see `ContentId::error_placeholder`), never validated-then-panicked.
+  When an API could fail, it is fallible even if today's inputs say
+  it won't.
+- **No un-linted panics (2027-01-01 review ruling):** `catch_unwind`
+  is not a substitute for fixing panics — it hides the crash, and
+  under `panic=abort` it is a false sense of security. If a panic
+  path can't be caught by the static clippy deny (`clippy::panic`/
+  `unreachable` are denied outside tests per crate root; `unwrap_used`/
+  `expect_used`/`todo`/`unimplemented` are denied everywhere), surface
+  it for review rather than wrapping the call site.
 - **Never edit the README disclaimer block** (between its markers) or any
   prose that claims what a human did. Propose wording in chat.
 - `cargo vet` green means **a current provenance decision is recorded** —
@@ -104,8 +114,10 @@ Agents write the code; the maintainer reviews.
   taxonomy (rename-in-place + append-only; label plan retired;
   dup-law kept with rationale); generator = loader bytes, seeded
   `content::generator`; `harness pool/matchup` picks (HISTORY
-  "T-013 grill"; implementation this era) → **Next: T-014 game
-  bytes** — **pitch SLOT-identity clause REQUIRED** (IDEAS "Pitch
+  "T-013 grill"; implementation this era). **PR #43 (impl + review
+  round) + stacked PR #44 (panic pass: zero non-test panics, static
+  clippy gate) OPEN, awaiting human merge bottom-up** → **Next: T-014
+  game bytes** — **pitch SLOT-identity clause REQUIRED** (IDEAS "Pitch
   splits"; tape-era splits unrecoverable without it) → T-015 → **T-016 = THE witness event** (ADR-0033
   co-motion: slot fill + bump + re-bless, one loud commit; manifest
   single-schema ruling rides its bless grill — IDEAS). Then M2-5 P5 →

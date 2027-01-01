@@ -57,6 +57,37 @@ impl ContentId {
     /// Max length in bytes (UTF-8 count for this charset = char count).
     pub const MAX_LEN: usize = 64;
 
+    /// Charset-legal placeholder for collect-all builders that keep
+    /// assembling AFTER recording an error (loader/generator): the
+    /// value carrying it is discarded whenever errors exist, so this
+    /// id is never observed — it only keeps a struct constructible.
+    /// Infallible by declaration: the literal is legal by the rules
+    /// of THIS module, which owns them (a panic here would mean the
+    /// rules broke for their own author). Pinned by test.
+    #[must_use]
+    pub fn error_placeholder() -> Self {
+        Self("err.placeholder".to_owned())
+    }
+
+    /// The collect-all RECORDING sink — not a constructor: the
+    /// construction is the caller's (`raw.parse()` / `new`), this
+    /// hands back the id or records the failure (re-pathed onto the
+    /// field it came from) and yields the discarded-path
+    /// placeholder. Generator and loader share one recording
+    /// vocabulary (2027-01-01 review round: `cid_at`/`cid_field`
+    /// retired into this method + `FromStr`).
+    #[must_use]
+    pub fn record(
+        res: Result<Self, ValidationError>,
+        path: impl Into<String>,
+        errs: &mut Vec<ValidationError>,
+    ) -> Self {
+        res.unwrap_or_else(|e| {
+            errs.push(e.with_path(path));
+            Self::error_placeholder()
+        })
+    }
+
     /// Validate and construct.
     ///
     /// # Errors
@@ -108,9 +139,42 @@ impl ContentId {
     }
 }
 
+/// Construction attaches to the struct (2027-01-01 review round):
+/// `str::parse::<ContentId>()` is the idiomatic spelling of the one
+/// legality law, delegating to [`ContentId::new`] so there is a
+/// single source of truth — `new` stays canonical for documented
+/// `# Errors` and readable concrete call sites.
+impl std::str::FromStr for ContentId {
+    type Err = ValidationError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::new(s)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn from_str_and_new_agree() {
+        // One law, two spellings.
+        assert_eq!(
+            "lg.demo".parse::<ContentId>().ok(),
+            ContentId::new("lg.demo").ok()
+        );
+        assert!("BAD ID!".parse::<ContentId>().is_err());
+    }
+
+    #[test]
+    fn error_placeholder_is_legal_under_its_own_rules() {
+        // The placeholder must satisfy the rules this module writes.
+        let ph = ContentId::error_placeholder();
+        assert!(
+            ContentId::new(ph.as_str()).is_ok(),
+            "placeholder must be a legal id"
+        );
+    }
 
     #[test]
     fn accepts_the_documented_charset() {
