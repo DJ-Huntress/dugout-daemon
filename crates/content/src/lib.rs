@@ -5,8 +5,13 @@
 #![deny(clippy::pedantic)]
 // Float gate levels (clippy.toml lists); sim-tree scope (ADR-0002/T-005).
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
+// No crash-to-desktop on shipped code (maintainer ruling 2027-01-01):
+// panic!/unreachable! in non-test code fail the build; test modules
+// keep panic-as-report (cfg(not(test)) is exactly that line).
+#![cfg_attr(not(test), deny(clippy::panic, clippy::unreachable))]
 
 pub mod attr;
 pub mod curves;
+pub mod generator;
 pub mod library;
 pub mod tuning;

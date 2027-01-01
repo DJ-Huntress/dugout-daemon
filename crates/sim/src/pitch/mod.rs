@@ -74,31 +74,88 @@ use crate::game::{GameEvent, GameState, TeamIndex};
 use crate::play::{self, PlayTables};
 use crate::rng::Rng;
 
-/// One pitch in the default placeholder arsenal (spec 001 §7's default
-/// list: fastball + breaking + offspeed). Real arsenals are pitcher
-/// *data* with velocity/movement/command components (P3/T-011); this
-/// enum is the placeholder's whole pitch taxonomy.
+/// One pitch **variant** in the game's closed taxonomy (spec 001 §7).
+/// The T-013 grill (2026-12-31) lifted the family-level three-enum to
+/// variants in place: `Fastball/Breaking/Offspeed` became
+/// `FourSeam/Slider/Changeup` (discriminants kept), `TwoSeam` and
+/// `Curve` appended. This enum is the whole pitch taxonomy for both
+/// the placeholder pipeline and the pitcher *data* **Arsenal Entry**
+/// (T-011 grill: one taxonomy, no content-level tag to drift). The
+/// three families survive as the derived [`PitchFamily`] grouping —
+/// display and future curve-input context — never stored kinds.
+///
+/// Taxonomy law: **append-only, never reorder, never renumber** (the
+/// discriminants below are the wire-order discipline; `as_str` tokens
+/// are corpus law — the tamper battery retires `fastball` as its
+/// refused-unknown exemplar). Exotica (slurve, knucklecurve, knuckle,
+/// spitter…) joins when an era profile or content consumer asks;
+/// every variant earns its row by being thrown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PitchType {
-    /// Four-seam heat.
+    /// Four-seam heat. (Was `Fastball` — renamed in place, T-013.)
+    FourSeam = 0,
+    /// Slider — short, late, bite. (Was `Breaking` — T-013.)
+    Slider = 1,
+    /// Changeup — the offspeed workhorse. (Was `Offspeed` — T-013.)
+    Changeup = 2,
+    /// Two-seam — arm-side run, ground-ball pitch. (Appended, T-013.)
+    TwoSeam = 3,
+    /// Curve — big vertical break. (Appended, T-013.)
+    Curve = 4,
+}
+
+/// The variant taxonomy's derived grouping: which **family** a pitch
+/// belongs to. Never stored, never on the wire — a lens on
+/// [`PitchType`] for display and (later) curve-input context.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PitchFamily {
+    /// Four-seam, two-seam.
     Fastball,
-    /// Curve/slider family.
+    /// Slider, curve.
     Breaking,
-    /// Changeup splitter family.
+    /// Changeup — and every offspeed variant to come.
     Offspeed,
 }
 
 impl PitchType {
-    /// The placeholder arsenal, draw order.
-    pub const ARSENAL: [PitchType; 3] = [Self::Fastball, Self::Breaking, Self::Offspeed];
+    /// The placeholder arsenal, draw order — the renamed original
+    /// three, so the pipeline's `% 3` draw over discriminants 0/1/2
+    /// is byte-identical to the pre-T-013 tree. That discipline is
+    /// why the rename moved zero goldens (HISTORY "T-013 grill").
+    /// Deliberately NOT the full taxonomy: the placeholder stays
+    /// three-wide whatever the taxonomy grows to (ADR-0033 — the sim
+    /// reads no content arsenals until T-016).
+    pub const ARSENAL: [PitchType; 3] = [Self::FourSeam, Self::Slider, Self::Changeup];
+
+    /// The full taxonomy in wire order — what known-token listings and
+    /// distribution code iterate deterministically.
+    pub const ALL: [PitchType; 5] = [
+        Self::FourSeam,
+        Self::Slider,
+        Self::Changeup,
+        Self::TwoSeam,
+        Self::Curve,
+    ];
+
+    /// This variant's family — derived grouping, total and static.
+    #[must_use]
+    pub const fn family(self) -> PitchFamily {
+        match self {
+            Self::FourSeam | Self::TwoSeam => PitchFamily::Fastball,
+            Self::Slider | Self::Curve => PitchFamily::Breaking,
+            Self::Changeup => PitchFamily::Offspeed,
+        }
+    }
 
     /// Stable wire token.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
-            Self::Fastball => "fastball",
-            Self::Breaking => "breaking",
-            Self::Offspeed => "offspeed",
+            Self::FourSeam => "four_seam",
+            Self::Slider => "slider",
+            Self::Changeup => "changeup",
+            Self::TwoSeam => "two_seam",
+            Self::Curve => "curve",
         }
     }
 }
@@ -597,6 +654,36 @@ impl std::error::Error for DriveStopped {}
 mod tests {
     use super::*;
     use crate::game::PlayerRef;
+
+    #[test]
+    fn taxonomy_wire_order_is_append_only() {
+        // T-013 grill law: discriminants 0/1/2 are the original family
+        // enum's slots, preserved by the rename-in-place; new variants
+        // only append. A reorder/renumber here is wire tampering and
+        // must die in this test, not in someone's tape.
+        assert_eq!(PitchType::FourSeam as u32, 0);
+        assert_eq!(PitchType::Slider as u32, 1);
+        assert_eq!(PitchType::Changeup as u32, 2);
+        assert_eq!(PitchType::TwoSeam as u32, 3);
+        assert_eq!(PitchType::Curve as u32, 4);
+        let tokens: Vec<&str> = PitchType::ALL.iter().map(|p| p.as_str()).collect();
+        assert_eq!(
+            tokens,
+            ["four_seam", "slider", "changeup", "two_seam", "curve"]
+        );
+        // Placeholder draw discipline: the trio is the OLD draw space
+        // (discriminants 0/1/2) — the `% 3` tree never moved.
+        assert_eq!(
+            PitchType::ARSENAL,
+            [PitchType::FourSeam, PitchType::Slider, PitchType::Changeup]
+        );
+        // Families are derived and total over the taxonomy.
+        assert_eq!(PitchType::FourSeam.family(), PitchFamily::Fastball);
+        assert_eq!(PitchType::TwoSeam.family(), PitchFamily::Fastball);
+        assert_eq!(PitchType::Slider.family(), PitchFamily::Breaking);
+        assert_eq!(PitchType::Curve.family(), PitchFamily::Breaking);
+        assert_eq!(PitchType::Changeup.family(), PitchFamily::Offspeed);
+    }
 
     #[test]
     fn zone_core_is_the_middle_square() {

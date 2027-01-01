@@ -30,14 +30,14 @@
         { "id": "p.rb.rf", "name": "Duke Ferren", "bats": "right", "throws": "right", "primary": "right_field", "hitting": { "contact": 52, "power": 76, "eye": 50, "discipline": 42, "speed": 48, "baserunning": 46, "fielding": 60, "arm": 72 } },
         { "id": "p.rb.u2", "name": "Otto Kranz", "bats": "right", "throws": "right", "primary": "first_base", "hitting": { "contact": 58, "power": 60, "eye": 48, "discipline": 44, "speed": 42, "baserunning": 44, "fielding": 56, "arm": 58 } },
         { "id": "p.rb.p1", "name": "Iris Vale", "bats": "right", "throws": "left", "primary": "pitcher", "hitting": { "contact": 45, "power": 28, "eye": 48, "discipline": 52, "speed": 40, "baserunning": 48, "fielding": 50, "arm": 45 }, "pitching": { "command": 72, "stamina": 58, "pickoff": 62, "arsenal": [
-          { "kind": "fastball", "velo": 48, "movement": 62, "command": 66 },
-          { "kind": "breaking", "velo": 44, "movement": 74, "command": 68 },
-          { "kind": "offspeed", "velo": 40, "movement": 58, "command": 64 }
+          { "kind": "four_seam", "velo": 48, "movement": 62, "command": 66 },
+          { "kind": "slider", "velo": 44, "movement": 74, "command": 68 },
+          { "kind": "changeup", "velo": 40, "movement": 58, "command": 64 }
         ] } },
         { "id": "p.rb.p2", "name": "Hank Soper", "bats": "right", "throws": "right", "primary": "pitcher", "hitting": { "contact": 40, "power": 32, "eye": 42, "discipline": 40, "speed": 36, "baserunning": 40, "fielding": 46, "arm": 55 }, "pitching": { "command": 52, "stamina": 66, "pickoff": 48, "arsenal": [
-          { "kind": "fastball", "velo": 78, "movement": 55, "command": 52 },
-          { "kind": "breaking", "velo": 68, "movement": 64, "command": 48 },
-          { "kind": "offspeed", "velo": 60, "movement": 50, "command": 45 }
+          { "kind": "four_seam", "velo": 78, "movement": 55, "command": 52 },
+          { "kind": "slider", "velo": 68, "movement": 64, "command": 48 },
+          { "kind": "changeup", "velo": 60, "movement": 50, "command": 45 }
         ] } },
         { "id": "p.rb.u1", "name": "Wren Aldis", "bats": "switch", "throws": "right", "primary": "second_base", "secondary": "shortstop", "hitting": { "contact": 56, "power": 38, "eye": 54, "discipline": 56, "speed": 60, "baserunning": 60, "fielding": 64, "arm": 58 } },
         { "id": "p.rb.c2", "name": "Fay Booker", "bats": "right", "throws": "right", "primary": "catcher", "hitting": { "contact": 50, "power": 44, "eye": 50, "discipline": 52, "speed": 40, "baserunning": 42, "fielding": 68, "arm": 62 } }
@@ -57,14 +57,14 @@
         { "id": "p.dy.rf", "name": "Lena Ferro", "bats": "switch", "throws": "left", "primary": "right_field", "hitting": { "contact": 60, "power": 40, "eye": 58, "discipline": 56, "speed": 74, "baserunning": 72, "fielding": 62, "arm": 60 } },
         { "id": "p.dy.u2", "name": "Tom Aldea", "bats": "right", "throws": "right", "primary": "second_base", "hitting": { "contact": 58, "power": 40, "eye": 52, "discipline": 50, "speed": 52, "baserunning": 50, "fielding": 60, "arm": 56 } },
         { "id": "p.dy.p1", "name": "Kestrel Nash", "bats": "left", "throws": "left", "primary": "pitcher", "hitting": { "contact": 48, "power": 30, "eye": 44, "discipline": 42, "speed": 50, "baserunning": 52, "fielding": 52, "arm": 50 }, "pitching": { "command": 76, "stamina": 72, "pickoff": 66, "arsenal": [
-          { "kind": "fastball", "velo": 72, "movement": 70, "command": 74 },
-          { "kind": "breaking", "velo": 62, "movement": 76, "command": 70 },
-          { "kind": "offspeed", "velo": 56, "movement": 66, "command": 68 }
+          { "kind": "four_seam", "velo": 72, "movement": 70, "command": 74 },
+          { "kind": "slider", "velo": 62, "movement": 76, "command": 70 },
+          { "kind": "changeup", "velo": 56, "movement": 66, "command": 68 }
         ] } },
         { "id": "p.dy.p2", "name": "Ole Sandvik", "bats": "right", "throws": "right", "primary": "pitcher", "hitting": { "contact": 42, "power": 36, "eye": 40, "discipline": 44, "speed": 34, "baserunning": 38, "fielding": 48, "arm": 58 }, "pitching": { "command": 60, "stamina": 78, "pickoff": 52, "arsenal": [
-          { "kind": "fastball", "velo": 70, "movement": 58, "command": 58 },
-          { "kind": "breaking", "velo": 60, "movement": 62, "command": 56 },
-          { "kind": "offspeed", "velo": 52, "movement": 54, "command": 54 }
+          { "kind": "four_seam", "velo": 70, "movement": 58, "command": 58 },
+          { "kind": "slider", "velo": 60, "movement": 62, "command": 56 },
+          { "kind": "changeup", "velo": 52, "movement": 54, "command": 54 }
         ] } },
         { "id": "p.dy.u1", "name": "Pip Harlow", "bats": "right", "throws": "right", "primary": "third_base", "secondary": "first_base", "hitting": { "contact": 54, "power": 56, "eye": 46, "discipline": 42, "speed": 44, "baserunning": 42, "fielding": 58, "arm": 62 } },
         { "id": "p.dy.c2", "name": "Vera Lindqvist", "bats": "right", "throws": "right", "primary": "catcher", "hitting": { "contact": 52, "power": 46, "eye": 54, "discipline": 56, "speed": 38, "baserunning": 40, "fielding": 64, "arm": 66 } }

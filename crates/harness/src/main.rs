@@ -5,6 +5,10 @@
 #![deny(clippy::pedantic)]
 // Float gate levels (clippy.toml lists); sim-tree scope (ADR-0002/T-005).
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
+// No crash-to-desktop on shipped code (maintainer ruling 2027-01-01):
+// panic!/unreachable! in non-test code fail the build; test modules
+// keep panic-as-report (cfg(not(test)) is exactly that line).
+#![cfg_attr(not(test), deny(clippy::panic, clippy::unreachable))]
 
 //! `harness dump-replay` — the in-cell double-run emitter (TESTING-CI §3,
 //! permanent M1 exit criterion): canonical replay bytes for a fixed,
@@ -13,6 +17,12 @@
 //! byte-compares; process-level nondeterminism (environment, locale,
 //! hash-seed or allocator-order leaks into output) cannot survive two
 //! executions, while a single run could hide all of it.
+//!
+//! `harness pool <seed> [clubs]` / `harness matchup <seed> [clubs]` — the
+//! T-013 generator surface: league JSON and one deterministic pairing,
+//! both pure functions of the seed (clubs clamps to the spec §8 charter
+//! range 10–30, default 20 — a harness convenience; the league format
+//! itself never caps team count).
 //!
 //! Authority split: the BYTE WALL is `sim`'s golden corpus + manifest
 //! (sha256 law); this fixture set is the double-run's own contract — small,
@@ -25,9 +35,19 @@
 //! stdout here is a byte channel, and the `print_stdout` lint ban catches
 //! anyone turning it into a log).
 
+use content::library::ValidationError;
 use sim::replay::{self, ReplayFixture, StreamSpec};
 use std::io::Write;
 use std::process::ExitCode;
+
+// ---- T-013 pool/matchup knobs (harness-side charter convenience) ----
+
+/// Default club count (middle of the spec 001 §8 charter range).
+const DEFAULT_CLUBS: usize = 20;
+/// Charter floor (spec 001 §8: "pool of 10–30 fictional clubs").
+const MIN_CLUBS: usize = 10;
+/// Charter ceiling.
+const MAX_CLUBS: usize = 30;
 
 /// The harness-owned double-run corpus: fixed forever-or-called-out-in-a-
 /// ruling; any change is a tooling contract change, reviewable as such.
@@ -131,6 +151,87 @@ fn dump_games() -> std::io::Result<()> {
     out.flush()
 }
 
+/// Render collect-all validation errors for the CLI's stderr.
+fn render_errs(errs: &[ValidationError]) -> String {
+    errs.iter()
+        .map(|e| format!("{}: {}", e.path, e.message))
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+/// Charter size with clamp (out-of-range values coerce, never
+/// silently invent a different run type; non-numeric is a usage
+/// error). `None` input is the default.
+fn parse_clubs(raw: Option<String>) -> Option<usize> {
+    match raw {
+        None => Some(DEFAULT_CLUBS),
+        Some(text) => text
+            .parse::<usize>()
+            .ok()
+            .map(|n| n.clamp(MIN_CLUBS, MAX_CLUBS)),
+    }
+}
+
+fn usage() -> ! {
+    eprintln!(
+        "usage: harness dump-replay | dump-games | pool <seed> [clubs 10-30, default 20] | matchup <seed> [clubs]\n\
+         (canonical bytes / game witness lines / league JSON / matchup line -> stdout)"
+    );
+    std::process::exit(2)
+}
+
+/// The `pool`/`matchup` verbs: build the pool ONCE, then per-verb
+/// write. The picker's own `Option<(away, home)>` is matched where
+/// the meaning is — absence is a real outcome (degenerate pool), not
+/// a boolean flag and not an error; the `Option<()>` adapter that
+/// hid this retired in review (2027-01-01). Errors go to stderr as
+/// reports; every failure path exits nonzero with a message, never
+/// a crash.
+fn run_pool_verb(is_pool: bool, seed: u64, clubs: usize) -> ExitCode {
+    let pool = match content::generator::generate_pool(seed, clubs) {
+        Ok(pool) => pool,
+        Err(e) => {
+            eprintln!("harness: pool generation refused: {}", render_errs(&e));
+            return ExitCode::FAILURE;
+        }
+    };
+    let outcome: std::io::Result<()> = if is_pool {
+        let json = match persist::library::league_to_json(&pool) {
+            Ok(json) => json,
+            Err(e) => {
+                eprintln!("harness: serialization refused: {}", render_errs(&e));
+                return ExitCode::FAILURE;
+            }
+        };
+        let stdout = std::io::stdout();
+        let mut out = stdout.lock();
+        out.write_all(json.as_bytes())
+            .and_then(|()| out.write_all(b"\n"))
+    } else {
+        // Pick only — running the game is the T-014 batch
+        // harness's verb (T-013 grill).
+        if let Some((away, home)) = content::generator::pick_matchup(&pool, seed) {
+            let stdout = std::io::stdout();
+            let mut out = stdout.lock();
+            writeln!(
+                out,
+                "MATCHUP seed={seed} away={} home={}",
+                pool.teams[away].name, pool.teams[home].name
+            )
+        } else {
+            eprintln!("harness: pool of {clubs} clubs cannot pair (need >= 2)");
+            return ExitCode::FAILURE;
+        }
+    };
+    match outcome {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("harness: stdout write failed (EPIPE? a pipe closed early): {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
     let first = args.next();
@@ -150,17 +251,76 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         }
+    } else if matches!(first.as_deref(), Some("pool" | "matchup")) {
+        let is_pool = first.as_deref() == Some("pool");
+        let Some(seed_text) = args.next() else {
+            usage()
+        };
+        let Ok(seed) = seed_text.parse::<u64>() else {
+            eprintln!("harness: seed must be an integer (u64), got {seed_text:?}");
+            std::process::exit(2);
+        };
+        let Some(clubs) = parse_clubs(args.next()) else {
+            eprintln!("harness: club count must be an integer when given");
+            std::process::exit(2);
+        };
+        if args.next().is_some() {
+            usage();
+        }
+        run_pool_verb(is_pool, seed, clubs)
     } else {
-        eprintln!(
-            "usage: harness dump-replay | dump-games   (canonical bytes / game witness lines -> stdout)"
-        );
-        std::process::exit(2);
+        usage();
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Build pool bytes or report the failure (a `panic!` here is a
+    /// TEST failure report — the sanctioned kind; the library
+    /// surface itself is fallible, not failable).
+    fn pool_json(seed: u64, clubs: usize) -> String {
+        let built = match content::generator::generate_pool(seed, clubs) {
+            Ok(p) => p,
+            Err(e) => panic!("pool build failed: {}", render_errs(&e)),
+        };
+        match persist::library::league_to_json(&built) {
+            Ok(json) => json,
+            Err(e) => panic!("pool serialize failed: {}", render_errs(&e)),
+        }
+    }
+
+    #[test]
+    fn pool_json_is_byte_identical_in_process() {
+        // Fast smoke of the double-run property for the new emitter
+        // (the two-process gate contract stays dump-replay's).
+        let once = pool_json(9, 10);
+        let twice = pool_json(9, 10);
+        assert_eq!(once, twice);
+        assert!(once.contains("\"kind\": \"league\""), "league envelope");
+    }
+
+    #[test]
+    fn matchup_pick_is_deterministic() {
+        let pool = match content::generator::generate_pool(5, 12) {
+            Ok(p) => p,
+            Err(e) => panic!("generator self-refused: {e:?}"),
+        };
+        assert_eq!(
+            content::generator::pick_matchup(&pool, 77),
+            content::generator::pick_matchup(&pool, 77)
+        );
+    }
+
+    #[test]
+    fn club_size_knobs_clamp_and_default() {
+        assert_eq!(parse_clubs(None), Some(DEFAULT_CLUBS));
+        assert_eq!(parse_clubs(Some("25".into())), Some(25));
+        assert_eq!(parse_clubs(Some("3".into())), Some(MIN_CLUBS));
+        assert_eq!(parse_clubs(Some("900".into())), Some(MAX_CLUBS));
+        assert_eq!(parse_clubs(Some("lots".into())), None);
+    }
 
     #[test]
     fn corpus_dump_is_byte_identical_across_independent_builds() {

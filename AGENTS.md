@@ -70,6 +70,21 @@ Agents write the code; the maintainer reviews.
   (`.github/workflows/**`, `supply-chain/**`, `Cargo.toml`,
   `rust-toolchain.toml`, `deny.toml`, `.gitignore`) are maintainer-gated —
   propose, don't land.
+- **No crash-to-desktop (2027-01-01 review ruling):** library and
+  game-adjacent code returns errors; it does not panic. `panic!` is
+  for test failure reports only — static gates enforce
+  (`clippy::panic`/`unreachable` denied outside tests at every crate
+  root); "can't fail" values are built infallible by declaration
+  (see `ContentId::error_placeholder`), never validated-then-panicked.
+  When an API could fail, it is fallible even if today's inputs say
+  it won't.
+- **No un-linted panics (2027-01-01 review ruling):** `catch_unwind`
+  is not a substitute for fixing panics — it hides the crash, and
+  under `panic=abort` it is a false sense of security. If a panic
+  path can't be caught by the static clippy deny (`clippy::panic`/
+  `unreachable` are denied outside tests per crate root; `unwrap_used`/
+  `expect_used`/`todo`/`unimplemented` are denied everywhere), surface
+  it for review rather than wrapping the call site.
 - **Never edit the README disclaimer block** (between its markers) or any
   prose that claims what a human did. Propose wording in chat.
 - `cargo vet` green means **a current provenance decision is recorded** —
@@ -95,11 +110,16 @@ Agents write the code; the maintainer reviews.
   (per-task record: spec 001 task ledger + dated HISTORY; merge shas:
   HISTORY ledger line above). Unwitnessed posture holds per ADR-0033:
   the sim reads no attrs/curves — wiring, hash slots, first taste ride
-  T-016. **Next: T-013 grill FIRST** (generator/pool — arsenal-
-  duplicate unlock + per-entry labels + inline-complete generator,
-  ONE story) → T-014 game bytes (**pitch SLOT-identity clause
-  REQUIRED** — IDEAS "Pitch splits"; tape-era splits unrecoverable
-  without it) → T-015 → **T-016 = THE witness event** (ADR-0033
+  T-016. **T-013 grill RULED 2026-12-31** — variant `PitchType`
+  taxonomy (rename-in-place + append-only; label plan retired;
+  dup-law kept with rationale); generator = loader bytes, seeded
+  `content::generator`; `harness pool/matchup` picks (HISTORY
+  "T-013 grill"; implementation this era). **#44 (panic pass +
+  constructor design) merged DOWN into #43's branch (8237f4e); #43
+  OPEN with the whole story — single merge to main awaits CI + your
+  call** → **Next: T-014 game
+  bytes** — **pitch SLOT-identity clause REQUIRED** (IDEAS "Pitch
+  splits"; tape-era splits unrecoverable without it) → T-015 → **T-016 = THE witness event** (ADR-0033
   co-motion: slot fill + bump + re-bless, one loud commit; manifest
   single-schema ruling rides its bless grill — IDEAS). Then M2-5 P5 →
   M2-6 feed/seats/tapes (T-165 tag at first schema).
@@ -207,9 +227,16 @@ freeze makes the game better, the ruling is DO IT.
   from updated main" procedure):** when a tangent spawns while a PR
   is open (review finding, adjacent docs, unrelated small change),
   cut the new branch from the OPEN PR's tip and open its own PR on
-  top — several PRs open at once is the normal state, and the
-  maintainer merges sequentially bottom-up; each PR's diff is then
-  exactly its own commits. Branching in parallel off stale bases
+  top — several PRs open at once is the normal state; each PR's diff
+  is then exactly its own commits. **Collapse by merging DOWN
+  (maintainer practice, 2027-01-01, replaces bottom-up):** merge the
+  top PR into its next-lower branch (that PR closes as its commits
+  fold in), repeat until one branch remains, then merge that to main
+  ONCE — the stack NEVER needs rebase/force-push, because a lower PR
+  merging never orphans the branches above it (rebasing stays the
+  accepted tool for down-branch changes when they're warranted, per
+  the exception above). Merge commits keep every commit's attribution
+  either way. Branching in parallel off stale bases
   (guaranteed HISTORY-top clashes) is what this replaces. Collision
   resolution is delegated to agents: rebase the affected open stack
   member(s) per the exception above. Verified side effects of this

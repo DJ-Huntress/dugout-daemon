@@ -73,7 +73,7 @@ mod tests {
             stamina: 60,
             pickoff: 40,
             arsenal: vec![ArsenalEntry {
-                kind: PitchType::Fastball,
+                kind: PitchType::FourSeam,
                 velo: 65,
                 movement: 55,
                 command: 55,

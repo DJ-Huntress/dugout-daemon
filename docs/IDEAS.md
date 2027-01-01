@@ -603,13 +603,15 @@ rows need no new entry).
   feeding back into pitch choice (batter struggles against the slider
   ⇒ throw it more).
 - **Joints, in dependency order:**
-  1. *Sub-family pitch identity in content* — multiple same-family
-     arsenal entries (the one-rule unlock currently parked pending
-     the T-013 grill) **plus** a per-entry label (closed variant
-     tokens; display/statistics identity that sim physics does not
-     consume — a label moves no witnesses even post-T-016; with the
-     inline ruling it drops into an existing `pitching.arsenal[]`
-     object as one more field).
+  1. *Sub-family pitch identity in content* — **RULED at the T-013
+     grill (2026-12-31): superseded by the variant taxonomy.**
+     `PitchType` itself went variant-level (four-seam, two-seam,
+     slider, curve, change-up; append-only, families derived via
+     `family()`). Same-family variety became legal through DISTINCT
+     variants (slider + curve is two kinds), the kind IS the label
+     (the per-entry label field retired unwritten), and statistics
+     key on the variant. The no-duplicate law survived with a real
+     rationale: a pitcher doesn't carry the same pitch twice.
   2. *Pitch records at entry granularity* — `PitchPlan.pitch` is
      family-only today. Splits need each pitch to identify WHICH
      arsenal entry was thrown: a slot index into the pitcher's
@@ -627,12 +629,12 @@ rows need no new entry).
      batter-vs-pitch tendencies (from the league-history store) is
      the intended extension shape, not surgery.
 - **Why parked:** nothing shipped blocks it; only the T-014 encoding
-  is time-sensitive. The content-side labels/variant token set and the
-  same-family unlock should be ruled together (one grill, one story).
+  is time-sensitive. (The content-side companions were ruled with the
+  T-013 grill as one story — joint 1 closed; see above.)
 - **Promote when:** **T-014 kickoff — grill the game-bytes pitch
   encoding before any byte is final** (slot-granular identity is the
-  non-negotiable clause); secondary trigger T-013 (arsenal
-  distributions authored there) for joints 1.
+  non-negotiable clause, and survives the variant taxonomy unchanged;
+  joints 2–4 open in order).
 
 ### Manifest schema digit: retire the dead-vocabulary arm (T-012 review follow-up, 2026-12-31)
 - **Home:** `docs/TESTING-CI.md` §3 manifest law + the gate family
@@ -946,6 +948,30 @@ rows need no new entry).
   different game wearing our renderer, and that hasn't been decided.
 - **Promote when:** commissioned parks are a real art pipeline (M7+) AND
   someone still wants it.
+
+### Kani / formal panic-freedom harnesses (review round, 2027-01-01)
+- **Route:** hardening-tooling candidate, not a product idea. Kani is a
+  bit-precise bounded model checker (CBMC→SAT/SMT): a `#[kani_proof]`
+  harness treats inputs as symbolic and PROVES no path reaches a panic,
+  overflow, or UB within the loop/size bounds set — proofs, not sampled
+  runs (Kani tool-comparison; 2022 kani-verifier CI post; 2026
+  std-verification campaign). Complements, doesn't replace, fuzzing:
+  fuzzers find the reachable-but-rare malformed byte; Kani proves the
+  arithmetic can't misbehave for any input.
+- **Why parked now:** heavy and narrow. It needs its own toolchain
+  (Kani pins a nightly), its own CI action (historically ubuntu-x86
+  only), and proofs need loop-contract help on anything that iterates
+  unboundedly — the sim engine's drive loop is exactly the shape Kani
+  can't bound for free. Worthwhere is small pure cores (hash, curves
+  locate/arithmetic, replay canonical bytes, rng) where a harness is
+  one function and bounds are natural — that's a targeted add, not a
+  gate we want paying rent before the game exists.
+- **Promote when:** after the arithmetic surfaces stabilize (post
+  T-015/T-016 bless) AND we want release-grade assurance, OR a specific
+  provable-core bug class bites in review; also revisit when Kani's
+  loop contracts + CI platform support mature. Pair the decision with
+  the fuzzing plan in `docs/TESTING-CI.md` — same harness-shape work,
+  one investigation, two tools.
 
 ## C. Deliberately never (unless the trunk re-decides)
 

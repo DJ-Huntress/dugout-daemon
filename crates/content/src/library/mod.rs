@@ -38,6 +38,17 @@ impl ValidationError {
             message: message.into(),
         }
     }
+
+    /// Re-home an error under a different path, message unchanged —
+    /// the loader remaps model-level paths onto the file paths an
+    /// author sees; `ContentId::record` re-homes construction
+    /// failures onto the field they came from (2027-01-01 review
+    /// round).
+    #[must_use]
+    pub fn with_path(mut self, path: impl Into<String>) -> Self {
+        self.path = path.into();
+        self
+    }
 }
 
 impl fmt::Display for ValidationError {

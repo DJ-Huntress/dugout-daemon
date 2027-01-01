@@ -4,7 +4,180 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2027-01-01 — Stack collapse convention: merge DOWN, land once
+
+Maintainer practice correction while landing the #43/#44 stack: a
+stack collapses top-down — merge the top PR into its next-lower
+branch (that PR closes as its commits fold in), repeat until one
+branch remains, then merge that to main ONCE. The saved pain is
+REBASE/FORCE-PUSH churn: bottom-up merging orphans every open PR
+above a merged-and-deleted branch, forcing a rebase + force-push
+per remaining stack member; merging down never orphans anything.
+Rebasing stays accepted practice when a down-branch change is
+warranted (existing exception). Attribution rides merge commits
+either way (the ledger's premise is untouched). CI re-runs are
+cheap — they were never the reason. First live use: #44 → #43's
+branch at `8237f4e`. Policy rewritten in AGENTS stacking bullet;
+agents propose stacks, the maintainer picks the collapse direction.
+
+## 2027-01-01 — Construction attaches to the struct (PR #44 design round)
+
+Maintainer review of #43 asked: could `cid_at` just return `Result`
+(check where the value is used), ideally via `FromStr` rather than a
+bespoke helper? Agreed — a function whose sole job is building a
+`ContentId` belongs on `ContentId` — with the recording duty kept
+separate, so the helper can't masquerade as a constructor:
+
+- `impl FromStr for ContentId` delegates to `new` (one legality law,
+  two spellings; `new` stays canonical for its documented `# Errors`;
+  test pins the agreement).
+- `ContentId::record(res, path, errs)` — the collect-all RECORDING
+  sink: pass construction through (callers write `raw.parse()`),
+  record failures re-pathed via the new `ValidationError::with_path`,
+  yield the discarded-path placeholder. Both bespoke helpers
+  (`generator::cid_at`, `persist::cid_field` — five loader sites)
+  retired into `record` + `FromStr`; loader/generator now share one
+  recording vocabulary and every call site shows its own construction.
+- **Harness CLI:** `Result<Option<()>, String>` retired — the
+  maintainer's "Option over unit feels logically strange" was exactly
+  right (and `bool` would be worse: a flag where main needs the
+  pair). `run_pool_verb` builds the pool ONCE and matches the
+  picker's own `Option<(away, home)>` where the meaning lives;
+  writers are plain io; every failure path prints a message and
+  exits nonzero (review also surfaced a stale-binary `101` red
+  herring — fresh binary verified: bad input → exit 2 + message).
+
+## 2027-01-01 — T-013 panic pass: zero explicit panics on the shipped surface
+
+Maintainer posture, ruled while reviewing PR #43: a shipped program
+shows the user a message, never a silent crash-to-desktop; panics stay
+acceptable IN TESTS only (their report UX is the point there).
+The pass ran as stacked PR #44 on #43.
+
+- **Audit result (whole workspace, non-test code):** exactly two
+  explicit panics existed — `persist::cid_field` and the generator's
+  `cid_at`, both the same shape: a collect-all builder that continues
+  after recording an error needs *some* `ContentId`, and building its
+  placeholder re-ran a validator that "can't fail". Everything else
+  flagged (index arithmetic in state/play, hash padding, curves
+  corner-sum, checkpoint slicing) proved bounded by constructors
+  (`[PlayerRef; 9]`, `Base::slot() -> Some(0..=2)`, two-variant team
+  index), constant branches (`pad_blocks ∈ {64,128}`), or
+  validate-before-index defense (curves checks knots and the
+  `values.len() == ∏knots` product before any corner reads).
+- **The fix is constructor-shaped, not skip-shaped:** the first
+  design (return `Option`, skip broken items) would have DEGRADED
+  the league-level `validate()` collect-all pass — League needs an
+  id to exist. Instead `ContentId::error_placeholder()` is infallible
+  BY DECLARATION: the literal is legal by the rules of the module
+  that owns them (a panic there would mean the rules broke for their
+  own author), pinned by test. Both sites now use it; the workspace's
+  non-test `panic!` count reaches zero.
+- **Micro-guards:** `band()` saturating arithmetic (a mistyped
+  lo>hi band clamps instead of debug-panicking); name-pool `combos`
+  `.max(1)` (emptied pool = degenerate names, not divide-by-zero);
+  `with_capacity(club_count.min(4096))` (a wild library-API count was
+  a std capacity-overflow panic clippy cannot see).
+- **Static gate:** `#![cfg_attr(not(test), deny(clippy::panic,
+  clippy::unreachable))]` at all four crate roots — new panic sites
+  fail CI; test modules keep panic-as-report (`not(test)` is exactly
+  the line the maintainer drew). Un-linted classes inventoried for
+  review instead of wrapped: `assert!` in lib (zero today; policy:
+  asserts live in tests), dynamic slices (audited, none unproven),
+  overflow/div-zero (constants, guards, saturating, debug-profile
+  tests), std-internal panics (`with_capacity` fixed; allocation
+  failure is abort by design).
+- **`catch_unwind` declined (maintainer ruling):** the std docs call
+  it not-a-general-try/catch, and under a future `panic=abort` it
+  would be a false sense of security — the policy is to SURFACE
+  un-lintable panic sites for review, recorded in AGENTS. Formal
+  verification (Kani) parked in IDEAS with promote triggers — right
+  tool for small provable cores, not yet earning CI rent.
+- **Review-transport note:** PR conversation replies post via
+  `POST /pulls/{n}/reviews` (`event: COMMENT`) — the `issues/*/comments`
+  route stays unrouted by design (local wiring notes updated).
+
 ## 2026-12-31
+
+### T-013 grill: the pitch taxonomy went variant-level, and the generator eats loader bytes
+- **Grill (question-tool rounds, maintainer; frontier closed in three
+  rounds):** the generator/pool/picker story rode together with the
+  arsenal rulings parked by the T-012 review round, exactly as parked
+  (ONE story). The grill re-ruled one deferred policy — the taxonomy,
+  below — and every other ruling built on it.
+- **Taxonomy ruling (maintainer counter-proposal, ratified): the
+  pitch-type split lands now — `PitchType` becomes a variant enum.**
+  `Fastball/Breaking/Offspeed` are renamed **in place** to
+  `FourSeam/Slider/Changeup` (discriminants 0/1/2 kept in order) and
+  `TwoSeam(3)`/`Curve(4)` append; growth is append-only from here.
+  The three families survive as a derived `PitchFamily` grouping
+  (`family()`) for display and future curve-input context. The
+  label-per-entry plan from the T-012 era is **retired unwritten**:
+  the variant IS the label, one identity concept, no conditional
+  law. Starter set five; exotica (slurve, knucklecurve, knuckle,
+  spitter…) appends when an era profile or content consumer asks.
+- **Why the rename is witness-free (verified, not asserted):** the
+  checkpoint preimage digests integers only — scores, counts,
+  base-runners, pools; no pitch identity reaches any witness byte
+  (walls record pitch *counts*; game bytes are T-014, not yet
+  born; nothing in the sim branches on the variant). The placeholder
+  arsenal keeps drawing `% 3` over discriminants 0/1/2 under the
+  renamed trio, so every golden tree is byte-identical: **zero
+  re-bless, ADR-0033's one-loud-commit posture intact.** The
+  cost-ruling (expensive ≠ forbidden) never had to be invoked —
+  this one was better product at zero cost.
+- **The duplicate law RETAINS, with its why.** The cost-veto audit
+  flagged the no-duplicate-kind rule as a constraint with no
+  recorded rationale; at variant level it earns one: *a pitcher
+  doesn't carry the same pitch twice.* Slider+curve arsenals become
+  legal content through **distinct variants** — the parked unlock's
+  product goal achieved by taxonomy instead of deletion. T-014's
+  pitch SLOT-identity clause (IDEAS "Pitch splits") is unchanged
+  and still REQUIRED: slot identity survives every taxonomy.
+- **Generator rulings (question-tool):** generated clubs are
+  first-class **league bytes through the T-164 loader** — generated
+  content is authored content, one gauntlet, one pipeline (persist
+  gains the Serialize write path to emit them). One pool seed →
+  vendored `sim::rng` + `derive_seed` per club: same seed ⇒
+  byte-identical pool (bisectable, regenerable). Fixed 13-player
+  demo-mirror template (2C, 2×1B, 2×2B, 3B, SS, 3×OF, 2P).
+  Attributes: position-band integer draws + a per-club strength
+  offset + authored tendency tables (per-variant velo/movement/
+  command offsets, position hands tendencies) — pure integer math,
+  no float door. Pitching blocks **pitchers-only** (mirrors the
+  demo ruling; the desperation-mound door stays T-016's), one
+  arsenal entry per family, the variant picked randomly within
+  family — extensible later by table edits, not law changes.
+  Names: authored fictional word-pool combinatorics (first×last;
+  place×mascot), deterministic, unique within a pool (ADR-0007).
+- **Picker rulings:** harness subcommands, hand-rolled argv (no clap
+  dependency): `harness pool <seed> [size]` → league JSON on
+  stdout; `harness matchup <seed> [size]` → a deterministic pairing
+  from the same seed's pool — **pick only**, running games is
+  T-014's batch-harness verb. `[size]` clamps to the charter's
+  10–30, default 20 — a harness convenience only: the league
+  format stays team-count-unrestricted, and the app crate takes no
+  CLI scope until T-020+.
+- **Retoken:** example-league corpus, pinned-value README, and the
+  tamper battery move to the variant tokens (`four_seam`, `slider`,
+  `changeup`); retired `fastball` becomes the battery's
+  unknown-token exemplar — vocabulary the loader now refuses while
+  naming the five knowns.
+- **PR #43 review round (2027-01-01):** *no crash-to-desktop in
+  game-adjacent code* (maintainer position, adopted as standing
+  policy): the generator's and writer's invariant `panic!`s retire —
+  `generate_pool` and `league_to_json` now return collect-all
+  validation errors like every other refusal (the placeholder-id
+  trick mirrors the loader's `cid_field`). `pick_unique` loses its
+  re-roll loop for a deterministic numeric-suffix exit (total,
+  termination obvious); the never-read pitcher bias becomes
+  `BIAS_UNUSED` so unreachability reads as data, not comment.
+  Clarified in docs where review asked: `pick_matchup` IS the
+  shipped random-matchup picker (a season schedule is league-ops —
+  a separate consumer of pools, never this function's successor),
+  and the roster template is the shipped club shape, not a test
+  fixture. Name lists live in `generator/names.rs` alone —
+  maintainer list edits (copyright pass) land on this branch.
 
 ### Active-state demotion: AGENTS.md slimmed to a cursor (maintainer request)
 - **Audit (context hygiene):** AGENTS.md is auto-loaded every session

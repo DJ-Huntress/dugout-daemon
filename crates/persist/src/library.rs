@@ -26,7 +26,7 @@ use content::library::league::League;
 use content::library::profile::{RulesProfile, UmpireMode};
 use content::library::roster::{Bats, Player, Position, Roster, Throws};
 use content::library::team::Team;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// Format version this loader reads, and the only value any file may
@@ -36,7 +36,7 @@ pub const FORMAT_VERSION: u32 = 1;
 
 // ---- DTOs: exact field lists, strict on the seam ----
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ProfileDto {
     regulation_innings: u8,
@@ -51,7 +51,7 @@ struct ProfileDto {
     umpire_mode: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct PlayerDto {
     id: String,
@@ -75,7 +75,7 @@ struct PlayerDto {
 // field names mirror §7 / content::attr so a content diff reads like
 // the spec. ----
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct HittingDto {
     contact: u8,
@@ -88,7 +88,7 @@ struct HittingDto {
     arm: u8,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ArsenalEntryDto {
     kind: String,
@@ -97,7 +97,7 @@ struct ArsenalEntryDto {
     command: u8,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct PitchingDto {
     command: u8,
@@ -106,7 +106,7 @@ struct PitchingDto {
     arsenal: Vec<ArsenalEntryDto>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct TeamDto {
     id: String,
@@ -114,7 +114,7 @@ struct TeamDto {
     players: Vec<PlayerDto>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct LeagueDto {
     format_version: u32,
@@ -268,6 +268,101 @@ pub fn load_league_file(path: &Path) -> Result<League, Vec<ValidationError>> {
     load_league_text(&text)
 }
 
+// ---- the write path (T-013): league -> bytes ----
+
+/// Serialize a league to `league.json` library bytes — the write-side
+/// mirror of the loader, so generator pools (and later, editor
+/// exports) pass the same T-164 gauntlet as authored corpus files
+/// (T-013 grill 2026-12-31: generated content is authored content).
+///
+/// # Errors
+///
+/// One [`ValidationError`] if serde refuses the DTO shape —
+/// effectively unreachable (every field is a plain integer or
+/// string), but a failure is REPORTED, never crashed on: game-
+/// adjacent code does not crash to desktop (PR #43 review ruling,
+/// 2027-01-01).
+pub fn league_to_json(league: &League) -> Result<String, Vec<ValidationError>> {
+    let dto = LeagueDto {
+        format_version: FORMAT_VERSION,
+        kind: "league".to_owned(),
+        id: league.id.as_str().to_owned(),
+        name: league.name.clone(),
+        profile: profile_to_dto(&league.profile),
+        teams: league.teams.iter().map(team_to_dto).collect(),
+    };
+    serde_json::to_string_pretty(&dto).map_err(|e| {
+        vec![ValidationError::new(
+            "league",
+            format!("serialization refused: {e}"),
+        )]
+    })
+}
+
+fn profile_to_dto(p: &RulesProfile) -> ProfileDto {
+    ProfileDto {
+        regulation_innings: p.regulation_innings,
+        auto_runner: p.auto_runner,
+        tie_after_innings: p.tie_after_innings,
+        pitch_clock_secs: p.pitch_clock_secs,
+        shift_restriction: p.shift_restriction,
+        mound_visit_limit: p.mound_visit_limit,
+        designated_hitter: p.designated_hitter,
+        active_roster_size: p.active_roster_size,
+        gameday_roster_size: p.gameday_roster_size,
+        umpire_mode: p.umpire_mode.as_str().to_owned(),
+    }
+}
+
+fn team_to_dto(t: &Team) -> TeamDto {
+    TeamDto {
+        id: t.id.as_str().to_owned(),
+        name: t.name.clone(),
+        players: t.roster.players.iter().map(player_to_dto).collect(),
+    }
+}
+
+fn player_to_dto(p: &Player) -> PlayerDto {
+    let h = &p.attrs.hitting;
+    PlayerDto {
+        id: p.id.as_str().to_owned(),
+        name: p.name.clone(),
+        bats: p.bats.as_str().to_owned(),
+        throws: p.throws.as_str().to_owned(),
+        primary: p.primary.as_str().to_owned(),
+        secondary: p.secondary.map(|s| s.as_str().to_owned()),
+        hitting: HittingDto {
+            contact: h.contact,
+            power: h.power,
+            eye: h.eye,
+            discipline: h.discipline,
+            speed: h.speed,
+            baserunning: h.baserunning,
+            fielding: h.fielding,
+            arm: h.arm,
+        },
+        pitching: p.attrs.pitching.as_ref().map(pitching_to_dto),
+    }
+}
+
+fn pitching_to_dto(p: &PitchingAttrs) -> PitchingDto {
+    PitchingDto {
+        command: p.command,
+        stamina: p.stamina,
+        pickoff: p.pickoff,
+        arsenal: p
+            .arsenal
+            .iter()
+            .map(|a| ArsenalEntryDto {
+                kind: a.kind.as_str().to_owned(),
+                velo: a.velo,
+                movement: a.movement,
+                command: a.command,
+            })
+            .collect(),
+    }
+}
+
 // ---- shared conversion plumbing ----
 
 fn parse<T: for<'de> Deserialize<'de>>(text: &str, who: &str) -> Result<T, Vec<ValidationError>> {
@@ -289,20 +384,6 @@ fn check_envelope(version: &u32, kind: &str, want: &str, errs: &mut Vec<Validati
             "kind",
             format!("kind {kind:?} but this file is loaded as a {want}"),
         ));
-    }
-}
-
-fn cid_field(errs: &mut Vec<ValidationError>, path: &str, raw: &str) -> ContentId {
-    match ContentId::new(raw) {
-        Ok(v) => v,
-        Err(e) => {
-            errs.push(ValidationError::new(path.to_owned(), e.message));
-            // Placeholder (charset-legal) id so collection continues;
-            // the recorded error already refuses the file.
-            ContentId::new("err.placeholder").unwrap_or_else(|_| {
-                ContentId::new("err0").unwrap_or_else(|e| panic!("loader invariant: {}", e.message))
-            })
-        }
     }
 }
 
@@ -360,7 +441,7 @@ fn roster_from_dtos(players: &[PlayerDto], root: &str, errs: &mut Vec<Validation
     let mut out = Vec::with_capacity(players.len());
     for (i, d) in players.iter().enumerate() {
         let path = format!("{base}players[{i}]");
-        let id = cid_field(errs, &format!("{path}.id"), &d.id);
+        let id = ContentId::record(d.id.parse(), format!("{path}.id"), errs);
         let bats = match d.bats.as_str() {
             "right" => Bats::Right,
             "left" => Bats::Left,
@@ -450,15 +531,19 @@ fn pitching_from_dto(
     let mut arsenal = Vec::with_capacity(d.arsenal.len());
     for (j, a) in d.arsenal.iter().enumerate() {
         let kind = match a.kind.as_str() {
-            "fastball" => PitchType::Fastball,
-            "breaking" => PitchType::Breaking,
-            "offspeed" => PitchType::Offspeed,
+            "four_seam" => PitchType::FourSeam,
+            "slider" => PitchType::Slider,
+            "changeup" => PitchType::Changeup,
+            "two_seam" => PitchType::TwoSeam,
+            "curve" => PitchType::Curve,
             other => {
                 errs.push(ValidationError::new(
                     format!("{path}.pitching.arsenal[{j}].kind"),
-                    format!("unknown pitch kind {other:?} (known: fastball, breaking, offspeed)"),
+                    format!(
+                        "unknown pitch kind {other:?} (known: four_seam, slider, changeup, two_seam, curve)"
+                    ),
                 ));
-                PitchType::Fastball
+                PitchType::FourSeam
             }
         };
         arsenal.push(ArsenalEntry {
@@ -498,13 +583,13 @@ fn load_league_text(text: &str) -> Result<League, Vec<ValidationError>> {
     let dto: LeagueDto = parse(text, "league.json")?;
     let mut errs = Vec::new();
     check_envelope(&dto.format_version, &dto.kind, "league", &mut errs);
-    let id = cid_field(&mut errs, "id", &dto.id);
+    let id = ContentId::record(dto.id.parse(), "id", &mut errs);
     let profile = profile_from_dto(dto.profile, "profile", &mut errs);
     let mut teams = Vec::with_capacity(dto.teams.len());
     let mut seen: Vec<String> = Vec::new();
     for (i, t) in dto.teams.iter().enumerate() {
         let path = format!("teams[{i}]");
-        let tid = cid_field(&mut errs, &format!("{path}.id"), &t.id);
+        let tid = ContentId::record(t.id.parse(), format!("{path}.id"), &mut errs);
         if seen.contains(&t.id) {
             errs.push(ValidationError::new(
                 format!("{path}.id"),
@@ -539,7 +624,7 @@ fn load_team_object(text: &str) -> Result<Team, Vec<ValidationError>> {
     let dto: TeamObjectDto = parse(text, "team.json")?;
     let mut errs = Vec::new();
     check_envelope(&dto.format_version, &dto.kind, "team", &mut errs);
-    let id = cid_field(&mut errs, "id", &dto.id);
+    let id = ContentId::record(dto.id.parse(), "id", &mut errs);
     let roster = roster_from_dtos(&dto.players, "", &mut errs);
     errs.extend(roster.validate());
     let team = Team {
@@ -558,7 +643,7 @@ fn load_profile_object(
     let dto: ProfileObjectDto = parse(text, "profile.json")?;
     let mut errs = Vec::new();
     check_envelope(&dto.format_version, &dto.kind, "profile", &mut errs);
-    let id = cid_field(&mut errs, "id", &dto.id);
+    let id = ContentId::record(dto.id.parse(), "id", &mut errs);
     let profile = profile_from_dto(dto.profile, "profile", &mut errs);
     if errs.is_empty() {
         Ok((id, dto.name, profile))

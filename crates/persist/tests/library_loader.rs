@@ -77,6 +77,43 @@ fn load_expect_errs(scratch: &Scratch) -> Vec<ValidationError> {
 // ---- positives ----
 
 #[test]
+fn generated_pool_round_trips_through_the_loader_bytes() {
+    // T-013 grill: generated content is authored content. The pool
+    // must survive write -> load -> write at the byte level, and the
+    // loaded value must equal the generated one exactly — the loss
+    // proof for the whole "one gauntlet" posture.
+    use content::generator::generate_pool;
+    use persist::library::league_to_json;
+    let pool = match generate_pool(0xC0FFEE, 4) {
+        Ok(p) => p,
+        Err(e) => panic!("generator self-refused:\n{}", err_haystack(&e)),
+    };
+    let json = match league_to_json(&pool) {
+        Ok(j) => j,
+        Err(e) => panic!("generated pool must serialize:\n{}", err_haystack(&e)),
+    };
+    let s = Scratch::new("gen-pool");
+    let file = s.path.join("league.json");
+    fs::write(&file, &json).unwrap_or_else(|e| panic!("write generated pool: {e}"));
+    let loaded = match load_league_file(&file) {
+        Ok(l) => l,
+        Err(e) => panic!("generated pool must load clean:\n{}", err_haystack(&e)),
+    };
+    assert_eq!(
+        loaded, pool,
+        "loader must return the generator's exact value"
+    );
+    let again = match league_to_json(&loaded) {
+        Ok(j) => j,
+        Err(e) => panic!("loaded pool must re-serialize:\n{}", err_haystack(&e)),
+    };
+    assert_eq!(
+        again, json,
+        "write -> load -> write is byte-identical (one schema, no drift)"
+    );
+}
+
+#[test]
 fn example_league_boots() {
     let lib = match load_library(&fixture_dir()) {
         Ok(l) => l,
@@ -380,7 +417,8 @@ fn hsum(team: &Team, pick: fn(&content::attr::HitterAttrs) -> u8) -> u32 {
 #[test]
 fn pitching_blocks_follow_the_demo_shape() {
     // Grill ruling 2026-12-30: demo pitching scope is pitchers only;
-    // arsenals ship the §7 default order (fastball, breaking, offspeed).
+    // arsenals ship the §7 default order on the variant taxonomy
+    // (four_seam, slider, changeup — T-013 grill retoken).
     let lib = match load_library(&fixture_dir()) {
         Ok(l) => l,
         Err(e) => panic!("example league must load clean:\n{}", err_haystack(&e)),
@@ -394,7 +432,7 @@ fn pitching_blocks_follow_the_demo_shape() {
                 let kinds: Vec<&str> = pitching.arsenal.iter().map(|a| a.kind.as_str()).collect();
                 assert_eq!(
                     kinds,
-                    ["fastball", "breaking", "offspeed"],
+                    ["four_seam", "slider", "changeup"],
                     "{}: the §7 default arsenal",
                     p.id.as_str()
                 );
@@ -535,7 +573,7 @@ fn unknown_pitch_kind_refuses() {
     s.copy_fixture();
     s.tamper(
         "league.json",
-        "\"kind\": \"breaking\"",
+        "\"kind\": \"slider\"",
         "\"kind\": \"screwballer\"",
     );
     let errs = load_expect_errs(&s);
@@ -545,7 +583,7 @@ fn unknown_pitch_kind_refuses() {
         "token + offender named: {h}"
     );
     assert!(
-        h.contains("fastball, breaking, offspeed"),
+        h.contains("four_seam, slider, changeup, two_seam, curve"),
         "known tokens listed: {h}"
     );
     assert!(h.contains("arsenal[1].kind"), "path reaches the entry: {h}");

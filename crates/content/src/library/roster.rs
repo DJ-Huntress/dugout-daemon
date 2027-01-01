@@ -39,6 +39,29 @@ pub enum Throws {
     Left,
 }
 
+impl Bats {
+    /// Stable wire token shared by DTOs and messages.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Right => "right",
+            Self::Left => "left",
+            Self::Switch => "switch",
+        }
+    }
+}
+
+impl Throws {
+    /// Stable wire token shared by DTOs and messages.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Right => "right",
+            Self::Left => "left",
+        }
+    }
+}
+
 /// The nine **defensive** positions (lineup and sub-legality vocabulary
 /// for T-007). Deliberately defense-only (maintainer ruling, 2026-12-22
 /// review): the DH is a game-day **lineup slot**, not a position anyone
