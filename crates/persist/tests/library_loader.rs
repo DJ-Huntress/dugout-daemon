@@ -77,6 +77,34 @@ fn load_expect_errs(scratch: &Scratch) -> Vec<ValidationError> {
 // ---- positives ----
 
 #[test]
+fn generated_pool_round_trips_through_the_loader_bytes() {
+    // T-013 grill: generated content is authored content. The pool
+    // must survive write -> load -> write at the byte level, and the
+    // loaded value must equal the generated one exactly — the loss
+    // proof for the whole "one gauntlet" posture.
+    use content::generator::generate_pool;
+    use persist::library::league_to_json;
+    let pool = generate_pool(0xC0FFEE, 4);
+    let json = league_to_json(&pool);
+    let s = Scratch::new("gen-pool");
+    let file = s.path.join("league.json");
+    fs::write(&file, &json).unwrap_or_else(|e| panic!("write generated pool: {e}"));
+    let loaded = match load_league_file(&file) {
+        Ok(l) => l,
+        Err(e) => panic!("generated pool must load clean:\n{}", err_haystack(&e)),
+    };
+    assert_eq!(
+        loaded, pool,
+        "loader must return the generator's exact value"
+    );
+    assert_eq!(
+        league_to_json(&loaded),
+        json,
+        "write -> load -> write is byte-identical (one schema, no drift)"
+    );
+}
+
+#[test]
 fn example_league_boots() {
     let lib = match load_library(&fixture_dir()) {
         Ok(l) => l,

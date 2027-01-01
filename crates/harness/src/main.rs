@@ -14,6 +14,12 @@
 //! hash-seed or allocator-order leaks into output) cannot survive two
 //! executions, while a single run could hide all of it.
 //!
+//! `harness pool <seed> [clubs]` / `harness matchup <seed> [clubs]` — the
+//! T-013 generator surface: league JSON and one deterministic pairing,
+//! both pure functions of the seed (clubs clamps to the spec §8 charter
+//! range 10–30, default 20 — a harness convenience; the league format
+//! itself never caps team count).
+//!
 //! Authority split: the BYTE WALL is `sim`'s golden corpus + manifest
 //! (sha256 law); this fixture set is the double-run's own contract — small,
 //! fixed, deterministic, covering `u64` + `f64` draws, empty fixtures and
@@ -28,6 +34,15 @@
 use sim::replay::{self, ReplayFixture, StreamSpec};
 use std::io::Write;
 use std::process::ExitCode;
+
+// ---- T-013 pool/matchup knobs (harness-side charter convenience) ----
+
+/// Default club count (middle of the spec 001 §8 charter range).
+const DEFAULT_CLUBS: usize = 20;
+/// Charter floor (spec 001 §8: "pool of 10–30 fictional clubs").
+const MIN_CLUBS: usize = 10;
+/// Charter ceiling.
+const MAX_CLUBS: usize = 30;
 
 /// The harness-owned double-run corpus: fixed forever-or-called-out-in-a-
 /// ruling; any change is a tooling contract change, reviewable as such.
@@ -131,6 +146,56 @@ fn dump_games() -> std::io::Result<()> {
     out.flush()
 }
 
+/// Emit a generated pool league as `league.json` bytes on stdout.
+/// The bytes load through the T-164 loader unchanged — that identity
+/// is tested (persist), not asserted here.
+fn emit_pool(seed: u64, clubs: usize) -> std::io::Result<()> {
+    let pool = content::generator::generate_pool(seed, clubs);
+    let json = persist::library::league_to_json(&pool);
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    out.write_all(json.as_bytes())?;
+    out.write_all(b"\n")
+}
+
+/// Print one deterministic pairing from the seed's pool. Pick only —
+/// running the game is the T-014 batch harness's verb (T-013 grill).
+fn emit_matchup(seed: u64, clubs: usize) -> std::io::Result<Option<()>> {
+    let pool = content::generator::generate_pool(seed, clubs);
+    let Some((away, home)) = content::generator::pick_matchup(&pool, seed) else {
+        return Ok(None);
+    };
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    writeln!(
+        out,
+        "MATCHUP seed={seed} away={} home={}",
+        pool.teams[away].name, pool.teams[home].name
+    )?;
+    Ok(Some(()))
+}
+
+/// Charter size with clamp (out-of-range values coerce, never
+/// silently invent a different run type; non-numeric is a usage
+/// error). `None` input is the default.
+fn parse_clubs(raw: Option<String>) -> Option<usize> {
+    match raw {
+        None => Some(DEFAULT_CLUBS),
+        Some(text) => text
+            .parse::<usize>()
+            .ok()
+            .map(|n| n.clamp(MIN_CLUBS, MAX_CLUBS)),
+    }
+}
+
+fn usage() -> ! {
+    eprintln!(
+        "usage: harness dump-replay | dump-games | pool <seed> [clubs 10-30, default 20] | matchup <seed> [clubs]\n\
+         (canonical bytes / game witness lines / league JSON / matchup line -> stdout)"
+    );
+    std::process::exit(2)
+}
+
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
     let first = args.next();
@@ -150,17 +215,74 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         }
+    } else if matches!(first.as_deref(), Some("pool" | "matchup")) {
+        let is_pool = first.as_deref() == Some("pool");
+        let Some(seed_text) = args.next() else {
+            usage()
+        };
+        let Ok(seed) = seed_text.parse::<u64>() else {
+            eprintln!("harness: seed must be an integer (u64), got {seed_text:?}");
+            std::process::exit(2);
+        };
+        let Some(clubs) = parse_clubs(args.next()) else {
+            eprintln!("harness: club count must be an integer when given");
+            std::process::exit(2);
+        };
+        if args.next().is_some() {
+            usage();
+        }
+        let outcome = if is_pool {
+            emit_pool(seed, clubs).map(|()| Some(()))
+        } else {
+            emit_matchup(seed, clubs)
+        };
+        match outcome {
+            Ok(Some(())) => ExitCode::SUCCESS,
+            Ok(None) => {
+                eprintln!("harness: pool of {clubs} clubs cannot pair (need >= 2)");
+                ExitCode::FAILURE
+            }
+            Err(e) => {
+                eprintln!("harness: stdout write failed (EPIPE? a pipe closed early): {e}");
+                ExitCode::FAILURE
+            }
+        }
     } else {
-        eprintln!(
-            "usage: harness dump-replay | dump-games   (canonical bytes / game witness lines -> stdout)"
-        );
-        std::process::exit(2);
+        usage();
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pool_json_is_byte_identical_in_process() {
+        // Fast smoke of the double-run property for the new emitter
+        // (the two-process gate contract stays dump-replay's).
+        let once = persist::library::league_to_json(&content::generator::generate_pool(9, 10));
+        let twice = persist::library::league_to_json(&content::generator::generate_pool(9, 10));
+        assert_eq!(once, twice);
+        assert!(once.contains("\"kind\": \"league\""), "league envelope");
+    }
+
+    #[test]
+    fn matchup_pick_is_deterministic() {
+        let pool = content::generator::generate_pool(5, 12);
+        assert_eq!(
+            content::generator::pick_matchup(&pool, 77),
+            content::generator::pick_matchup(&pool, 77)
+        );
+    }
+
+    #[test]
+    fn club_size_knobs_clamp_and_default() {
+        assert_eq!(parse_clubs(None), Some(DEFAULT_CLUBS));
+        assert_eq!(parse_clubs(Some("25".into())), Some(25));
+        assert_eq!(parse_clubs(Some("3".into())), Some(MIN_CLUBS));
+        assert_eq!(parse_clubs(Some("900".into())), Some(MAX_CLUBS));
+        assert_eq!(parse_clubs(Some("lots".into())), None);
+    }
 
     #[test]
     fn corpus_dump_is_byte_identical_across_independent_builds() {

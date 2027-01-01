@@ -17,6 +17,8 @@ dependencies = [
 name = "harness"
 version = "0.1.0"
 dependencies = [
+ "content",
+ "persist",
  "sim",
 ]
 

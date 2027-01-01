@@ -26,7 +26,7 @@ use content::library::league::League;
 use content::library::profile::{RulesProfile, UmpireMode};
 use content::library::roster::{Bats, Player, Position, Roster, Throws};
 use content::library::team::Team;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// Format version this loader reads, and the only value any file may
@@ -36,7 +36,7 @@ pub const FORMAT_VERSION: u32 = 1;
 
 // ---- DTOs: exact field lists, strict on the seam ----
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ProfileDto {
     regulation_innings: u8,
@@ -51,7 +51,7 @@ struct ProfileDto {
     umpire_mode: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct PlayerDto {
     id: String,
@@ -75,7 +75,7 @@ struct PlayerDto {
 // field names mirror §7 / content::attr so a content diff reads like
 // the spec. ----
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct HittingDto {
     contact: u8,
@@ -88,7 +88,7 @@ struct HittingDto {
     arm: u8,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ArsenalEntryDto {
     kind: String,
@@ -97,7 +97,7 @@ struct ArsenalEntryDto {
     command: u8,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct PitchingDto {
     command: u8,
@@ -106,7 +106,7 @@ struct PitchingDto {
     arsenal: Vec<ArsenalEntryDto>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct TeamDto {
     id: String,
@@ -114,7 +114,7 @@ struct TeamDto {
     players: Vec<PlayerDto>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct LeagueDto {
     format_version: u32,
@@ -266,6 +266,96 @@ pub fn load_league_file(path: &Path) -> Result<League, Vec<ValidationError>> {
         )]
     })?;
     load_league_text(&text)
+}
+
+// ---- the write path (T-013): league -> bytes ----
+
+/// Serialize a league to `league.json` library bytes — the write-side
+/// mirror of the loader, so generator pools (and later, editor
+/// exports) pass the same T-164 gauntlet as authored corpus files
+/// (T-013 grill 2026-12-31: generated content is authored content).
+///
+/// # Panics
+///
+/// Only if serde refuses the private DTO shape — an invariant
+/// violation (every field is a plain integer or string), never a
+/// content-driven path.
+#[must_use]
+pub fn league_to_json(league: &League) -> String {
+    let dto = LeagueDto {
+        format_version: FORMAT_VERSION,
+        kind: "league".to_owned(),
+        id: league.id.as_str().to_owned(),
+        name: league.name.clone(),
+        profile: profile_to_dto(&league.profile),
+        teams: league.teams.iter().map(team_to_dto).collect(),
+    };
+    serde_json::to_string_pretty(&dto)
+        .unwrap_or_else(|e| panic!("persist invariant: league DTO must serialize: {e}"))
+}
+
+fn profile_to_dto(p: &RulesProfile) -> ProfileDto {
+    ProfileDto {
+        regulation_innings: p.regulation_innings,
+        auto_runner: p.auto_runner,
+        tie_after_innings: p.tie_after_innings,
+        pitch_clock_secs: p.pitch_clock_secs,
+        shift_restriction: p.shift_restriction,
+        mound_visit_limit: p.mound_visit_limit,
+        designated_hitter: p.designated_hitter,
+        active_roster_size: p.active_roster_size,
+        gameday_roster_size: p.gameday_roster_size,
+        umpire_mode: p.umpire_mode.as_str().to_owned(),
+    }
+}
+
+fn team_to_dto(t: &Team) -> TeamDto {
+    TeamDto {
+        id: t.id.as_str().to_owned(),
+        name: t.name.clone(),
+        players: t.roster.players.iter().map(player_to_dto).collect(),
+    }
+}
+
+fn player_to_dto(p: &Player) -> PlayerDto {
+    let h = &p.attrs.hitting;
+    PlayerDto {
+        id: p.id.as_str().to_owned(),
+        name: p.name.clone(),
+        bats: p.bats.as_str().to_owned(),
+        throws: p.throws.as_str().to_owned(),
+        primary: p.primary.as_str().to_owned(),
+        secondary: p.secondary.map(|s| s.as_str().to_owned()),
+        hitting: HittingDto {
+            contact: h.contact,
+            power: h.power,
+            eye: h.eye,
+            discipline: h.discipline,
+            speed: h.speed,
+            baserunning: h.baserunning,
+            fielding: h.fielding,
+            arm: h.arm,
+        },
+        pitching: p.attrs.pitching.as_ref().map(pitching_to_dto),
+    }
+}
+
+fn pitching_to_dto(p: &PitchingAttrs) -> PitchingDto {
+    PitchingDto {
+        command: p.command,
+        stamina: p.stamina,
+        pickoff: p.pickoff,
+        arsenal: p
+            .arsenal
+            .iter()
+            .map(|a| ArsenalEntryDto {
+                kind: a.kind.as_str().to_owned(),
+                velo: a.velo,
+                movement: a.movement,
+                command: a.command,
+            })
+            .collect(),
+    }
 }
 
 // ---- shared conversion plumbing ----
