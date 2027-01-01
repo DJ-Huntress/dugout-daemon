@@ -8,5 +8,6 @@
 
 pub mod attr;
 pub mod curves;
+pub mod generator;
 pub mod library;
 pub mod tuning;
