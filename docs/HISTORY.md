@@ -6,6 +6,71 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
 
 ## 2026-12-31
 
+### T-013 grill: the pitch taxonomy went variant-level, and the generator eats loader bytes
+- **Grill (question-tool rounds, maintainer; frontier closed in three
+  rounds):** the generator/pool/picker story rode together with the
+  arsenal rulings parked by the T-012 review round, exactly as parked
+  (ONE story). The grill re-ruled one deferred policy — the taxonomy,
+  below — and every other ruling built on it.
+- **Taxonomy ruling (maintainer counter-proposal, ratified): the
+  pitch-type split lands now — `PitchType` becomes a variant enum.**
+  `Fastball/Breaking/Offspeed` are renamed **in place** to
+  `FourSeam/Slider/Changeup` (discriminants 0/1/2 kept in order) and
+  `TwoSeam(3)`/`Curve(4)` append; growth is append-only from here.
+  The three families survive as a derived `PitchFamily` grouping
+  (`family()`) for display and future curve-input context. The
+  label-per-entry plan from the T-012 era is **retired unwritten**:
+  the variant IS the label, one identity concept, no conditional
+  law. Starter set five; exotica (slurve, knucklecurve, knuckle,
+  spitter…) appends when an era profile or content consumer asks.
+- **Why the rename is witness-free (verified, not asserted):** the
+  checkpoint preimage digests integers only — scores, counts,
+  base-runners, pools; no pitch identity reaches any witness byte
+  (walls record pitch *counts*; game bytes are T-014, not yet
+  born; nothing in the sim branches on the variant). The placeholder
+  arsenal keeps drawing `% 3` over discriminants 0/1/2 under the
+  renamed trio, so every golden tree is byte-identical: **zero
+  re-bless, ADR-0033's one-loud-commit posture intact.** The
+  cost-ruling (expensive ≠ forbidden) never had to be invoked —
+  this one was better product at zero cost.
+- **The duplicate law RETAINS, with its why.** The cost-veto audit
+  flagged the no-duplicate-kind rule as a constraint with no
+  recorded rationale; at variant level it earns one: *a pitcher
+  doesn't carry the same pitch twice.* Slider+curve arsenals become
+  legal content through **distinct variants** — the parked unlock's
+  product goal achieved by taxonomy instead of deletion. T-014's
+  pitch SLOT-identity clause (IDEAS "Pitch splits") is unchanged
+  and still REQUIRED: slot identity survives every taxonomy.
+- **Generator rulings (question-tool):** generated clubs are
+  first-class **league bytes through the T-164 loader** — generated
+  content is authored content, one gauntlet, one pipeline (persist
+  gains the Serialize write path to emit them). One pool seed →
+  vendored `sim::rng` + `derive_seed` per club: same seed ⇒
+  byte-identical pool (bisectable, regenerable). Fixed 13-player
+  demo-mirror template (2C, 2×1B, 2×2B, 3B, SS, 3×OF, 2P).
+  Attributes: position-band integer draws + a per-club strength
+  offset + authored tendency tables (per-variant velo/movement/
+  command offsets, position hands tendencies) — pure integer math,
+  no float door. Pitching blocks **pitchers-only** (mirrors the
+  demo ruling; the desperation-mound door stays T-016's), one
+  arsenal entry per family, the variant picked randomly within
+  family — extensible later by table edits, not law changes.
+  Names: authored fictional word-pool combinatorics (first×last;
+  place×mascot), deterministic, unique within a pool (ADR-0007).
+- **Picker rulings:** harness subcommands, hand-rolled argv (no clap
+  dependency): `harness pool <seed> [size]` → league JSON on
+  stdout; `harness matchup <seed> [size]` → a deterministic pairing
+  from the same seed's pool — **pick only**, running games is
+  T-014's batch-harness verb. `[size]` clamps to the charter's
+  10–30, default 20 — a harness convenience only: the league
+  format stays team-count-unrestricted, and the app crate takes no
+  CLI scope until T-020+.
+- **Retoken:** example-league corpus, pinned-value README, and the
+  tamper battery move to the variant tokens (`four_seam`, `slider`,
+  `changeup`); retired `fastball` becomes the battery's
+  unknown-token exemplar — vocabulary the loader now refuses while
+  naming the five knowns.
+
 ### Active-state demotion: AGENTS.md slimmed to a cursor (maintainer request)
 - **Audit (context hygiene):** AGENTS.md is auto-loaded every session
   and had grown to ~15KB, mostly completed-milestone prose — M0/M1

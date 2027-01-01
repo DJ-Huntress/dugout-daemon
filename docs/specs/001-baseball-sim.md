@@ -186,7 +186,7 @@ boundary-truth adjudication, (3) full resolver swap — only (3) is T-029.
 
 0–100 scale; explicit, data-tunable curves map attributes → probabilities.
 
-| Hitter (8, universal) | Pitcher arsenal (data list, default 3 pitches: FF + breaking + offspeed) | Pitcher global (3) |
+| Hitter (8, universal) | Pitcher arsenal (data list, default 3 pitches: four-seam + slider + change-up) | Pitcher global (3) |
 |-----------------|---------------------------------------------------------------------------|--------------------|
 | contact         | per pitch: `velo`, `move`, `cmd`                                          | command (location) |
 | power           |                                                                           | stamina            |
@@ -200,6 +200,13 @@ boundary-truth adjudication, (3) full resolver swap — only (3) is T-029.
 Players: bats/throws, position eligibility. This is the shared currency for
 the generator, (later) real-data importer, and web add-on. Era presets
 (ADR-0006) later add curves, not new fields.
+
+Arsenal **kind is a variant taxonomy** (T-013 grill 2026-12-31): four-seam,
+two-seam, slider, curve, change-up — closed and append-only, with the
+fastball/breaking/offspeed families kept as *derived* grouping, never
+stored kinds. One entry per variant: a pitcher doesn't carry the same
+pitch twice; same-family pairs (slider + curve) are ordinary distinct
+entries.
 
 The hitter block is **universal** — every player carries it: teams are
 rules-agnostic content (ADR-0017/0009), any game may run under a no-DH
@@ -216,7 +223,10 @@ values — see ADR-0033 addendum.
 - Two hand-tuned demo teams (readable tuning fixtures).
 - Procedural generator: name generation + position-adequate attribute
   distributions → pool of 10–30 fictional clubs for random matchups.
-  Generator is the seed of later franchise content.
+  Generator is the seed of later franchise content. Generated pools land
+  as ordinary league bytes through the T-164 loader, reproducibly seeded
+  (`sim::rng`: same seed, byte-identical pool); the matchup picker is a
+  harness CLI verb that only picks (T-013 grill 2026-12-31).
 - Fictional names only, clearly non-MLB (ADR-0007). Park: one neutral
   generic field; park factors are later content data.
 
@@ -285,7 +295,7 @@ rules profile, Tuning Hash, status), `tapes` (command log per game),
 ### P3 — Attributes, curves, content
 - [x] T-011 Attribute model (§7) + probability curve tables (data) — M2-4 2026-12-25: `content::attr` (v1 = §7 shape verbatim: 8 hitter + 4 pitcher globals + `ArsenalEntry{kind, velo, movement, command}` over the sim's `PitchType`; hands/positions stay on the frozen roster entry) + `content::curves` (closed `CurveSlot` registry mirroring the eight seam rate fields, append-only ids; clamped multilinear evaluation, knot-exact, pure `+ - * /`; canonical `CURVE_TABLES` bytes = raw f64 LE). **Unwitnessed** (ADR-0033): hash slots stay named-empty/zero, product `CurveSet` empty, zero re-bless — wiring + slot fill + first taste all ride T-016; HISTORY "T-011 attribute model + curves" — review fix 2026-12-30: hitting block universal, `fielding (mound)` deleted, mound defense = curve input over the single fielding (ADR-0033 addendum)
 - [x] T-012 Two tuned demo teams — shipped AS example-league content through the T-164 loader (ADR-0017: no base content) — M2-4 2026-12-30, grill-RULED + REVIEW ROUND: player entries inline-complete — `hitting` schema-mandatory, `pitching` elective, joined law superseded into structure (review ruling 2026-12-30 supersedes the 2026-12-22 "separate object pinned alongside" clause; ADR-0030 addendum — v1 in place); role sanity (`primary: pitcher` ⇒ pitching block) + 0–100 value law collect-all; demo pitching scope pitchers-only, §7 default arsenals; identity tuning = Rustbirds speed club vs Dockyard power club, bands 25–85 (corpus README is the authoring record); loader contract incl. tamper battery; zero re-bless — sim reads no attrs until T-016 (ADR-0033): HISTORY "T-012 tuned demo teams" + review entry
-- [ ] T-013 Procedural generator + 10–30 club pool; matchup picker (config/CLI)
+- [ ] T-013 Procedural generator + 10–30 club pool; matchup picker (config/CLI) — grill RULED 2026-12-31: variant `PitchType` taxonomy lands with it (rename-in-place + append-only; label plan retired; dup law kept with rationale), pool = league bytes via the T-164 loader, seeded `content::generator`, `harness pool/matchup` picks: HISTORY "T-013 grill"
 
 ### P4 — Calibration
 - [ ] T-014 Batch harness (seeded N-game aggregate vs preset tolerances)

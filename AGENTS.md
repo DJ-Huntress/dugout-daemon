@@ -95,11 +95,13 @@ Agents write the code; the maintainer reviews.
   (per-task record: spec 001 task ledger + dated HISTORY; merge shas:
   HISTORY ledger line above). Unwitnessed posture holds per ADR-0033:
   the sim reads no attrs/curves — wiring, hash slots, first taste ride
-  T-016. **Next: T-013 grill FIRST** (generator/pool — arsenal-
-  duplicate unlock + per-entry labels + inline-complete generator,
-  ONE story) → T-014 game bytes (**pitch SLOT-identity clause
-  REQUIRED** — IDEAS "Pitch splits"; tape-era splits unrecoverable
-  without it) → T-015 → **T-016 = THE witness event** (ADR-0033
+  T-016. **T-013 grill RULED 2026-12-31** — variant `PitchType`
+  taxonomy (rename-in-place + append-only; label plan retired;
+  dup-law kept with rationale); generator = loader bytes, seeded
+  `content::generator`; `harness pool/matchup` picks (HISTORY
+  "T-013 grill"; implementation this era) → **Next: T-014 game
+  bytes** — **pitch SLOT-identity clause REQUIRED** (IDEAS "Pitch
+  splits"; tape-era splits unrecoverable without it) → T-015 → **T-016 = THE witness event** (ADR-0033
   co-motion: slot fill + bump + re-bless, one loud commit; manifest
   single-schema ruling rides its bless grill — IDEAS). Then M2-5 P5 →
   M2-6 feed/seats/tapes (T-165 tag at first schema).

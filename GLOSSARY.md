@@ -89,8 +89,12 @@ A pitcher's data-defined list of pitches, each with velocity, movement, and
 command components.
 
 **Arsenal Entry**:
-One pitch in a pitcher's **Arsenal**: the pitch kind plus its velo,
-movement, and command components (0–100).
+One pitch in a pitcher's **Arsenal**: the pitch **variant** kind —
+four-seam, two-seam, slider, curve, change-up (closed taxonomy,
+append-only; fastball/breaking/offspeed are derived families, not
+stored kinds; T-013 grill) — plus its velo, movement, and command
+components (0–100). One entry per variant: a pitcher doesn't carry
+the same pitch twice.
 
 **Plate Discipline**:
 A batter attribute cluster governing swing/take: swingeability, chase by
