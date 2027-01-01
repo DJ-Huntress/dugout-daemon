@@ -70,6 +70,21 @@ AGENTS.md keeps only active state and standing policy (context-hygiene split,
   `changeup`); retired `fastball` becomes the battery's
   unknown-token exemplar — vocabulary the loader now refuses while
   naming the five knowns.
+- **PR #43 review round (2027-01-01):** *no crash-to-desktop in
+  game-adjacent code* (maintainer position, adopted as standing
+  policy): the generator's and writer's invariant `panic!`s retire —
+  `generate_pool` and `league_to_json` now return collect-all
+  validation errors like every other refusal (the placeholder-id
+  trick mirrors the loader's `cid_field`). `pick_unique` loses its
+  re-roll loop for a deterministic numeric-suffix exit (total,
+  termination obvious); the never-read pitcher bias becomes
+  `BIAS_UNUSED` so unreachability reads as data, not comment.
+  Clarified in docs where review asked: `pick_matchup` IS the
+  shipped random-matchup picker (a season schedule is league-ops —
+  a separate consumer of pools, never this function's successor),
+  and the roster template is the shipped club shape, not a test
+  fixture. Name lists live in `generator/names.rs` alone —
+  maintainer list edits (copyright pass) land on this branch.
 
 ### Active-state demotion: AGENTS.md slimmed to a cursor (maintainer request)
 - **Audit (context hygiene):** AGENTS.md is auto-loaded every session

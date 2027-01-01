@@ -275,13 +275,14 @@ pub fn load_league_file(path: &Path) -> Result<League, Vec<ValidationError>> {
 /// exports) pass the same T-164 gauntlet as authored corpus files
 /// (T-013 grill 2026-12-31: generated content is authored content).
 ///
-/// # Panics
+/// # Errors
 ///
-/// Only if serde refuses the private DTO shape — an invariant
-/// violation (every field is a plain integer or string), never a
-/// content-driven path.
-#[must_use]
-pub fn league_to_json(league: &League) -> String {
+/// One [`ValidationError`] if serde refuses the DTO shape —
+/// effectively unreachable (every field is a plain integer or
+/// string), but a failure is REPORTED, never crashed on: game-
+/// adjacent code does not crash to desktop (PR #43 review ruling,
+/// 2027-01-01).
+pub fn league_to_json(league: &League) -> Result<String, Vec<ValidationError>> {
     let dto = LeagueDto {
         format_version: FORMAT_VERSION,
         kind: "league".to_owned(),
@@ -290,8 +291,12 @@ pub fn league_to_json(league: &League) -> String {
         profile: profile_to_dto(&league.profile),
         teams: league.teams.iter().map(team_to_dto).collect(),
     };
-    serde_json::to_string_pretty(&dto)
-        .unwrap_or_else(|e| panic!("persist invariant: league DTO must serialize: {e}"))
+    serde_json::to_string_pretty(&dto).map_err(|e| {
+        vec![ValidationError::new(
+            "league",
+            format!("serialization refused: {e}"),
+        )]
+    })
 }
 
 fn profile_to_dto(p: &RulesProfile) -> ProfileDto {

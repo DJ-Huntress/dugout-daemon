@@ -31,6 +31,7 @@
 //! stdout here is a byte channel, and the `print_stdout` lint ban catches
 //! anyone turning it into a log).
 
+use content::library::ValidationError;
 use sim::replay::{self, ReplayFixture, StreamSpec};
 use std::io::Write;
 use std::process::ExitCode;
@@ -146,22 +147,31 @@ fn dump_games() -> std::io::Result<()> {
     out.flush()
 }
 
+/// Render collect-all validation errors for the CLI's stderr.
+fn render_errs(errs: &[ValidationError]) -> String {
+    errs.iter()
+        .map(|e| format!("{}: {}", e.path, e.message))
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
 /// Emit a generated pool league as `league.json` bytes on stdout.
 /// The bytes load through the T-164 loader unchanged — that identity
 /// is tested (persist), not asserted here.
-fn emit_pool(seed: u64, clubs: usize) -> std::io::Result<()> {
-    let pool = content::generator::generate_pool(seed, clubs);
-    let json = persist::library::league_to_json(&pool);
+fn emit_pool(seed: u64, clubs: usize) -> Result<(), String> {
+    let pool = content::generator::generate_pool(seed, clubs).map_err(|e| render_errs(&e))?;
+    let json = persist::library::league_to_json(&pool).map_err(|e| render_errs(&e))?;
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
-    out.write_all(json.as_bytes())?;
-    out.write_all(b"\n")
+    out.write_all(json.as_bytes())
+        .and_then(|()| out.write_all(b"\n"))
+        .map_err(|e| format!("stdout write failed (EPIPE? a pipe closed early): {e}"))
 }
 
 /// Print one deterministic pairing from the seed's pool. Pick only —
 /// running the game is the T-014 batch harness's verb (T-013 grill).
-fn emit_matchup(seed: u64, clubs: usize) -> std::io::Result<Option<()>> {
-    let pool = content::generator::generate_pool(seed, clubs);
+fn emit_matchup(seed: u64, clubs: usize) -> Result<Option<()>, String> {
+    let pool = content::generator::generate_pool(seed, clubs).map_err(|e| render_errs(&e))?;
     let Some((away, home)) = content::generator::pick_matchup(&pool, seed) else {
         return Ok(None);
     };
@@ -171,7 +181,8 @@ fn emit_matchup(seed: u64, clubs: usize) -> std::io::Result<Option<()>> {
         out,
         "MATCHUP seed={seed} away={} home={}",
         pool.teams[away].name, pool.teams[home].name
-    )?;
+    )
+    .map_err(|e| format!("stdout write failed (EPIPE? a pipe closed early): {e}"))?;
     Ok(Some(()))
 }
 
@@ -231,7 +242,7 @@ fn main() -> ExitCode {
         if args.next().is_some() {
             usage();
         }
-        let outcome = if is_pool {
+        let outcome: Result<Option<()>, String> = if is_pool {
             emit_pool(seed, clubs).map(|()| Some(()))
         } else {
             emit_matchup(seed, clubs)
@@ -243,7 +254,7 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
             Err(e) => {
-                eprintln!("harness: stdout write failed (EPIPE? a pipe closed early): {e}");
+                eprintln!("harness: {e}");
                 ExitCode::FAILURE
             }
         }
@@ -256,19 +267,36 @@ fn main() -> ExitCode {
 mod tests {
     use super::*;
 
+    /// Build pool bytes or report the failure (a `panic!` here is a
+    /// TEST failure report — the sanctioned kind; the library
+    /// surface itself is fallible, not failable).
+    fn pool_json(seed: u64, clubs: usize) -> String {
+        let built = match content::generator::generate_pool(seed, clubs) {
+            Ok(p) => p,
+            Err(e) => panic!("pool build failed: {}", render_errs(&e)),
+        };
+        match persist::library::league_to_json(&built) {
+            Ok(json) => json,
+            Err(e) => panic!("pool serialize failed: {}", render_errs(&e)),
+        }
+    }
+
     #[test]
     fn pool_json_is_byte_identical_in_process() {
         // Fast smoke of the double-run property for the new emitter
         // (the two-process gate contract stays dump-replay's).
-        let once = persist::library::league_to_json(&content::generator::generate_pool(9, 10));
-        let twice = persist::library::league_to_json(&content::generator::generate_pool(9, 10));
+        let once = pool_json(9, 10);
+        let twice = pool_json(9, 10);
         assert_eq!(once, twice);
         assert!(once.contains("\"kind\": \"league\""), "league envelope");
     }
 
     #[test]
     fn matchup_pick_is_deterministic() {
-        let pool = content::generator::generate_pool(5, 12);
+        let pool = match content::generator::generate_pool(5, 12) {
+            Ok(p) => p,
+            Err(e) => panic!("generator self-refused: {e:?}"),
+        };
         assert_eq!(
             content::generator::pick_matchup(&pool, 77),
             content::generator::pick_matchup(&pool, 77)

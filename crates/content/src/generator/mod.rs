@@ -31,6 +31,7 @@ mod names;
 use sim::rng::{Rng, derive_seed};
 
 use crate::attr::{ArsenalEntry, HitterAttrs, PitchType, PitchingAttrs, PlayerAttrs};
+use crate::library::ValidationError;
 use crate::library::ids::ContentId;
 use crate::library::league::League;
 use crate::library::profile::default_profile;
@@ -55,6 +56,10 @@ const BAND_MAX: u8 = 85;
 /// players under any degenerate 26/26 profile: two catchers, a corner
 /// crew, a middle-infield pair, three outfielders, and a two-man
 /// staff. Utilities carry the secondary the demo entries model.
+///
+/// This is the SHIPPED club shape, not a test fixture: the grill
+/// ruled one template and no knobs (size/mix knobs would be a new
+/// ruling with a consumer that asks for them).
 struct Slot {
     /// Id slug: `p.c07.c1` reads as club 7, catcher 1.
     slug: &'static str,
@@ -206,6 +211,21 @@ const BIAS_OUTFIELD: Bias = Bias {
     arm: 6,
 };
 
+/// The never-read arm of [`bias_for`] as DATA, not comment: pitchers
+/// draw from their own low hitting band upstream, so no bias value
+/// ever reaches them — the zeroed body says so in a form that
+/// outlives the comment (PR #43 review, 2027-01-01).
+const BIAS_UNUSED: Bias = Bias {
+    contact: 0,
+    power: 0,
+    eye: 0,
+    discipline: 0,
+    speed: 0,
+    baserunning: 0,
+    fielding: 0,
+    arm: 0,
+};
+
 fn bias_for(primary: Position) -> &'static Bias {
     match primary {
         Position::Catcher => &BIAS_CATCHER,
@@ -213,12 +233,8 @@ fn bias_for(primary: Position) -> &'static Bias {
         Position::SecondBase => &BIAS_SECOND_BASE,
         Position::ThirdBase => &BIAS_THIRD_BASE,
         Position::Shortstop => &BIAS_SHORTSTOP,
-        // Outfield shares one bias; `Pitcher` joins this arm because
-        // pitchers draw from their own low hitting band upstream —
-        // this value is never read for them.
-        Position::LeftField | Position::CenterField | Position::RightField | Position::Pitcher => {
-            &BIAS_OUTFIELD
-        }
+        Position::LeftField | Position::CenterField | Position::RightField => &BIAS_OUTFIELD,
+        Position::Pitcher => &BIAS_UNUSED,
     }
 }
 
@@ -292,14 +308,15 @@ fn jitter(rng: &mut Rng, n: u64) -> i16 {
 /// harness-side only), not a content law. Values below 2 produce a
 /// pool no matchup can use; [`pick_matchup`] reports that honestly.
 ///
-/// # Panics
+/// # Errors
 ///
-/// Only on a generator bug: the static ids this module builds are
-/// fixed strings whose legality is an invariant, checked loudly
-/// (never a content-driven path).
-#[must_use]
-pub fn generate_pool(pool_seed: u64, club_count: usize) -> League {
+/// Collect-all [`ValidationError`]s if the generator produces content
+/// violating its own id invariants — a generator bug, never an
+/// input-driven path. Errors are returned, not panicked: game-adjacent
+/// code does not crash to desktop (PR #43 review ruling, 2027-01-01).
+pub fn generate_pool(pool_seed: u64, club_count: usize) -> Result<League, Vec<ValidationError>> {
     let mut teams = Vec::with_capacity(club_count);
+    let mut errs = Vec::new();
     let mut used_players: Vec<String> = Vec::new();
     let mut used_clubs: Vec<String> = Vec::new();
     for i in 0..club_count {
@@ -312,21 +329,22 @@ pub fn generate_pool(pool_seed: u64, club_count: usize) -> League {
             i,
             &mut used_players,
             &mut used_clubs,
+            &mut errs,
         ));
     }
-    League {
-        // Readable generated ids: the id scheme is generator behavior
-        // (ids.rs, maintainer close 2026-12-22), and readable is
-        // self-documenting for the artifacts a human inspects.
-        id: ContentId::new("lg.gen.pool").unwrap_or_else(|e| {
-            panic!(
-                "generator invariant: static league id must be legal: {}",
-                e.message
-            )
-        }),
-        name: "Generated Pool League".to_owned(),
-        profile: default_profile(),
-        teams,
+    // Readable generated ids: the id scheme is generator behavior
+    // (ids.rs, maintainer close 2026-12-22), and readable is
+    // self-documenting for the artifacts a human inspects.
+    let id = cid_at("lg.gen.pool", "league.id", &mut errs);
+    if errs.is_empty() {
+        Ok(League {
+            id,
+            name: "Generated Pool League".to_owned(),
+            profile: default_profile(),
+            teams,
+        })
+    } else {
+        Err(errs)
     }
 }
 
@@ -334,6 +352,12 @@ pub fn generate_pool(pool_seed: u64, club_count: usize) -> League {
 /// has fewer than two teams. Same `(pool, pick_seed)` ⇒ same pairing;
 /// the pair is always two distinct clubs (the offset trick never
 /// revisits `away`).
+///
+/// This IS the shipped random-matchup picker (spec §8's charter verb,
+/// exposed as `harness matchup`). A season SCHEDULE is league-ops —
+/// league state with its own legality (balance, rest, venues),
+/// tape-logged like every league command (ADR-0009) — and would be a
+/// separate consumer of pools, not a successor to this function.
 #[must_use]
 pub fn pick_matchup(pool: &League, pick_seed: u64) -> Option<(usize, usize)> {
     let n = u64::try_from(pool.teams.len()).unwrap_or(0);
@@ -355,6 +379,7 @@ fn generate_club(
     index: usize,
     used_players: &mut Vec<String>,
     used_clubs: &mut Vec<String>,
+    errs: &mut Vec<ValidationError>,
 ) -> Team {
     // Club identity comes first so name order never shifts player
     // draws (the stream is positional like every tape).
@@ -364,10 +389,21 @@ fn generate_club(
     let club_offset = jitter(rng, 8);
     let mut players = Vec::with_capacity(ROSTER_TEMPLATE.len());
     for slot in &ROSTER_TEMPLATE {
-        players.push(generate_player(rng, index, slot, club_offset, used_players));
+        players.push(generate_player(
+            rng,
+            index,
+            slot,
+            club_offset,
+            used_players,
+            errs,
+        ));
     }
     Team {
-        id: read_cid(&format!("t.c{index:02}")),
+        id: cid_at(
+            &format!("t.c{index:02}"),
+            &format!("teams[{index}].id"),
+            errs,
+        ),
         name: club_name,
         roster: Roster { players },
     }
@@ -379,6 +415,7 @@ fn generate_player(
     slot: &Slot,
     club_offset: i16,
     used_players: &mut Vec<String>,
+    errs: &mut Vec<ValidationError>,
 ) -> Player {
     let is_pitcher = slot.primary == Position::Pitcher;
     let (bats, throws) = draw_hands(rng, slot.primary);
@@ -410,7 +447,11 @@ fn generate_player(
         }
     };
     Player {
-        id: read_cid(&format!("p.c{club:02}.{}", slot.slug)),
+        id: cid_at(
+            &format!("p.c{club:02}.{}", slot.slug),
+            &format!("teams[{club}].players.{}", slot.slug),
+            errs,
+        ),
         name: names::pick_player_name(rng, used_players),
         bats,
         throws,
@@ -496,16 +537,29 @@ fn draw_hands(rng: &mut Rng, primary: Position) -> (Bats, Throws) {
     (bats, throws)
 }
 
-/// [`ContentId`] for a generator-built string. Every id here is
-/// constructed from the static template, so an illegal one is a
-/// generator bug, not content — reported loudly, never papered over.
-fn read_cid(raw: &str) -> ContentId {
-    ContentId::new(raw).unwrap_or_else(|e| {
-        panic!(
-            "generator invariant: {raw:?} is not a legal content id: {}",
-            e.message
-        )
-    })
+/// [`ContentId`] for a generator-built string, collect-all style: an
+/// illegal id is a generator bug (the strings come from static
+/// template slugs), and it gets REPORTED like every other violation —
+/// plus a charset-legal placeholder so collection continues, the
+/// loader's own established trick (`cid_field` in persist). No panic
+/// on the library surface (PR #43 review ruling, 2027-01-01).
+fn cid_at(raw: &str, path: &str, errs: &mut Vec<ValidationError>) -> ContentId {
+    match ContentId::new(raw) {
+        Ok(id) => id,
+        Err(e) => {
+            errs.push(ValidationError::new(
+                path.to_owned(),
+                format!("generated id {raw:?} is not legal: {}", e.message),
+            ));
+            // Both fallbacks are statically legal strings; this
+            // mirrors persist::library::cid_field's house pattern.
+            ContentId::new("err.placeholder").unwrap_or_else(|_| {
+                ContentId::new("err0").unwrap_or_else(|e| {
+                    panic!("generator invariant: placeholder id legal: {}", e.message)
+                })
+            })
+        }
+    }
 }
 
 #[cfg(test)]
@@ -513,18 +567,27 @@ mod tests {
     use super::*;
     use sim::pitch::PitchFamily;
 
+    /// Test helper: the generator may never self-refuse; if it does,
+    /// the errors are the failure report.
+    fn pool(seed: u64, clubs: usize) -> League {
+        match generate_pool(seed, clubs) {
+            Ok(p) => p,
+            Err(e) => panic!("generator self-refused (seed {seed}, {clubs} clubs): {e:?}"),
+        }
+    }
+
     #[test]
     fn same_seed_same_pool_forever() {
         // The property the picker, the batch harness, and every
         // future bisect stand on.
         assert_eq!(
-            generate_pool(0xBEEF, 12),
-            generate_pool(0xBEEF, 12),
+            pool(0xBEEF, 12),
+            pool(0xBEEF, 12),
             "same seed must rebuild the identical pool"
         );
         assert_ne!(
-            generate_pool(0xBEEF, 12).teams[0],
-            generate_pool(0xCAFE, 12).teams[0],
+            pool(0xBEEF, 12).teams[0],
+            pool(0xCAFE, 12).teams[0],
             "different seeds must not replay the same club"
         );
     }
@@ -532,14 +595,16 @@ mod tests {
     #[test]
     fn pool_validates_through_the_model_gauntlet() {
         for count in [2, 12] {
-            let pool = generate_pool(7, count);
-            assert_eq!(pool.validate(), Vec::new(), "seed 7 count {count}");
+            match generate_pool(7, count) {
+                Ok(pool) => assert_eq!(pool.validate(), Vec::new(), "seed 7 count {count}"),
+                Err(e) => panic!("seed 7 count {count} self-refused: {e:?}"),
+            }
         }
     }
 
     #[test]
     fn template_shape_holds_for_every_club() {
-        let pool = generate_pool(42, 6);
+        let pool = pool(42, 6);
         assert_eq!(pool.teams.len(), 6);
         for team in &pool.teams {
             assert_eq!(team.roster.players.len(), 13, "{}", team.name);
@@ -573,7 +638,7 @@ mod tests {
 
     #[test]
     fn arsenals_obey_variant_law() {
-        let pool = generate_pool(99, 10);
+        let pool = pool(99, 10);
         let mut saw_four_seam = false;
         let mut saw_two_seam = false;
         let mut saw_slider = false;
@@ -622,7 +687,7 @@ mod tests {
 
     #[test]
     fn every_generated_value_sits_in_the_readability_band() {
-        let pool = generate_pool(5, 8);
+        let pool = pool(5, 8);
         for team in &pool.teams {
             for p in &team.roster.players {
                 let h = &p.attrs.hitting;
@@ -649,7 +714,7 @@ mod tests {
 
     #[test]
     fn names_are_unique_pool_wide() {
-        let pool = generate_pool(31, 30); // charter max: 390 players
+        let pool = pool(31, 30); // charter max: 390 players
         let mut seen: Vec<&str> = Vec::new();
         for team in &pool.teams {
             assert!(
@@ -671,7 +736,7 @@ mod tests {
 
     #[test]
     fn pick_matchup_is_deterministic_legal_and_symmetric() {
-        let pool = generate_pool(1234, 12);
+        let pool = pool(1234, 12);
         let once = pick_matchup(&pool, 77);
         assert_eq!(
             once,
@@ -699,8 +764,8 @@ mod tests {
 
     #[test]
     fn pick_matchup_refuses_unpairable_pools() {
-        assert_eq!(pick_matchup(&generate_pool(1, 1), 2), None);
-        assert_eq!(pick_matchup(&generate_pool(1, 0), 2), None);
+        assert_eq!(pick_matchup(&pool(1, 1), 2), None);
+        assert_eq!(pick_matchup(&pool(1, 0), 2), None);
     }
 
     #[test]

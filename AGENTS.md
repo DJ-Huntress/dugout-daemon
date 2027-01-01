@@ -70,6 +70,11 @@ Agents write the code; the maintainer reviews.
   (`.github/workflows/**`, `supply-chain/**`, `Cargo.toml`,
   `rust-toolchain.toml`, `deny.toml`, `.gitignore`) are maintainer-gated —
   propose, don't land.
+- **No crash-to-desktop (2027-01-01 review ruling):** library and
+  game-adjacent code returns errors; it does not panic. `panic!` is
+  for statically-unreachable fallbacks inside house patterns (loader
+  placeholder ids) and test failure reports — when an API could
+  fail, it is fallible even if today's inputs say it won't.
 - **Never edit the README disclaimer block** (between its markers) or any
   prose that claims what a human did. Propose wording in chat.
 - `cargo vet` green means **a current provenance decision is recorded** —

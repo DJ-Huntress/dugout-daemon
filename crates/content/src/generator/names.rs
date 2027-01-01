@@ -198,10 +198,12 @@ const CLUB_MASCOTS: &[&str] = &[
 ];
 
 /// Pick a unique `First Last` from the pools. Uniqueness is pool-wide
-/// (tracked by the caller's `used` list); collisions linear-probe to
-/// the next combination, and the probe re-rolls its base after a
-/// full lap, so the loop always ends — and never wanders differently
-/// on two machines, because the "re-roll" is the seeded stream too.
+/// (tracked by the caller's `used` list): two clubs sharing a player
+/// display name is a bug a human would see, so the probe is a content
+/// law, not a rarity hedge — with the combination space dwarfling
+/// demand it usually advances zero steps, but the expected ~11
+/// birthday collisions per full charter pool are exactly what it
+/// absorbs.
 pub(super) fn pick_player_name(rng: &mut Rng, used: &mut Vec<String>) -> String {
     pick_unique(rng, used, FIRST_NAMES, LAST_NAMES)
 }
@@ -213,26 +215,46 @@ pub(super) fn pick_club_name(rng: &mut Rng, used: &mut Vec<String>) -> String {
 
 fn pick_unique(rng: &mut Rng, used: &mut Vec<String>, firsts: &[&str], lasts: &[&str]) -> String {
     let combos = u64::try_from(firsts.len()).unwrap_or(1) * u64::try_from(lasts.len()).unwrap_or(1);
-    let mut base = rng.next_u64() % combos;
-    loop {
-        for step in 0..combos {
-            let idx = (base + step) % combos;
-            let f =
-                firsts[usize::try_from(idx / u64::try_from(lasts.len()).unwrap_or(1)).unwrap_or(0)];
-            let l =
-                lasts[usize::try_from(idx % u64::try_from(lasts.len()).unwrap_or(1)).unwrap_or(0)];
-            let name = format!("{f} {l}");
-            if !used.contains(&name) {
-                used.push(name.clone());
-                return name;
-            }
+    let base = rng.next_u64() % combos;
+    // One linear lap from a seeded start: under the tested capacity
+    // invariant (combinations >> demand) a free combination always
+    // exists, so the first lap always returns.
+    for step in 0..combos {
+        let name = compose(firsts, lasts, (base + step) % combos);
+        if !used.contains(&name) {
+            used.push(name.clone());
+            return name;
         }
-        // Every combination taken (or a pathological collision
-        // window): re-roll the base from the same seeded stream and
-        // lap again — progress is guaranteed once any slot frees,
-        // and capacity is asserted well clear in tests.
-        base = rng.next_u64() % combos;
     }
+    // Unreachable under that invariant — kept total anyway with a
+    // deterministic numeric suffix (terminates; no re-roll loop;
+    // PR #43 review simplification, 2027-01-01).
+    let root = compose(firsts, lasts, base);
+    let mut n = 2u32;
+    loop {
+        let candidate = format!("{root} {n}");
+        if !used.contains(&candidate) {
+            used.push(candidate.clone());
+            return candidate;
+        }
+        n += 1;
+    }
+}
+
+/// Deterministic combination for an index; the fallbacks are
+/// unreachable under the capacity test and exist so indexing cannot
+/// panic on the library surface (2027-01-01 review ruling).
+fn compose(firsts: &[&str], lasts: &[&str], idx: u64) -> String {
+    let l = u64::try_from(lasts.len()).unwrap_or(1);
+    let f = firsts
+        .get(usize::try_from(idx / l).unwrap_or(0))
+        .copied()
+        .unwrap_or("Nameless");
+    let last = lasts
+        .get(usize::try_from(idx % l).unwrap_or(0))
+        .copied()
+        .unwrap_or("Absent");
+    format!("{f} {last}")
 }
 
 #[cfg(test)]

@@ -84,8 +84,14 @@ fn generated_pool_round_trips_through_the_loader_bytes() {
     // proof for the whole "one gauntlet" posture.
     use content::generator::generate_pool;
     use persist::library::league_to_json;
-    let pool = generate_pool(0xC0FFEE, 4);
-    let json = league_to_json(&pool);
+    let pool = match generate_pool(0xC0FFEE, 4) {
+        Ok(p) => p,
+        Err(e) => panic!("generator self-refused:\n{}", err_haystack(&e)),
+    };
+    let json = match league_to_json(&pool) {
+        Ok(j) => j,
+        Err(e) => panic!("generated pool must serialize:\n{}", err_haystack(&e)),
+    };
     let s = Scratch::new("gen-pool");
     let file = s.path.join("league.json");
     fs::write(&file, &json).unwrap_or_else(|e| panic!("write generated pool: {e}"));
@@ -97,9 +103,12 @@ fn generated_pool_round_trips_through_the_loader_bytes() {
         loaded, pool,
         "loader must return the generator's exact value"
     );
+    let again = match league_to_json(&loaded) {
+        Ok(j) => j,
+        Err(e) => panic!("loaded pool must re-serialize:\n{}", err_haystack(&e)),
+    };
     assert_eq!(
-        league_to_json(&loaded),
-        json,
+        again, json,
         "write -> load -> write is byte-identical (one schema, no drift)"
     );
 }
