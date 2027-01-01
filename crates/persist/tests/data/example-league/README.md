@@ -28,16 +28,17 @@ hitting numbers sit lowest because they are pitchers, not as filler:
 the hitting block is universal, and the no-DH game nobody anticipated
 must find drawable numbers.
 
-**Pitching shape (grill ruling 2026-12-30):** only the four listed
-pitchers carry pitching blocks. Each staff pairs a finesse lefty
+**Pitching shape (grill ruling 2026-12-30; variant tokens per the T-013
+grill 2026-12-31):** only the four listed pitchers carry pitching
+blocks. Each staff pairs a finesse lefty
 (Iris Vale: command 72 over velo 48) with a power righty (Hank Soper:
 velo 78 over command 52; Ole Sandvik the workhorse; Kestrel Nash the
-complete ace, command 76). Arsenals ship the §7 default order:
-fastball, breaking, offspeed.
+complete ace, command 76). Arsenals ship the §7 default order on the
+variant taxonomy: four_seam, slider, changeup.
 
 **Pinned spot values** (loader tests hold these bytes to their
 documented meaning): `p.rb.cf` speed 82; `p.dy.p1` pitching
-command 76, fastball velo 72.
+command 76, four_seam velo 72.
 
 Calibration is NOT done here: T-016 tunes curves, not players. These
 values are demo-quality tuning, unwitnessed until the sim reads them

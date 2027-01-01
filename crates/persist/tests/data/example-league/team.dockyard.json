@@ -14,14 +14,14 @@
     { "id": "p.dy.rf", "name": "Lena Ferro", "bats": "switch", "throws": "left", "primary": "right_field", "hitting": { "contact": 60, "power": 40, "eye": 58, "discipline": 56, "speed": 74, "baserunning": 72, "fielding": 62, "arm": 60 } },
     { "id": "p.dy.u2", "name": "Tom Aldea", "bats": "right", "throws": "right", "primary": "second_base", "hitting": { "contact": 58, "power": 40, "eye": 52, "discipline": 50, "speed": 52, "baserunning": 50, "fielding": 60, "arm": 56 } },
     { "id": "p.dy.p1", "name": "Kestrel Nash", "bats": "left", "throws": "left", "primary": "pitcher", "hitting": { "contact": 48, "power": 30, "eye": 44, "discipline": 42, "speed": 50, "baserunning": 52, "fielding": 52, "arm": 50 }, "pitching": { "command": 76, "stamina": 72, "pickoff": 66, "arsenal": [
-      { "kind": "fastball", "velo": 72, "movement": 70, "command": 74 },
-      { "kind": "breaking", "velo": 62, "movement": 76, "command": 70 },
-      { "kind": "offspeed", "velo": 56, "movement": 66, "command": 68 }
+      { "kind": "four_seam", "velo": 72, "movement": 70, "command": 74 },
+      { "kind": "slider", "velo": 62, "movement": 76, "command": 70 },
+      { "kind": "changeup", "velo": 56, "movement": 66, "command": 68 }
     ] } },
     { "id": "p.dy.p2", "name": "Ole Sandvik", "bats": "right", "throws": "right", "primary": "pitcher", "hitting": { "contact": 42, "power": 36, "eye": 40, "discipline": 44, "speed": 34, "baserunning": 38, "fielding": 48, "arm": 58 }, "pitching": { "command": 60, "stamina": 78, "pickoff": 52, "arsenal": [
-      { "kind": "fastball", "velo": 70, "movement": 58, "command": 58 },
-      { "kind": "breaking", "velo": 60, "movement": 62, "command": 56 },
-      { "kind": "offspeed", "velo": 52, "movement": 54, "command": 54 }
+      { "kind": "four_seam", "velo": 70, "movement": 58, "command": 58 },
+      { "kind": "slider", "velo": 60, "movement": 62, "command": 56 },
+      { "kind": "changeup", "velo": 52, "movement": 54, "command": 54 }
     ] } },
     { "id": "p.dy.u1", "name": "Pip Harlow", "bats": "right", "throws": "right", "primary": "third_base", "secondary": "first_base", "hitting": { "contact": 54, "power": 56, "eye": 46, "discipline": 42, "speed": 44, "baserunning": 42, "fielding": 58, "arm": 62 } },
     { "id": "p.dy.c2", "name": "Vera Lindqvist", "bats": "right", "throws": "right", "primary": "catcher", "hitting": { "contact": 52, "power": 46, "eye": 54, "discipline": 56, "speed": 38, "baserunning": 40, "fielding": 64, "arm": 66 } }

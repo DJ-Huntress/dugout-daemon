@@ -11,8 +11,11 @@
 //!   2026-12-30): 8 hitter attributes carried by **every** player,
 //!   3 pitcher globals, and a pitcher **arsenal** as data — one
 //!   [`ArsenalEntry`] per pitch, `{kind, velo, movement, command}` over
-//!   the sim's own [`PitchType`] taxonomy (T-011 grill: one taxonomy,
-//!   no content-level tag to drift).
+//!   the sim's variant-level [`PitchType`] taxonomy (T-011 grill: one
+//!   taxonomy, no content-level tag to drift; T-013 grill 2026-12-31:
+//!   the taxonomy went variant-level — four-seam, two-seam, slider,
+//!   curve, change-up, append-only — which retired the sibling
+//!   label-field plan: the kind IS the label).
 //! * **The hitting block is universal** (maintainer ruling, PR #37
 //!   review): teams are rules-agnostic content (ADR-0017/0009), so a
 //!   player object can meet any ruleset the consumer chooses — a
@@ -101,10 +104,12 @@ impl HitterAttrs {
 
 /// One pitch in a pitcher's data-defined **Arsenal Entry** (GLOSSARY:
 /// an element of the pitcher's **Arsenal**). The §7 triple: velo,
-/// movement, command — over the sim's [`PitchType`] taxonomy.
+/// movement, command — over the sim's variant-level [`PitchType`]
+/// taxonomy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ArsenalEntry {
-    /// Pitch identity — the sim's own taxonomy (T-011 grill ruling 5).
+    /// Pitch identity — the sim's own variant taxonomy (T-011 grill 5,
+    /// variant granularity per the T-013 grill).
     pub kind: PitchType,
     /// Velo — velocity, 0–100.
     pub velo: u8,
@@ -130,7 +135,7 @@ impl ArsenalEntry {
 }
 
 /// The §7 pitcher side: three globals plus the arsenal data list
-/// (default three: fastball + breaking + offspeed — data guidance,
+/// (default three: four-seam + slider + change-up — data guidance,
 /// not a validation rule; a two-pitch arm is legal content). The
 /// former `fielding (mound)` global is **deleted** by the PR #37
 /// review ruling: the mound is a Position, and mound defense draws on
@@ -143,13 +148,17 @@ pub struct PitchingAttrs {
     pub stamina: u8,
     /// Pickoff — the hold/pickoff adjudication input.
     pub pickoff: u8,
-    /// The **Arsenal**: non-empty, no repeated [`PitchType`].
+    /// The **Arsenal**: non-empty, no repeated [`PitchType`] variant —
+    /// *a pitcher doesn't carry the same pitch twice* (the rationale
+    /// the T-012 cost audit said this law was missing, earned at the
+    /// T-013 grill: same-family pairs like slider + curve are two
+    /// distinct kinds, so the law no longer costs anything real).
     pub arsenal: Vec<ArsenalEntry>,
 }
 
 impl PitchingAttrs {
     /// Collect findings: off-scale globals, empty arsenal, duplicate
-    /// pitch kinds, off-scale entry components.
+    /// pitch variants, off-scale entry components.
     #[must_use]
     pub fn validate(&self, path: &str) -> Vec<ValidationError> {
         let mut out = Vec::new();
@@ -169,7 +178,7 @@ impl PitchingAttrs {
                 if a.kind == b.kind {
                     out.push(ValidationError::new(
                         format!("{path}.arsenal[{j}].kind"),
-                        format!("pitch kind {} repeats in the arsenal", a.kind.as_str()),
+                        format!("pitch variant {} repeats in the arsenal", a.kind.as_str()),
                     ));
                 }
             }
@@ -257,12 +266,24 @@ mod tests {
         let p = PlayerAttrs {
             hitting: hitter_all(100),
             pitching: Some(pitcher(vec![
-                entry(PitchType::Fastball),
-                entry(PitchType::Breaking),
-                entry(PitchType::Offspeed),
+                entry(PitchType::FourSeam),
+                entry(PitchType::Slider),
+                entry(PitchType::Changeup),
             ])),
         };
         assert_eq!(p.validate("player"), Vec::new());
+    }
+
+    #[test]
+    fn same_family_pair_is_ordinary_content() {
+        // T-013 grill: slider + curve are distinct variants of one
+        // family — legal, and the whole point of variant granularity.
+        let p = pitcher(vec![
+            entry(PitchType::FourSeam),
+            entry(PitchType::Slider),
+            entry(PitchType::Curve),
+        ]);
+        assert_eq!(p.validate("p.pitching"), Vec::new());
     }
 
     #[test]
@@ -289,11 +310,11 @@ mod tests {
     }
 
     #[test]
-    fn duplicate_pitch_kind_is_flagged_at_the_second_entry() {
+    fn duplicate_pitch_variant_is_flagged_at_the_second_entry() {
         let p = pitcher(vec![
-            entry(PitchType::Fastball),
-            entry(PitchType::Offspeed),
-            entry(PitchType::Fastball),
+            entry(PitchType::FourSeam),
+            entry(PitchType::Changeup),
+            entry(PitchType::FourSeam),
         ]);
         let findings = p.validate("p.pitching");
         assert_eq!(findings.len(), 1);
@@ -302,7 +323,7 @@ mod tests {
 
     #[test]
     fn arsenal_entry_components_are_scale_checked() {
-        let mut e = entry(PitchType::Breaking);
+        let mut e = entry(PitchType::Slider);
         e.movement = 101;
         let findings = e.validate("a[0]");
         assert_eq!(findings.len(), 1);
@@ -321,7 +342,7 @@ mod tests {
         };
         let p = PlayerAttrs {
             hitting: hitter_all(20),
-            pitching: Some(pitcher(vec![entry(PitchType::Fastball)])),
+            pitching: Some(pitcher(vec![entry(PitchType::FourSeam)])),
         };
         assert_eq!(h.validate("h"), Vec::new());
         assert_eq!(p.validate("p"), Vec::new());

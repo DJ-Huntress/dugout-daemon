@@ -450,15 +450,19 @@ fn pitching_from_dto(
     let mut arsenal = Vec::with_capacity(d.arsenal.len());
     for (j, a) in d.arsenal.iter().enumerate() {
         let kind = match a.kind.as_str() {
-            "fastball" => PitchType::Fastball,
-            "breaking" => PitchType::Breaking,
-            "offspeed" => PitchType::Offspeed,
+            "four_seam" => PitchType::FourSeam,
+            "slider" => PitchType::Slider,
+            "changeup" => PitchType::Changeup,
+            "two_seam" => PitchType::TwoSeam,
+            "curve" => PitchType::Curve,
             other => {
                 errs.push(ValidationError::new(
                     format!("{path}.pitching.arsenal[{j}].kind"),
-                    format!("unknown pitch kind {other:?} (known: fastball, breaking, offspeed)"),
+                    format!(
+                        "unknown pitch kind {other:?} (known: four_seam, slider, changeup, two_seam, curve)"
+                    ),
                 ));
-                PitchType::Fastball
+                PitchType::FourSeam
             }
         };
         arsenal.push(ArsenalEntry {

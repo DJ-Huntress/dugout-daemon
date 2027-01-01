@@ -380,7 +380,8 @@ fn hsum(team: &Team, pick: fn(&content::attr::HitterAttrs) -> u8) -> u32 {
 #[test]
 fn pitching_blocks_follow_the_demo_shape() {
     // Grill ruling 2026-12-30: demo pitching scope is pitchers only;
-    // arsenals ship the §7 default order (fastball, breaking, offspeed).
+    // arsenals ship the §7 default order on the variant taxonomy
+    // (four_seam, slider, changeup — T-013 grill retoken).
     let lib = match load_library(&fixture_dir()) {
         Ok(l) => l,
         Err(e) => panic!("example league must load clean:\n{}", err_haystack(&e)),
@@ -394,7 +395,7 @@ fn pitching_blocks_follow_the_demo_shape() {
                 let kinds: Vec<&str> = pitching.arsenal.iter().map(|a| a.kind.as_str()).collect();
                 assert_eq!(
                     kinds,
-                    ["fastball", "breaking", "offspeed"],
+                    ["four_seam", "slider", "changeup"],
                     "{}: the §7 default arsenal",
                     p.id.as_str()
                 );
@@ -535,7 +536,7 @@ fn unknown_pitch_kind_refuses() {
     s.copy_fixture();
     s.tamper(
         "league.json",
-        "\"kind\": \"breaking\"",
+        "\"kind\": \"slider\"",
         "\"kind\": \"screwballer\"",
     );
     let errs = load_expect_errs(&s);
@@ -545,7 +546,7 @@ fn unknown_pitch_kind_refuses() {
         "token + offender named: {h}"
     );
     assert!(
-        h.contains("fastball, breaking, offspeed"),
+        h.contains("four_seam, slider, changeup, two_seam, curve"),
         "known tokens listed: {h}"
     );
     assert!(h.contains("arsenal[1].kind"), "path reaches the entry: {h}");
