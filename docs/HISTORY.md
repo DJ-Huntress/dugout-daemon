@@ -4,6 +4,33 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2027-01-01 — Construction attaches to the struct (PR #44 design round)
+
+Maintainer review of #43 asked: could `cid_at` just return `Result`
+(check where the value is used), ideally via `FromStr` rather than a
+bespoke helper? Agreed — a function whose sole job is building a
+`ContentId` belongs on `ContentId` — with the recording duty kept
+separate, so the helper can't masquerade as a constructor:
+
+- `impl FromStr for ContentId` delegates to `new` (one legality law,
+  two spellings; `new` stays canonical for its documented `# Errors`;
+  test pins the agreement).
+- `ContentId::record(res, path, errs)` — the collect-all RECORDING
+  sink: pass construction through (callers write `raw.parse()`),
+  record failures re-pathed via the new `ValidationError::with_path`,
+  yield the discarded-path placeholder. Both bespoke helpers
+  (`generator::cid_at`, `persist::cid_field` — five loader sites)
+  retired into `record` + `FromStr`; loader/generator now share one
+  recording vocabulary and every call site shows its own construction.
+- **Harness CLI:** `Result<Option<()>, String>` retired — the
+  maintainer's "Option over unit feels logically strange" was exactly
+  right (and `bool` would be worse: a flag where main needs the
+  pair). `run_pool_verb` builds the pool ONCE and matches the
+  picker's own `Option<(away, home)>` where the meaning lives;
+  writers are plain io; every failure path prints a message and
+  exits nonzero (review also surfaced a stale-binary `101` red
+  herring — fresh binary verified: bad input → exit 2 + message).
+
 ## 2027-01-01 — T-013 panic pass: zero explicit panics on the shipped surface
 
 Maintainer posture, ruled while reviewing PR #43: a shipped program

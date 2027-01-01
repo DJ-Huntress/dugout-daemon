@@ -342,7 +342,7 @@ pub fn generate_pool(pool_seed: u64, club_count: usize) -> Result<League, Vec<Va
     // Readable generated ids: the id scheme is generator behavior
     // (ids.rs, maintainer close 2026-12-22), and readable is
     // self-documenting for the artifacts a human inspects.
-    let id = cid_at("lg.gen.pool", "league.id", &mut errs);
+    let id = ContentId::record("lg.gen.pool".parse(), "league.id", &mut errs);
     if errs.is_empty() {
         Ok(League {
             id,
@@ -406,9 +406,9 @@ fn generate_club(
         ));
     }
     Team {
-        id: cid_at(
-            &format!("t.c{index:02}"),
-            &format!("teams[{index}].id"),
+        id: ContentId::record(
+            format!("t.c{index:02}").parse(),
+            format!("teams[{index}].id"),
             errs,
         ),
         name: club_name,
@@ -454,9 +454,9 @@ fn generate_player(
         }
     };
     Player {
-        id: cid_at(
-            &format!("p.c{club:02}.{}", slot.slug),
-            &format!("teams[{club}].players.{}", slot.slug),
+        id: ContentId::record(
+            format!("p.c{club:02}.{}", slot.slug).parse(),
+            format!("teams[{club}].players.{}", slot.slug),
             errs,
         ),
         name: names::pick_player_name(rng, used_players),
@@ -542,25 +542,6 @@ fn draw_hands(rng: &mut Rng, primary: Position) -> (Bats, Throws) {
         Throws::Right
     };
     (bats, throws)
-}
-
-/// [`ContentId`] for a generator-built string, collect-all style: an
-/// illegal id is a generator bug (the strings come from static
-/// template slugs), and it gets REPORTED like every other violation —
-/// plus the declaration-legal placeholder (ids.rs owns the rules), so
-/// collection continues with no panic on the library surface
-/// (PR #43 review ruling, 2027-01-01).
-fn cid_at(raw: &str, path: &str, errs: &mut Vec<ValidationError>) -> ContentId {
-    match ContentId::new(raw) {
-        Ok(id) => id,
-        Err(e) => {
-            errs.push(ValidationError::new(
-                path.to_owned(),
-                format!("generated id {raw:?} is not legal: {}", e.message),
-            ));
-            ContentId::error_placeholder()
-        }
-    }
 }
 
 #[cfg(test)]

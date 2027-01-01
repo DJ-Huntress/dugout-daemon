@@ -69,6 +69,25 @@ impl ContentId {
         Self("err.placeholder".to_owned())
     }
 
+    /// The collect-all RECORDING sink — not a constructor: the
+    /// construction is the caller's (`raw.parse()` / `new`), this
+    /// hands back the id or records the failure (re-pathed onto the
+    /// field it came from) and yields the discarded-path
+    /// placeholder. Generator and loader share one recording
+    /// vocabulary (2027-01-01 review round: `cid_at`/`cid_field`
+    /// retired into this method + `FromStr`).
+    #[must_use]
+    pub fn record(
+        res: Result<Self, ValidationError>,
+        path: impl Into<String>,
+        errs: &mut Vec<ValidationError>,
+    ) -> Self {
+        res.unwrap_or_else(|e| {
+            errs.push(e.with_path(path));
+            Self::error_placeholder()
+        })
+    }
+
     /// Validate and construct.
     ///
     /// # Errors
@@ -120,9 +139,32 @@ impl ContentId {
     }
 }
 
+/// Construction attaches to the struct (2027-01-01 review round):
+/// `str::parse::<ContentId>()` is the idiomatic spelling of the one
+/// legality law, delegating to [`ContentId::new`] so there is a
+/// single source of truth — `new` stays canonical for documented
+/// `# Errors` and readable concrete call sites.
+impl std::str::FromStr for ContentId {
+    type Err = ValidationError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::new(s)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn from_str_and_new_agree() {
+        // One law, two spellings.
+        assert_eq!(
+            "lg.demo".parse::<ContentId>().ok(),
+            ContentId::new("lg.demo").ok()
+        );
+        assert!("BAD ID!".parse::<ContentId>().is_err());
+    }
 
     #[test]
     fn error_placeholder_is_legal_under_its_own_rules() {
