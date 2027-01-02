@@ -4,6 +4,24 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2027-01-02 — T-014 MERGED `a0ca7ad` (#46); GitHub review workflow ratified standing policy
+
+T-014 landed as a merge commit: 13 commits (4 task + 9 review-round).
+Cursor moves to T-015 (real numbers: the preset payload + CI green
+ride it, per the grill ledger). The task's review history doubles as
+the workflow's first full exercise: three rounds, 14 line comments —
+three reviewer corrections adopted outright (foul-tip fixture,
+lossy-path retargeting, flag-as-text), two pushes-back accepted
+(wrongly-anchored dropped-K comment, foul-fly-vs-tip precision), two
+deferrals parked with named triggers (IDEAS).
+
+**Ratified (maintainer, 2027-01-02): "using github review comments
+worked quite well… keep them."** The workflow promotes to AGENTS
+standing policy — batched fetch, threaded replies (`body` field),
+change/push-back/ask conduct, maintainer resolves threads (agent
+never), merge human-only, and the pending-review API-blindspot
+lesson. Per-round laws stay in the entry above.
+
 ## 2027-01-02 — T-014 review round: table-of-record law, machine-faithful
 fixtures, loud-if-reachable doctrine, argv path law
 
