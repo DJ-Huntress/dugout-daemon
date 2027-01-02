@@ -973,6 +973,34 @@ rows need no new entry).
   the fuzzing plan in `docs/TESTING-CI.md` — same harness-shape work,
   one investigation, two tools.
 
+### stats consumer crate (`Tally` + fold extraction) (review round, 2027-01-02)
+- **Route:** packaging candidate. `Tally`/`fold_game` (`harness/src/stats.rs`)
+  is already the pure seam extraction needs — decoded `GameRecord`
+  in, §9 counts out, no `sim` import — so the lift to a lib crate is
+  mechanical when the day comes. `PaOutcome`/`OutKind` stay private
+  then (internal scoring law, not API).
+- **Why parked now:** `harness` is a bin crate (nothing can depend on
+  it) but there is also no consumer OUTSIDE the harness yet — a
+  crate with one consumer is speculative packaging.
+- **Promote when:** the first non-harness consumer exists (M2-6
+  feed/seats is the likely first); the extraction carries the small
+  safe-divide helper (the 0-denominator law inside `Tally::metric`)
+  out with it — same trigger, one move.
+
+### `strum` `EnumIter` for wire-domain iteration (review round, 2027-01-02)
+- **Route:** dependency candidate; the door is the dependency ledger
+  (a `DEPENDENCIES.md` row + an ADR-0029 vet provenance record,
+  maintainer-logged) plus the proc-macro chain it drags in.
+- **Why parked now:** the house `ALL`-const pattern (PitchType/Field/
+  TeamIndex/Metric, extended to the five wire-mapped enums
+  2027-01-02) covers every iteration we do today at zero dependency,
+  and the append-only taxonomy law makes each list-edit a
+  review-visible diff.
+- **Promote when:** a variant addition ships with its `ALL` list
+  stale (the rot case bites once for real), OR iteration demand
+  spreads beyond the wire domain to several further enums; propose
+  then with the exact vet command ready.
+
 ## C. Deliberately never (unless the trunk re-decides)
 
 - **Emergent/physics staging** — killed by ADR-0015 (tape-contradiction sin). Re-raise only via superseding ADR.

@@ -4,6 +4,57 @@ Full dated narrative of every decision & finding — the session record.
 AGENTS.md keeps only active state and standing policy (context-hygiene split,
 2026-12-18). Newest first. Nothing here is auto-loaded; grep freely.
 
+## 2027-01-02 — T-014 review round: table-of-record law, machine-faithful
+fixtures, loud-if-reachable doctrine, argv path law
+
+PR #46's review arrived as thirteen line comments — the repo's first
+multi-thread review round conducted entirely through threaded API
+replies (transport lesson recorded locally: an UNSUBMITTED review is
+invisible to every API; pending ≠ sent). The maintainer's eyes
+caught real defects; the rulings that came out of the exchanges:
+
+- **Table-of-record law (wire codes).** A wire value is *born* in
+  `persist::game_record::codes`; maps and encoders only ever NAME
+  constants — never hold a literal. The pre-round state
+  (`BASE_HOME` named, neighbors literal) was the live drift risk the
+  review predicted; the table is now complete (bases, advance
+  causes, out causes, winner byte) and every map is literal-free.
+  The fixed-width readers unified the same issue's other way: all
+  lengths fill `[u8; N]` via `copy_from_slice`, whose length panic is
+  unfired by construction (`take(n)` returns exactly n bytes).
+- **House `ALL` pattern, extended.** Domain iteration stays
+  zero-dependency: `ALL` const arrays (pattern precedents:
+  `PitchType`, `Field`, `TeamIndex`, `Metric`) added for `Verdict`,
+  `CallKind`, `Base`, `AdvanceCause`, `OutCause`; the wire domain
+  test iterates every family in full instead of six probes. strum
+  parked (IDEAS) with its promote trigger.
+- **Machine-faithful fixtures.** A caught foul tip is a
+  SwingAndMiss strike — `machine_event` law, not reviewer opinion;
+  the review caught a fixture encoding a pitch the machine cannot
+  emit. The fold's `TipK` arm was deleted with it: the consumer may
+  not believe out-of-law encodings. The round also surfaced the
+  coverage gap behind it (dropped-third-strike fold untested) — now
+  covered, including the rules note that a CALLED third strike is
+  equally droppable (5.05(a)(2)). Precision kept: a caught foul
+  FLY retires the batter; it is the foul TIP that never does.
+- **Loud-if-reachable doctrine.** For structurally-impossible
+  branches the ruling landed as: unreachable by design, and if it
+  ever becomes reachable it must fail LOUD. Silent substitutes
+  (`unwrap_or` defaults, fill-loop fallbacks) rejected outright —
+  named `map_err` refusals that propagate (batch stops naming the
+  game; preset refuses as a validation finding).
+- **argv path law.** Paths cross to the filesystem as `OsString` —
+  never lossily decoded (Linux filenames may carry non-UTF-8 bytes;
+  Windows unpaired surrogates; a lossy conversion would confidently
+  retarget a real path). Text-only slots decode STRICTLY (invalid
+  bytes refuse as what they are: not a verb, not a number). This
+  replaced the same-day `args()` → `args_os`+lossy first fix — the
+  reviewer's counterexample earned the better design.
+
+Reviewer-side retraction recorded with credit: the "dropped third
+strike" comment anchored on the wrong fixture, but the instinct
+behind it (fixtures should be plays) found the real missing cover.
+
 ## 2027-01-01 — T-014 grill: game bytes born — slot identity, lossless records, batch mechanism
 
 T-013 merged (`0ccc2e5` — PRs #43/#44/#45 as one landed story) and the
