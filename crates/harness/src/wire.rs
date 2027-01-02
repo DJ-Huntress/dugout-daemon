@@ -85,29 +85,29 @@ pub const fn verdict(v: Verdict) -> u8 {
 #[must_use]
 pub const fn base(b: Base) -> u8 {
     match b {
-        Base::First => 0,
-        Base::Second => 1,
-        Base::Third => 2,
+        Base::First => codes::BASE_FIRST,
+        Base::Second => codes::BASE_SECOND,
+        Base::Third => codes::BASE_THIRD,
         Base::Home => codes::BASE_HOME,
     }
 }
 
 const fn advance_cause(c: AdvanceCause) -> u8 {
     match c {
-        AdvanceCause::OnHit => 0,
-        AdvanceCause::OnThrow => 1,
-        AdvanceCause::OnError => 2,
-        AdvanceCause::OnCatch => 3,
+        AdvanceCause::OnHit => codes::CAUSE_ON_HIT,
+        AdvanceCause::OnThrow => codes::CAUSE_ON_THROW,
+        AdvanceCause::OnError => codes::CAUSE_ON_ERROR,
+        AdvanceCause::OnCatch => codes::CAUSE_ON_CATCH,
         AdvanceCause::Steal => codes::CAUSE_STEAL,
-        AdvanceCause::WildPitch => 5,
-        AdvanceCause::PassedBall => 6,
+        AdvanceCause::WildPitch => codes::CAUSE_WILD_PITCH,
+        AdvanceCause::PassedBall => codes::CAUSE_PASSED_BALL,
     }
 }
 
 const fn out_cause(c: OutCause) -> u8 {
     match c {
-        OutCause::Force => 0,
-        OutCause::Tag => 1,
+        OutCause::Force => codes::OUT_CAUSE_FORCE,
+        OutCause::Tag => codes::OUT_CAUSE_TAG,
         OutCause::CaughtStealing => codes::OUT_CAUSE_CAUGHT_STEALING,
     }
 }
@@ -171,20 +171,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_verdict_code_is_in_the_wire_domain() {
-        // A probe per adjudication family (full exhaustiveness is the
-        // production match's job — this pins the domain bound).
-        for v in [
-            Verdict::Ball,
-            Verdict::Safe,
-            Verdict::Caught,
-            Verdict::HomeRun,
-            Verdict::Interference,
-            Verdict::DroppedThirdStrike,
-        ] {
+    fn every_domain_code_is_in_the_wire_domain() {
+        // Full-domain iteration (the house ALL pattern — no probe
+        // sampling): every variant of every mapped family must map
+        // inside its declared wire domain. The production match's
+        // exhaustiveness is the compile-time half of this gate.
+        for v in Verdict::ALL {
             assert!(
                 verdict(v) <= codes::MAX_VERDICT,
                 "verdict {v:?} out of domain"
+            );
+        }
+        for k in CallKind::ALL {
+            assert!(
+                call_kind(k) <= codes::MAX_CALL_KIND,
+                "call kind {k:?} out of domain"
+            );
+        }
+        for b in Base::ALL {
+            assert!(base(b) <= codes::BASE_HOME, "base {b:?} out of domain");
+        }
+        for c in AdvanceCause::ALL {
+            assert!(
+                advance_cause(c) <= codes::MAX_ADVANCE_CAUSE,
+                "advance cause {c:?} out of domain"
+            );
+        }
+        for c in OutCause::ALL {
+            assert!(
+                out_cause(c) <= codes::MAX_OUT_CAUSE,
+                "out cause {c:?} out of domain"
             );
         }
     }
