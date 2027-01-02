@@ -245,7 +245,14 @@ fn run_pool_verb(is_pool: bool, seed: u64, clubs: usize) -> ExitCode {
 }
 
 fn main() -> ExitCode {
-    let mut args = std::env::args().skip(1);
+    // args_os + lossy, not args(): the plain args iterator PANICS on
+    // a non-UTF-8 argument (iterator-side, message names the byte
+    // index, not the argument). Blast radius today is manual harness
+    // runs, but a dev tool refusing one weird arg beats a panic
+    // (and the harness keeps a zero-panic surface even in main).
+    let mut args = std::env::args_os()
+        .skip(1)
+        .map(|a| a.to_string_lossy().into_owned());
     let first = args.next();
     if first.as_deref() == Some("dump-replay") && args.next().is_none() {
         match dump_replay() {

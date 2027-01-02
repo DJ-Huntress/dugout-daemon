@@ -248,11 +248,17 @@ fn lineup_law(away: &Team, home: &Team, profile: &RulesProfile) -> Result<GameSe
             .map(|&i| idx(i))
             .collect::<Result<_, _>>()?;
         defense.insert(0, idx(pitcher)?); // Field::Pitcher is index 0
-        // Length is structural (built from two fixed slices), so the
-        // fallback can never run; infallible by declaration per the
-        // no-panic doctrine. One line, no helper, no indirection.
-        let batting: [PlayerRef; 9] = batting.try_into().unwrap_or([PlayerRef(0); 9]);
-        let defense: [PlayerRef; 9] = defense.try_into().unwrap_or([PlayerRef(0); 9]);
+        // Length is structural (built from the two fixed slices
+        // above). If that law ever drifts it must fail LOUD, naming
+        // itself, and stop the batch — a reported refusal, never a
+        // silent substitute and never a panic (review ruling
+        // 2027-01-02: unreachable by design, loud if reachable).
+        let batting: [PlayerRef; 9] = batting
+            .try_into()
+            .map_err(|_| "internal drift: batting order built to != 9".to_owned())?;
+        let defense: [PlayerRef; 9] = defense
+            .try_into()
+            .map_err(|_| "internal drift: defensive alignment built to != 9".to_owned())?;
         let game_day = (0..n).map(idx).collect::<Result<Vec<_>, _>>()?;
         Ok(TeamSetup {
             game_day,
