@@ -174,10 +174,12 @@ pub(crate) fn render_errs(errs: &[ValidationError]) -> String {
 /// Charter size with clamp (out-of-range values coerce, never
 /// silently invent a different run type; non-numeric is a usage
 /// error). `None` input is the default.
-fn parse_clubs(raw: Option<String>) -> Option<usize> {
+fn parse_clubs(raw: Option<std::ffi::OsString>) -> Option<usize> {
     match raw {
         None => Some(DEFAULT_CLUBS),
-        Some(text) => text
+        Some(arg) => arg
+            .into_string()
+            .ok()?
             .parse::<usize>()
             .ok()
             .map(|n| n.clamp(MIN_CLUBS, MAX_CLUBS)),
@@ -245,16 +247,19 @@ fn run_pool_verb(is_pool: bool, seed: u64, clubs: usize) -> ExitCode {
 }
 
 fn main() -> ExitCode {
-    // args_os + lossy, not args(): the plain args iterator PANICS on
-    // a non-UTF-8 argument (iterator-side, message names the byte
-    // index, not the argument). Blast radius today is manual harness
-    // runs, but a dev tool refusing one weird arg beats a panic
-    // (and the harness keeps a zero-panic surface even in main).
-    let mut args = std::env::args_os()
-        .skip(1)
-        .map(|a| a.to_string_lossy().into_owned());
-    let first = args.next();
-    if first.as_deref() == Some("dump-replay") && args.next().is_none() {
+    // args_os, not args(): the plain args iterator PANICS on a
+    // non-UTF-8 argument (iterator-side, message names the byte
+    // index, not the argument). Paths never round-trip through text:
+    // the --preset value reaches the filesystem as OsString (Linux
+    // filenames may carry non-UTF-8 bytes; Windows may carry unpaired
+    // surrogates — a lossy conversion silently retargets a real path
+    // at a file that does not exist; review 5121205850). Text-only
+    // slots (verb, integers, the flag) decode STRICTLY: undecodable
+    // bytes are never a verb or a number, so they refuse cleanly
+    // where the refusal is the true answer. No lossy anywhere.
+    let mut args = std::env::args_os().skip(1);
+    let verb = args.next().and_then(|a| a.into_string().ok());
+    if verb.as_deref() == Some("dump-replay") && args.next().is_none() {
         match dump_replay() {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
@@ -262,7 +267,7 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         }
-    } else if first.as_deref() == Some("dump-games") && args.next().is_none() {
+    } else if verb.as_deref() == Some("dump-games") && args.next().is_none() {
         match dump_games() {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
@@ -270,10 +275,15 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         }
-    } else if matches!(first.as_deref(), Some("pool" | "matchup")) {
-        let is_pool = first.as_deref() == Some("pool");
-        let Some(seed_text) = args.next() else {
-            usage()
+    } else if matches!(verb.as_deref(), Some("pool" | "matchup")) {
+        let is_pool = verb.as_deref() == Some("pool");
+        let Some(seed_arg) = args.next() else { usage() };
+        let Some(seed_text) = seed_arg.to_str() else {
+            eprintln!(
+                "harness: seed must be an integer (u64), got {}",
+                seed_arg.to_string_lossy()
+            );
+            std::process::exit(2);
         };
         let Ok(seed) = seed_text.parse::<u64>() else {
             eprintln!("harness: seed must be an integer (u64), got {seed_text:?}");
@@ -287,9 +297,14 @@ fn main() -> ExitCode {
             usage();
         }
         run_pool_verb(is_pool, seed, clubs)
-    } else if first.as_deref() == Some("batch") {
-        let Some(seed_text) = args.next() else {
-            usage()
+    } else if verb.as_deref() == Some("batch") {
+        let Some(seed_arg) = args.next() else { usage() };
+        let Some(seed_text) = seed_arg.to_str() else {
+            eprintln!(
+                "harness: seed must be an integer (u64), got {}",
+                seed_arg.to_string_lossy()
+            );
+            std::process::exit(2);
         };
         let Ok(seed) = seed_text.parse::<u64>() else {
             eprintln!("harness: seed must be an integer (u64), got {seed_text:?}");
@@ -303,8 +318,8 @@ fn main() -> ExitCode {
         // (a batch is a run, not a service; 0 refuses).
         let games = match args.next() {
             None => Some(batch::DEFAULT_GAMES),
-            Some(text) => match text.parse::<usize>() {
-                Ok(n) if (1..=batch::MAX_GAMES).contains(&n) => Some(n),
+            Some(arg) => match arg.into_string().ok().and_then(|t| t.parse::<usize>().ok()) {
+                Some(n) if (1..=batch::MAX_GAMES).contains(&n) => Some(n),
                 _ => None,
             },
         };
@@ -315,22 +330,32 @@ fn main() -> ExitCode {
             );
             std::process::exit(2);
         };
-        // Optional trailing --preset <file>.
+        // Optional trailing --preset <file>: the path is OsString to
+        // the filesystem, never a decoded string (see main's argv
+        // law above).
         let preset = match args.next() {
             None => None,
-            Some(flag) if flag.as_str() == "--preset" => match args.next() {
+            Some(flag) if flag == std::ffi::OsStr::new("--preset") => match args.next() {
                 Some(path) => Some(path),
                 None => usage(),
             },
             Some(other) => {
-                eprintln!("harness: unexpected argument {other:?} (try --preset <file>)");
+                eprintln!(
+                    "harness: unexpected argument {} (try --preset <file>)",
+                    other.to_string_lossy()
+                );
                 std::process::exit(2);
             }
         };
         if args.next().is_some() {
             usage();
         }
-        batch::batch_verb(seed, clubs, games, preset.as_deref())
+        batch::batch_verb(
+            seed,
+            clubs,
+            games,
+            preset.as_deref().map(std::path::Path::new),
+        )
     } else {
         usage();
     }

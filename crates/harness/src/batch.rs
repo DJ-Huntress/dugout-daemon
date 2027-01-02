@@ -299,18 +299,21 @@ pub fn placeholder_preset() -> CalibrationPreset {
 }
 
 /// The `batch` verb body (main.rs owns argv; this owns the run).
+/// The preset path is `&Path` end to end — the filesystem never
+/// sees a lossily-decoded string (main's argv law; review
+/// 5121205850).
 pub fn batch_verb(
     seed: u64,
     clubs: usize,
     games: usize,
-    preset_path: Option<&str>,
+    preset_path: Option<&std::path::Path>,
 ) -> std::process::ExitCode {
     use std::process::ExitCode;
     let (preset, is_placeholder) = match preset_path {
         None => (placeholder_preset(), true),
         Some(path) => match std::fs::read_to_string(path) {
             Err(e) => {
-                eprintln!("harness: preset file {path:?} unreadable: {e}");
+                eprintln!("harness: preset file {} unreadable: {e}", path.display());
                 return ExitCode::FAILURE;
             }
             Ok(text) => match persist::preset::preset_from_json(&text) {
