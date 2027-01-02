@@ -335,7 +335,7 @@ fn main() -> ExitCode {
         // law above).
         let preset = match args.next() {
             None => None,
-            Some(flag) if flag == std::ffi::OsStr::new("--preset") => match args.next() {
+            Some(flag) if flag.to_str() == Some("--preset") => match args.next() {
                 Some(path) => Some(path),
                 None => usage(),
             },
