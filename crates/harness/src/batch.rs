@@ -248,22 +248,11 @@ fn lineup_law(away: &Team, home: &Team, profile: &RulesProfile) -> Result<GameSe
             .map(|&i| idx(i))
             .collect::<Result<_, _>>()?;
         defense.insert(0, idx(pitcher)?); // Field::Pitcher is index 0
-        let batting: [PlayerRef; 9] = batting.try_into().unwrap_or_else(|v: Vec<PlayerRef>| {
-            // Structural length (built from two fixed slices); fall
-            // back infallibly rather than panic (no-crash doctrine).
-            let mut a = [PlayerRef(0); 9];
-            for (slot, value) in a.iter_mut().zip(v) {
-                *slot = value;
-            }
-            a
-        });
-        let defense: [PlayerRef; 9] = defense.try_into().unwrap_or_else(|v: Vec<PlayerRef>| {
-            let mut a = [PlayerRef(0); 9];
-            for (slot, value) in a.iter_mut().zip(v) {
-                *slot = value;
-            }
-            a
-        });
+        // Length is structural (built from two fixed slices), so the
+        // fallback can never run; infallible by declaration per the
+        // no-panic doctrine. One line, no helper, no indirection.
+        let batting: [PlayerRef; 9] = batting.try_into().unwrap_or([PlayerRef(0); 9]);
+        let defense: [PlayerRef; 9] = defense.try_into().unwrap_or([PlayerRef(0); 9]);
         let game_day = (0..n).map(idx).collect::<Result<Vec<_>, _>>()?;
         Ok(TeamSetup {
             game_day,
