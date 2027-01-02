@@ -688,6 +688,39 @@ rows need no new entry).
 - **Promote when:** Asset Contract v1 is signed and a player-identity
   feature (beyond broadcast dressing) has demand.
 
+### Gendered names / gender as a player fact (maintainer tangent, 2027-01-02)
+- **Home:** 006 content model (player facts + the generator's name
+  pools) + League JSON schema (ADR-0030 — an optional field is
+  append-only-cheap); the presentation consumer rides 005/W-ART
+  (sibling: "Character creator").
+- **The idea:** per-player appearance (and eventual voice/broadcast
+  dressing) must know a player's gender; the crossing thought was a
+  male/female/both classification of NAMES for the graphical side.
+  **Reframe to keep: gender is a player-record FACT, never a name
+  inference made by the presentation layer.** Name→gender lookup is
+  wrong-by-construction exactly where our users live — "both" is not
+  an edge case (a large slice of modern first names are genuinely
+  unisex), user-imported real-name libraries (ADR-0007) break any
+  Western-corpus assumption, and presentation re-deriving a machine
+  fact contradicts the standing posture (005 precedent: presentation
+  may not lie about facts).
+- **The cheap form when due:** tag the generator's curated fictional
+  name POOLS (m/f/uni) — the generator picks gender first, samples a
+  matching name, and the name→gender table becomes a build-time
+  byproduct of the tag rather than a second classifier; league JSON
+  gains an optional gender field with a declared loader default so
+  authored libraries aren't forced to supply it.
+- **Why parked now:** nothing renders a person yet (mannequins are
+  deliberately androgynous, ADR-0016 — nothing is lying), no sim
+  mechanic reads gender (placeholder tuning carries no physical
+  tables), and the schema field stays append-only-cheap until
+  ratchet ②.
+- **Promote when:** Asset Contract v1 enumerates per-player
+  appearance (same trigger as "Character creator"), OR the first
+  name-gender consumer ships — whichever first; if generator pool
+  work happens for any other reason, the pool-tag piece may ride
+  along opportunistically.
+
 ### Ballpark factors / bespoke parks (park rosters, quirks)
 - **Ballpark roulette (fold-in, 2026-12-18):** random park per game/series
   as a format option — park factors already make this pure data selection;
