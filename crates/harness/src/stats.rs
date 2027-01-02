@@ -52,7 +52,7 @@ pub struct Tally {
 
 /// Infallible honest +1 (saturating: a crash is not an option, and
 /// the ceiling is a fact of the batch cap, not a hope).
-fn bump(x: &mut u32) {
+fn increment(x: &mut u32) {
     *x = x.saturating_add(1);
 }
 
@@ -67,20 +67,20 @@ impl Tally {
                 f64::from(n) / f64::from(d)
             }
         };
-        let add = |xs: [u32; 4]| xs.into_iter().fold(0u32, u32::saturating_add);
+        let add = |xs: &[u32]| xs.iter().fold(0u32, |acc, x| acc.saturating_add(*x));
         match m {
             Metric::RunsPerGame => q(self.total_runs, self.games),
             Metric::Avg => q(self.h, self.ab),
             Metric::Obp => q(
-                add([self.h, self.bb, self.hbp, 0]),
-                add([self.ab, self.bb, self.hbp, self.sf]),
+                add(&[self.h, self.bb, self.hbp]),
+                add(&[self.ab, self.bb, self.hbp, self.sf]),
             ),
             Metric::Slg => q(self.tb, self.ab),
             Metric::Kpct => 100.0 * q(self.k, self.pa),
             Metric::BbPct => 100.0 * q(self.bb, self.pa),
             // HR/FB law: denominator is every fly ball that left the
             // bat — homers, flyouts, and sac flies alike.
-            Metric::HrFb => q(self.hr, add([self.hr, self.flyouts, self.sf, 0])),
+            Metric::HrFb => q(self.hr, add(&[self.hr, self.flyouts, self.sf])),
             Metric::SbAttemptPct => 100.0 * q(self.sb_attempts, self.pa),
         }
     }
@@ -117,8 +117,6 @@ enum OutKind {
     SacFly,
     /// Sac bunt (out for the team, not an AB).
     SacBunt,
-    /// Foul tip caught with two strikes — a swinging strikeout.
-    TipK,
     /// Groundout or any other non-fly, non-sac retirement.
     Ground,
 }
@@ -127,7 +125,7 @@ enum OutKind {
 /// walk. Caller MUST only hand decoded records (the batch wall's
 /// law); nothing here reads the sim.
 pub fn fold_game(record: &GameRecord, tally: &mut Tally) {
-    bump(&mut tally.games);
+    increment(&mut tally.games);
     tally.total_runs = tally
         .total_runs
         .saturating_add(u32::from(record.away_runs).saturating_add(u32::from(record.home_runs)));
@@ -135,7 +133,7 @@ pub fn fold_game(record: &GameRecord, tally: &mut Tally) {
     for pitch in &record.pitches {
         fold_pitch(pitch, &mut pa, tally);
         if pa.done.is_some() {
-            bump(&mut tally.pa);
+            increment(&mut tally.pa);
             apply_outcome(pa.done, tally);
             pa = Pa::default();
         }
@@ -145,35 +143,31 @@ pub fn fold_game(record: &GameRecord, tally: &mut Tally) {
 fn apply_outcome(o: Option<PaOutcome>, t: &mut Tally) {
     match o {
         None => {}
-        Some(PaOutcome::Walk) => bump(&mut t.bb),
+        Some(PaOutcome::Walk) => increment(&mut t.bb),
         Some(PaOutcome::Strikeout { .. }) => {
-            bump(&mut t.k);
-            bump(&mut t.ab);
+            increment(&mut t.k);
+            increment(&mut t.ab);
         }
         Some(PaOutcome::Hit { bases }) => {
-            bump(&mut t.ab);
-            bump(&mut t.h);
+            increment(&mut t.ab);
+            increment(&mut t.h);
             t.tb = t.tb.saturating_add(u32::from(bases));
         }
         Some(PaOutcome::HomeRun) => {
-            bump(&mut t.ab);
-            bump(&mut t.h);
+            increment(&mut t.ab);
+            increment(&mut t.h);
             t.tb = t.tb.saturating_add(4);
-            bump(&mut t.hr);
+            increment(&mut t.hr);
         }
-        Some(PaOutcome::HitByPitch) => bump(&mut t.hbp),
+        Some(PaOutcome::HitByPitch) => increment(&mut t.hbp),
         Some(PaOutcome::Out(kind)) => match kind {
             OutKind::Fly => {
-                bump(&mut t.ab);
-                bump(&mut t.flyouts);
+                increment(&mut t.ab);
+                increment(&mut t.flyouts);
             }
-            OutKind::SacFly => bump(&mut t.sf),
-            OutKind::SacBunt => bump(&mut t.sac_bunt),
-            OutKind::TipK => {
-                bump(&mut t.ab);
-                bump(&mut t.k);
-            }
-            OutKind::Ground => bump(&mut t.ab),
+            OutKind::SacFly => increment(&mut t.sf),
+            OutKind::SacBunt => increment(&mut t.sac_bunt),
+            OutKind::Ground => increment(&mut t.ab),
         },
     }
 }
@@ -211,7 +205,6 @@ fn fold_pitch(pitch: &PitchRecord, pa: &mut Pa, t: &mut Tally) {
     .into_iter()
     .find(|(code, _)| has_verdict(pitch, *code))
     .map_or(0, |(_, b)| b);
-    let tip_k = has_verdict(pitch, codes::VERDICT_FOUL_TIP_CAUGHT);
     let dropped = has_verdict(pitch, codes::VERDICT_DROPPED_THIRD_STRIKE);
 
     for e in &pitch.events {
@@ -255,9 +248,12 @@ fn fold_pitch(pitch: &PitchRecord, pa: &mut Pa, t: &mut Tally) {
                 }
             }
             WireEvent::BatterPutOut if pa.done.is_none() => {
-                pa.done = Some(PaOutcome::Out(if tip_k {
-                    OutKind::TipK
-                } else if sac_fly {
+                // A caught foul tip is NOT an arm here: the machine's
+                // law (adjudication::machine_event) encodes it as a
+                // SwingAndMiss strike, so the strike arm owns the tip
+                // and its at-two-strikes K — this arm never sees a
+                // tip-bearing BatterPutOut.
+                pa.done = Some(PaOutcome::Out(if sac_fly {
                     OutKind::SacFly
                 } else if sac_bunt {
                     OutKind::SacBunt
@@ -381,10 +377,17 @@ mod tests {
 
     #[test]
     fn sac_fly_and_foul_tip_fold() {
+        // The machine's own encodings (adjudication::machine_event
+        // law): a caught foul tip is a SwingAndMiss strike — the
+        // terminal K at two strikes — never a Foul + BatterPutOut
+        // (a foul ball cannot put the batter out; a caught FOUL FLY
+        // can, and that rides BatterPutOut without a tip verdict).
         let g = game(vec![
+            pitch(vec![WireEvent::CalledStrike], &[]),
+            pitch(vec![WireEvent::CalledStrike], &[]),
             pitch(
-                vec![WireEvent::Foul, WireEvent::BatterPutOut],
-                &[codes::VERDICT_FOUL_TIP_CAUGHT, codes::VERDICT_OUT],
+                vec![WireEvent::SwingAndMiss],
+                &[codes::VERDICT_FOUL_TIP_CAUGHT],
             ),
             pitch(
                 vec![WireEvent::BatterPutOut],
@@ -399,5 +402,31 @@ mod tests {
         fold_game(&g, &mut t);
         assert_eq!((t.pa, t.k, t.ab, t.sf, t.flyouts), (2, 1, 1, 1, 0));
         assert!((t.metric(Metric::HrFb) - 0.0).abs() < 1e-12, "no HR");
+    }
+
+    #[test]
+    fn dropped_third_strike_folds_as_k_with_reach() {
+        // 5.05(a)(2): an uncaught third strike — swung at OR called
+        // — is live; the machine marks the composition with the
+        // DROPPED_THIRD_STRIKE verdict beside the strike and the
+        // reach. The K and the AB stand; it is no hit.
+        let g = game(vec![
+            pitch(vec![WireEvent::CalledStrike], &[]),
+            pitch(vec![WireEvent::CalledStrike], &[]),
+            pitch(
+                vec![WireEvent::SwingAndMiss, WireEvent::BatterSafe { base: 0 }],
+                &[
+                    codes::VERDICT_SWINGING_STRIKE,
+                    codes::VERDICT_DROPPED_THIRD_STRIKE,
+                ],
+            ),
+        ]);
+        let mut t = Tally::default();
+        fold_game(&g, &mut t);
+        assert_eq!(
+            (t.pa, t.k, t.ab, t.h),
+            (1, 1, 1, 0),
+            "K stands, batter reached, no hit"
+        );
     }
 }
