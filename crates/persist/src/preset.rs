@@ -226,11 +226,17 @@ pub fn preset_from_json(text: &str) -> Result<CalibrationPreset, Vec<ValidationE
     if !errs.is_empty() {
         return Err(errs);
     }
-    // Unreachable while errs is empty (one push per metric unless
-    // skipped by a finding — and findings return above). Built
-    // infallible by declaration, per the no-panic doctrine: length
-    // is structural, not validated-then-panicked.
-    let bands: [Band; 8] = bands.try_into().unwrap_or([Band { lo: 0.0, hi: 0.0 }; 8]);
+    // Structural while errs is empty (one push per metric unless
+    // skipped by a finding — and findings return above). If that
+    // ever drifts it must fail LOUD, naming itself — a validation
+    // refusal, never a silent substitute (no-panic doctrine; review
+    // ruling 2027-01-02).
+    let bands: [Band; 8] = bands.try_into().map_err(|_| {
+        vec![ValidationError::new(
+            "bands",
+            "internal drift: band count drifted from 8 (codec bug)",
+        )]
+    })?;
     Ok(CalibrationPreset {
         name: dto.name,
         bands,

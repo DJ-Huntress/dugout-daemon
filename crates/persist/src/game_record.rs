@@ -131,17 +131,47 @@ pub mod codes {
 
     /// Wire domain: base codes for occupied bases are `0..=2`; home
     /// (`3`) is legal only as an advance target.
+    pub const BASE_FIRST: u8 = 0;
+    /// Wire code.
+    pub const BASE_SECOND: u8 = 1;
+    /// Wire code.
+    pub const BASE_THIRD: u8 = 2;
+    /// Wire code.
     pub const BASE_HOME: u8 = 3;
 
     /// Wire domain: advance-cause codes are `0..=MAX_ADVANCE_CAUSE`.
     pub const MAX_ADVANCE_CAUSE: u8 = 6;
+    /// Wire code: advance with the batter safe on a batted ball.
+    pub const CAUSE_ON_HIT: u8 = 0;
+    /// Wire code: advance while the defense plays elsewhere.
+    pub const CAUSE_ON_THROW: u8 = 1;
+    /// Wire code: advance on a misplay.
+    pub const CAUSE_ON_ERROR: u8 = 2;
+    /// Wire code: tag-up advance after a catch.
+    pub const CAUSE_ON_CATCH: u8 = 3;
     /// Wire code: stolen base (splits and SB metrics key on it).
     pub const CAUSE_STEAL: u8 = 4;
+    /// Wire code: advance on a wild pitch.
+    pub const CAUSE_WILD_PITCH: u8 = 5;
+    /// Wire code: advance on a passed ball.
+    pub const CAUSE_PASSED_BALL: u8 = 6;
 
     /// Wire domain: out-cause codes are `0..=MAX_OUT_CAUSE`.
     pub const MAX_OUT_CAUSE: u8 = 2;
+    /// Wire code: retired on a force play.
+    pub const OUT_CAUSE_FORCE: u8 = 0;
+    /// Wire code: retired on a tag play.
+    pub const OUT_CAUSE_TAG: u8 = 1;
     /// Wire code: caught stealing (an SB attempt that failed).
     pub const OUT_CAUSE_CAUGHT_STEALING: u8 = 2;
+
+    /// Wire domain: the header's winner byte is `0..=2`.
+    pub const WINNER_AWAY: u8 = 0;
+    /// Wire code.
+    pub const WINNER_HOME: u8 = 1;
+    /// Wire code (reserved from day one so the header law never
+    /// changes when ties land).
+    pub const WINNER_TIE: u8 = 2;
 
     /// Event tags (the alphabet's emission-agnostic identity).
     pub const EV_BALL: u8 = 0;
@@ -344,9 +374,9 @@ pub fn encode(record: &GameRecord) -> Result<Vec<u8>, RecordError> {
     out.extend_from_slice(&record.away_runs.to_le_bytes());
     out.extend_from_slice(&record.home_runs.to_le_bytes());
     let winner = match record.winner {
-        Winner::Away => 0u8,
-        Winner::Home => 1,
-        Winner::Tie => 2,
+        Winner::Away => codes::WINNER_AWAY,
+        Winner::Home => codes::WINNER_HOME,
+        Winner::Tie => codes::WINNER_TIE,
     };
     out.push(winner);
     let count = u32::try_from(record.pitches.len())
@@ -450,12 +480,14 @@ impl<'a> Read<'a> {
         Ok(self.take(1)?[0])
     }
     fn u16(&mut self) -> Result<u16, RecordError> {
-        let b = self.take(2)?;
-        Ok(u16::from_le_bytes([b[0], b[1]]))
+        let mut b = [0u8; 2];
+        b.copy_from_slice(self.take(2)?);
+        Ok(u16::from_le_bytes(b))
     }
     fn u32(&mut self) -> Result<u32, RecordError> {
-        let b = self.take(4)?;
-        Ok(u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        let mut b = [0u8; 4];
+        b.copy_from_slice(self.take(4)?);
+        Ok(u32::from_le_bytes(b))
     }
     fn u64(&mut self) -> Result<u64, RecordError> {
         let mut b = [0u8; 8];
@@ -503,9 +535,9 @@ pub fn decode(bytes: &[u8]) -> Result<GameRecord, RecordError> {
     let away_runs = r.u16()?;
     let home_runs = r.u16()?;
     let winner = match r.u8()? {
-        0 => Winner::Away,
-        1 => Winner::Home,
-        2 => Winner::Tie,
+        codes::WINNER_AWAY => Winner::Away,
+        codes::WINNER_HOME => Winner::Home,
+        codes::WINNER_TIE => Winner::Tie,
         other => return Err(r.err(&format!("winner code {other} is not a winner"))),
     };
     let pitches_len = r.u32()? as usize;
