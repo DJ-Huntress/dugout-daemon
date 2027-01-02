@@ -77,6 +77,18 @@ pub enum CallKind {
 }
 
 impl CallKind {
+    /// Every family, in declaration order (domain iteration, the
+    /// house `ALL` pattern — cf. [`crate::pitch::PitchType::ALL`]).
+    pub const ALL: [Self; 7] = [
+        Self::BallStrike,
+        Self::SafeOut,
+        Self::CatchNoCatch,
+        Self::FairFoul,
+        Self::HrBoundary,
+        Self::Interference,
+        Self::PlayType,
+    ];
+
     /// Stable wire token — the GLOSSARY spelling.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
@@ -189,6 +201,38 @@ pub enum Verdict {
 }
 
 impl Verdict {
+    /// Every verdict, in declaration order (domain iteration, the
+    /// house `ALL` pattern). The taxonomy law — append-only — keeps
+    /// this list's completeness a review-visible diff.
+    pub const ALL: [Self; 26] = [
+        Self::Ball,
+        Self::CalledStrike,
+        Self::SwingingStrike,
+        Self::HitByPitch,
+        Self::FairBall,
+        Self::FoulGround,
+        Self::FoulFlyCaught,
+        Self::FoulTipCaught,
+        Self::FoulTipUncaught,
+        Self::BuntFoul,
+        Self::Safe,
+        Self::Out,
+        Self::Caught,
+        Self::NoCatch,
+        Self::HomeRun,
+        Self::InPlay,
+        Self::NoInterference,
+        Self::Interference,
+        Self::HitSingle,
+        Self::HitDouble,
+        Self::HitTriple,
+        Self::Error,
+        Self::FieldersChoice,
+        Self::SacFly,
+        Self::SacBunt,
+        Self::DroppedThirdStrike,
+    ];
+
     /// The family this verdict belongs to.
     #[must_use]
     pub const fn kind(self) -> CallKind {
