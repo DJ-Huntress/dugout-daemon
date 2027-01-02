@@ -99,7 +99,7 @@ Agents write the code; the maintainer reviews.
   guard working. Stop and report it; do not route around it with another
   tool, account, or transport.
 
-## Active state (2027-01-01)
+## Active state (2027-01-02)
 - **M0 ✓ M1 ✓** (exit reviews PASS 2026-12-20 / 2026-12-22; branch
   protection = all nine contexts required; spec 001 P1 closed.
   Milestone detail + full merge ledger: HISTORY 2026-12-31
@@ -110,14 +110,12 @@ Agents write the code; the maintainer reviews.
   (per-task record: spec 001 task ledger + dated HISTORY; merge shas:
   HISTORY ledger line above). Unwitnessed posture holds per ADR-0033:
   the sim reads no attrs/curves — wiring, hash slots, first taste ride
-  T-016. **T-013 ✓ MERGED 2027-01-01** (`0ccc2e5`; #43 with #44/#45 as
-  one landed story — grill + per-task record: spec 001 ledger + HISTORY
-  "T-013 grill"). **T-014 grill RULED 2027-01-01** — game bytes born:
-  pitch-granular lossless record with arsenal SLOT identity (IDEAS
-  "Pitch splits" joint 2 CLOSED at its deadline), canonical LE DTO in
-  persist, `harness batch <pool-seed> [clubs] [games]`, preset
-  mechanism ships (data rides T-015); zero re-bless (HISTORY "T-014
-  grill") → **Next: T-014 implementation** → T-015 → **T-016 = THE witness event** (ADR-0033
+  T-016. **T-013 ✓ MERGED 2027-01-01** (`0ccc2e5`) · **T-014 ✓ MERGED
+  2027-01-02** (`a0ca7ad`; #46 + three review rounds, 14 comments —
+  grill + per-task record: spec 001 ledger; round laws of record:
+  HISTORY "T-014 review round") → **Next: T-015** (real numbers: the
+  preset payload + CI green ride it, per the T-014 grill ledger) →
+  **T-016 = THE witness event** (ADR-0033
   co-motion: slot fill + bump + re-bless, one loud commit; manifest
   single-schema ruling rides its bless grill — IDEAS). Then M2-5 P5 →
   M2-6 feed/seats/tapes (T-165 tag at first schema).
@@ -177,8 +175,20 @@ freeze makes the game better, the ruling is DO IT.
 - Persistence: rusqlite, not sqlx (ADR-0008). Dependencies per
   `docs/DEPENDENCIES.md` — a dependency without a ledger row is a review
   violation.
-- **Privacy gate:** nothing from the gitignored local-notes directories may
-  enter tracked files — check diffs before commit; a leaked
+- **GitHub review rounds (maintainer ruling 2027-01-02, first full
+  use T-014 #46 — keep using them):** review = line comments in a
+  SUBMITTED review; fetch ALL of `pulls/{n}/comments` first (rounds
+  are answered as a batch — comments accumulate). Answer threaded via
+  `pulls/{n}/comments/{root}/replies` (field `body`). Agent conduct:
+  reviewer right → code change; reviewer wrong → push back with the
+  reasoning; unsure → ask in-thread, never assume. A thread may take
+  several replies to converge. **The maintainer resolves threads —
+  the agent never resolves.** Merge stays human-only. Transport
+  gotcha: an unsubmitted ("pending") review is invisible to every
+  API — if the UI shows comments and the API shows none, ask for
+  Submit before acting.
+- **Privacy gate:** nothing from the gitignored local-notes directories
+  may enter tracked files — check diffs before commit; a leaked
   credential-posture detail is a security incident, not a typo.
 - **Prose cleanliness / typos (2026-12-22, maintainer ruling):** surface
   typos findings rather than leaving files dirty — fix real misspellings,
