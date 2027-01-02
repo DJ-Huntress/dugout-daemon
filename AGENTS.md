@@ -99,7 +99,7 @@ Agents write the code; the maintainer reviews.
   guard working. Stop and report it; do not route around it with another
   tool, account, or transport.
 
-## Active state (2026-12-31)
+## Active state (2027-01-01)
 - **M0 ✓ M1 ✓** (exit reviews PASS 2026-12-20 / 2026-12-22; branch
   protection = all nine contexts required; spec 001 P1 closed.
   Milestone detail + full merge ledger: HISTORY 2026-12-31
@@ -110,16 +110,14 @@ Agents write the code; the maintainer reviews.
   (per-task record: spec 001 task ledger + dated HISTORY; merge shas:
   HISTORY ledger line above). Unwitnessed posture holds per ADR-0033:
   the sim reads no attrs/curves — wiring, hash slots, first taste ride
-  T-016. **T-013 grill RULED 2026-12-31** — variant `PitchType`
-  taxonomy (rename-in-place + append-only; label plan retired;
-  dup-law kept with rationale); generator = loader bytes, seeded
-  `content::generator`; `harness pool/matchup` picks (HISTORY
-  "T-013 grill"; implementation this era). **#44 (panic pass +
-  constructor design) merged DOWN into #43's branch (8237f4e); #43
-  OPEN with the whole story — single merge to main awaits CI + your
-  call** → **Next: T-014 game
-  bytes** — **pitch SLOT-identity clause REQUIRED** (IDEAS "Pitch
-  splits"; tape-era splits unrecoverable without it) → T-015 → **T-016 = THE witness event** (ADR-0033
+  T-016. **T-013 ✓ MERGED 2027-01-01** (`0ccc2e5`; #43 with #44/#45 as
+  one landed story — grill + per-task record: spec 001 ledger + HISTORY
+  "T-013 grill"). **T-014 grill RULED 2027-01-01** — game bytes born:
+  pitch-granular lossless record with arsenal SLOT identity (IDEAS
+  "Pitch splits" joint 2 CLOSED at its deadline), canonical LE DTO in
+  persist, `harness batch <pool-seed> [clubs] [games]`, preset
+  mechanism ships (data rides T-015); zero re-bless (HISTORY "T-014
+  grill") → **Next: T-014 implementation** → T-015 → **T-016 = THE witness event** (ADR-0033
   co-motion: slot fill + bump + re-bless, one loud commit; manifest
   single-schema ruling rides its bless grill — IDEAS). Then M2-5 P5 →
   M2-6 feed/seats/tapes (T-165 tag at first schema).

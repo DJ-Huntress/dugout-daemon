@@ -70,7 +70,7 @@ pub mod reveal;
 // `pitch` keeps a facade re-export — the public path T-008 shipped on.
 pub use crate::adjudication::{Adjudicated, CallKind, UmpireMode, Verdict};
 
-use crate::game::{GameEvent, GameState, TeamIndex};
+use crate::game::{Field, GameEvent, GameState, PlayerRef, TeamIndex};
 use crate::play::{self, PlayTables};
 use crate::rng::Rng;
 
@@ -197,6 +197,12 @@ impl ZoneCell {
 /// tape format never changes when control error arrives (P3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PitchPlan {
+    /// Index into the pitcher's **ordered arsenal** — the slot the
+    /// pitch was drawn from (T-014 game-bytes law: every pitch
+    /// identifies WHICH entry, taxonomy-agnostic; HISTORY "T-014
+    /// grill"). Placeholder era: the index into [`PitchType::ARSENAL`]
+    /// selection consumed; T-016: the content arsenal's own order.
+    pub slot: u8,
     /// The selected pitch type.
     pub pitch: PitchType,
     /// The intended cell.
@@ -340,7 +346,11 @@ impl Pipeline {
         }
 
         // ---- Step 1: Selection (uniform over arsenal × grid) ----
-        let pitch = PitchType::ARSENAL[usize::try_from(rng.next_u64() % 3).unwrap_or(0)];
+        // The draw order is golden-frozen: slot draw first (it IS the
+        // old `% 3` pitch draw), then col, then row (T-013 discipline:
+        // the slot field renames nothing about the stream).
+        let slot = u8::try_from(rng.next_u64() % 3).unwrap_or(0);
+        let pitch = PitchType::ARSENAL[usize::from(slot)];
         let intended = ZoneCell {
             col: u8::try_from(rng.next_u64() % u64::from(ZONE_EDGE)).unwrap_or(0),
             row: u8::try_from(rng.next_u64() % u64::from(ZONE_EDGE)).unwrap_or(0),
@@ -348,6 +358,7 @@ impl Pipeline {
         // ---- Step 2: Execution (placeholder: zero scatter) ----
         let actual = intended;
         let plan = PitchPlan {
+            slot,
             pitch,
             intended,
             actual,
@@ -565,12 +576,19 @@ pub fn drive(
             // drive checked already; None here means a final landed.
             return Ok(DriveReport { pitches, trail });
         };
+        // The principals are captured from the state the producer
+        // just saw (T-014): batter and mound as of this pitch, before
+        // any of its events move anyone.
+        let bat = state.batting_side();
+        let batter = state.team(bat).batting()[usize::from(state.team(bat).batter_ptr())];
+        let mound = state.team(bat.other()).defense()[Field::Pitcher.index()];
         let PitchOutcome {
-            plan: _,
+            plan,
             adjudications,
             events,
         } = outcome;
         let mut applied_all = true;
+        let mut applied_events: Vec<GameEvent> = Vec::new();
         for ev in events {
             if state.status() != crate::game::Status::Live {
                 // Walk-off scored mid-play: the remaining calls of
@@ -582,9 +600,14 @@ pub fn drive(
                 event: ev,
                 reason: e,
             })?;
+            applied_events.push(ev);
         }
         trail.push(PitchTrail {
+            plan,
+            batter,
+            pitcher: mound,
             adjudications,
+            applied_events,
             truncated: !applied_all,
         });
         pitches += 1;
@@ -594,13 +617,31 @@ pub fn drive(
     }
 }
 
-/// One produced pitch as the trail records it (T-010 wall payload).
+/// One produced pitch as the trail records it (T-010 wall payload;
+/// T-014 widened: the plan, the two principals, and the applied
+/// events now ride along so the game-bytes record can be lossless —
+/// the DUGWALL1 renderer never prints them, so the wall is unchanged,
+/// and nothing here reaches a checkpoint digest; HISTORY "T-014
+/// grill" witness audit).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PitchTrail {
+    /// Selection/execution record of this pitch (slot, variant,
+    /// cells) — the plan the producer resolved with.
+    pub plan: PitchPlan,
+    /// The batter at the plate when this pitch was produced.
+    pub batter: PlayerRef,
+    /// The pitcher on the mound when this pitch was produced
+    /// (`Field::Pitcher`'s holder at pitch time — the slot indexes
+    /// THIS player's arsenal).
+    pub pitcher: PlayerRef,
     /// The pitch's full verdict set in emission (tape) order — the
     /// producer's whole story, even when the walk-off left part of it
     /// outside the machine's record.
     pub adjudications: Vec<Adjudicated>,
+    /// The machine events actually applied for this pitch, in apply
+    /// order (a truncated pitch's unapplied tail is not here — it is
+    /// outside the record, exactly as `truncated` says).
+    pub applied_events: Vec<GameEvent>,
     /// Set when a walk-off cut this pitch's remaining events: every
     /// call after the winning run scored is outside the record.
     pub truncated: bool,

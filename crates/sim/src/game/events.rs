@@ -56,6 +56,18 @@ pub enum AdvanceCause {
 }
 
 impl AdvanceCause {
+    /// Every cause, in declaration order (domain iteration, the
+    /// house `ALL` pattern — cf. [`PitchType::ALL`]).
+    pub const ALL: [Self; 7] = [
+        Self::OnHit,
+        Self::OnThrow,
+        Self::OnError,
+        Self::OnCatch,
+        Self::Steal,
+        Self::WildPitch,
+        Self::PassedBall,
+    ];
+
     /// Stable wire token.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
@@ -90,6 +102,10 @@ pub enum OutCause {
 }
 
 impl OutCause {
+    /// Every cause, in declaration order (domain iteration, the house
+    /// `ALL` pattern).
+    pub const ALL: [Self; 3] = [Self::Force, Self::Tag, Self::CaughtStealing];
+
     /// Stable wire token.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
@@ -115,6 +131,10 @@ pub enum Base {
 }
 
 impl Base {
+    /// Every base including home (domain iteration, the house `ALL`
+    /// pattern; occupation iterates [`Base::OCCUPIABLE`]).
+    pub const ALL: [Self; 4] = [Self::First, Self::Second, Self::Third, Self::Home];
+
     /// The three occupiable bases, in order.
     pub const OCCUPIABLE: [Base; 3] = [Self::First, Self::Second, Self::Third];
 

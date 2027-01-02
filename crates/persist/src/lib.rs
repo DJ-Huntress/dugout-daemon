@@ -14,4 +14,6 @@
 // keep panic-as-report (cfg(not(test)) is exactly that line).
 #![cfg_attr(not(test), deny(clippy::panic, clippy::unreachable))]
 
+pub mod game_record;
 pub mod library;
+pub mod preset;

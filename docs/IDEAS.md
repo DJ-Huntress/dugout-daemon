@@ -612,29 +612,29 @@ rows need no new entry).
      (the per-entry label field retired unwritten), and statistics
      key on the variant. The no-duplicate law survived with a real
      rationale: a pitcher doesn't carry the same pitch twice.
-  2. *Pitch records at entry granularity* — `PitchPlan.pitch` is
-     family-only today. Splits need each pitch to identify WHICH
-     arsenal entry was thrown: a slot index into the pitcher's
-     ordered arsenal. The index is taxonomy-agnostic — it survives
-     every granularity decision, including keeping three families.
-     **Hard deadline: the T-014 game-bytes encoding.** Once user-held
-     tapes (ratchet ②) freeze a family-only pitch record, true
-     pitch-level splits for shipped games are forever unrecoverable.
-     Cheap now, a wall later — this entry exists to keep that door
-     from silently becoming one.
+  2. *Pitch records at entry granularity* — **RULED at the T-014
+     grill (2027-01-01): clause MET at its deadline, joint CLOSED.**
+     The game-bytes encoding (T-014) carries per pitch: arsenal
+     **slot** + variant inline, plus batter/pitcher ids, in a
+     lossless per-pitch record (adjudications + applied events),
+     canonical LE in `persist` (HISTORY "T-014 grill"). Slot = index
+     into whatever arsenal selection consumed, so the placeholder era
+     rides the same field into T-016 unchanged. Ratchet ② can no
+     longer freeze a slot-less record — the door this entry guarded
+     stayed unlockable.
   3. *Archive + query* — box-score layer joins pitch record × result;
      platoon/handedness already lives on the frozen roster entry.
   4. *Sequencing feedback* — the Selection step draws over the
      ORDERED arsenal list already; entry-weighted policy over
      batter-vs-pitch tendencies (from the league-history store) is
      the intended extension shape, not surgery.
-- **Why parked:** nothing shipped blocks it; only the T-014 encoding
-  is time-sensitive. (The content-side companions were ruled with the
-  T-013 grill as one story — joint 1 closed; see above.)
-- **Promote when:** **T-014 kickoff — grill the game-bytes pitch
-  encoding before any byte is final** (slot-granular identity is the
-  non-negotiable clause, and survives the variant taxonomy unchanged;
-  joints 2–4 open in order).
+- **Why parked:** joints 1–2 closed at their grill deadlines
+  (T-013/T-014, 2026-12-31 / 2027-01-01); nothing shipped blocks the
+  rest — the remaining joints wait on their homes, not on any format.
+- **Promote when:** joint 3 rides T-027 (box-score archive over the
+  store — the pitch×result join reads the T-014 record directly);
+  joint 4 rides T-018/T-019 pitch-selection policy (the ordered-
+  arsenal read the slot already supports).
 
 ### Manifest schema digit: retire the dead-vocabulary arm (T-012 review follow-up, 2026-12-31)
 - **Home:** `docs/TESTING-CI.md` §3 manifest law + the gate family
@@ -972,6 +972,34 @@ rows need no new entry).
   loop contracts + CI platform support mature. Pair the decision with
   the fuzzing plan in `docs/TESTING-CI.md` — same harness-shape work,
   one investigation, two tools.
+
+### stats consumer crate (`Tally` + fold extraction) (review round, 2027-01-02)
+- **Route:** packaging candidate. `Tally`/`fold_game` (`harness/src/stats.rs`)
+  is already the pure seam extraction needs — decoded `GameRecord`
+  in, §9 counts out, no `sim` import — so the lift to a lib crate is
+  mechanical when the day comes. `PaOutcome`/`OutKind` stay private
+  then (internal scoring law, not API).
+- **Why parked now:** `harness` is a bin crate (nothing can depend on
+  it) but there is also no consumer OUTSIDE the harness yet — a
+  crate with one consumer is speculative packaging.
+- **Promote when:** the first non-harness consumer exists (M2-6
+  feed/seats is the likely first); the extraction carries the small
+  safe-divide helper (the 0-denominator law inside `Tally::metric`)
+  out with it — same trigger, one move.
+
+### `strum` `EnumIter` for wire-domain iteration (review round, 2027-01-02)
+- **Route:** dependency candidate; the door is the dependency ledger
+  (a `DEPENDENCIES.md` row + an ADR-0029 vet provenance record,
+  maintainer-logged) plus the proc-macro chain it drags in.
+- **Why parked now:** the house `ALL`-const pattern (PitchType/Field/
+  TeamIndex/Metric, extended to the five wire-mapped enums
+  2027-01-02) covers every iteration we do today at zero dependency,
+  and the append-only taxonomy law makes each list-edit a
+  review-visible diff.
+- **Promote when:** a variant addition ships with its `ALL` list
+  stale (the rot case bites once for real), OR iteration demand
+  spreads beyond the wire domain to several further enums; propose
+  then with the exact vet command ready.
 
 ## C. Deliberately never (unless the trunk re-decides)
 

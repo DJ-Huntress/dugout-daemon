@@ -238,7 +238,10 @@ values — see ADR-0033 addendum.
   future classic Rules Profile). Users can add presets.
 - **Batch harness** (`harness` crate): N×headless games across a seed set,
   aggregate vs preset, tolerance table; runs in CI on any change to sim
-  tables/logic. Deterministic seeds make regressions bisectable.
+  tables/logic. Deterministic seeds make regressions bisectable. Game
+  bytes (T-014 grill 2027-01-01): one canonical LE record per game,
+  lossless per-pitch entries carrying the arsenal slot — HISTORY
+  "T-014 grill".
 
 ## 10. Presentation (MVP fidelity)
 
@@ -295,10 +298,10 @@ rules profile, Tuning Hash, status), `tapes` (command log per game),
 ### P3 — Attributes, curves, content
 - [x] T-011 Attribute model (§7) + probability curve tables (data) — M2-4 2026-12-25: `content::attr` (v1 = §7 shape verbatim: 8 hitter + 4 pitcher globals + `ArsenalEntry{kind, velo, movement, command}` over the sim's `PitchType`; hands/positions stay on the frozen roster entry) + `content::curves` (closed `CurveSlot` registry mirroring the eight seam rate fields, append-only ids; clamped multilinear evaluation, knot-exact, pure `+ - * /`; canonical `CURVE_TABLES` bytes = raw f64 LE). **Unwitnessed** (ADR-0033): hash slots stay named-empty/zero, product `CurveSet` empty, zero re-bless — wiring + slot fill + first taste all ride T-016; HISTORY "T-011 attribute model + curves" — review fix 2026-12-30: hitting block universal, `fielding (mound)` deleted, mound defense = curve input over the single fielding (ADR-0033 addendum)
 - [x] T-012 Two tuned demo teams — shipped AS example-league content through the T-164 loader (ADR-0017: no base content) — M2-4 2026-12-30, grill-RULED + REVIEW ROUND: player entries inline-complete — `hitting` schema-mandatory, `pitching` elective, joined law superseded into structure (review ruling 2026-12-30 supersedes the 2026-12-22 "separate object pinned alongside" clause; ADR-0030 addendum — v1 in place); role sanity (`primary: pitcher` ⇒ pitching block) + 0–100 value law collect-all; demo pitching scope pitchers-only, §7 default arsenals; identity tuning = Rustbirds speed club vs Dockyard power club, bands 25–85 (corpus README is the authoring record); loader contract incl. tamper battery; zero re-bless — sim reads no attrs until T-016 (ADR-0033): HISTORY "T-012 tuned demo teams" + review entry
-- [ ] T-013 Procedural generator + 10–30 club pool; matchup picker (config/CLI) — grill RULED 2026-12-31: variant `PitchType` taxonomy lands with it (rename-in-place + append-only; label plan retired; dup law kept with rationale), pool = league bytes via the T-164 loader, seeded `content::generator`, `harness pool/matchup` picks: HISTORY "T-013 grill"
+- [x] T-013 Procedural generator + 10–30 club pool; matchup picker (config/CLI) — M2-4 2027-01-01, grill-RULED + MERGED (`0ccc2e5`, PR #43 with #44/#45 as one story): variant `PitchType` taxonomy lands (rename-in-place + append-only; label plan retired; dup law kept with rationale), pool = league bytes via the T-164 loader, seeded `content::generator`, `harness pool/matchup` picks, zero re-bless: HISTORY "T-013 grill" + review round
 
 ### P4 — Calibration
-- [ ] T-014 Batch harness (seeded N-game aggregate vs preset tolerances)
+- [ ] T-014 Batch harness (seeded N-game aggregate vs preset tolerances) — grill RULED 2027-01-01: game bytes born — pitch-granular **lossless** game record (arsenal SLOT + variant inline per pitch; slot-identity clause MET, IDEAS "Pitch splits" joint 2 closed), hand-rolled canonical LE, DTO in `persist`; `harness batch <pool-seed> [clubs] [games]` (pool seed drives all; per-game derived matchup + seed); per game encode→decode→aggregate inside the wall; Calibration Preset schema ships with placeholder numbers (data + CI green ride T-015); zero re-bless: HISTORY "T-014 grill"
 - [ ] T-015 Modern-MLB preset green in CI; old-school preset stub documented
 - [ ] T-016 First tuning pass: run environment, K%/BB%/HR/FB inside bands
 

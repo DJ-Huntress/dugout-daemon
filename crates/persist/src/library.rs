@@ -579,7 +579,16 @@ fn position_token(tok: &str) -> Option<Position> {
 
 // ---- text-level entry points (file wrappers pass their own name) ----
 
-fn load_league_text(text: &str) -> Result<League, Vec<ValidationError>> {
+/// Load a league from JSON text already in memory — the byte-first
+/// entry point (T-014: generated pool bytes load through THIS path,
+/// no filesystem detour; "generated content is authored content, one
+/// gauntlet" — T-013 grill, inherited).
+///
+/// # Errors
+///
+/// Collect-all [`ValidationError`]s, exactly as the file loader
+/// reports them.
+pub fn load_league_text(text: &str) -> Result<League, Vec<ValidationError>> {
     let dto: LeagueDto = parse(text, "league.json")?;
     let mut errs = Vec::new();
     check_envelope(&dto.format_version, &dto.kind, "league", &mut errs);
